@@ -7,12 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toaster";
-import { UserPlus, Trash2, Search, Users, FlaskConical, Globe, Eye, ChevronRight } from "lucide-react";
+import { UserPlus, Trash2, Search, Users, FlaskConical, Globe, Eye, Pencil } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AccountActions, AccountStatus } from "@/components/account-actions";
+import { ImportDialog } from "@/components/import-dialog";
 import { useI18n } from "@/hooks/use-i18n";
 
 const STREAMS: { value: Stream; label: string; description: string; tone: string }[] = [
@@ -30,6 +32,14 @@ const STREAMS: { value: Stream; label: string; description: string; tone: string
   },
 ];
 
+const blankForm = (stream: Stream): CreateStudentData => ({
+  username: "", password: "", fullName: "", studentId: "", gender: "MALE", stream, classSection: "",
+});
+
+const TEMPLATE = `full_name,username,password,student_id,gender,stream,class_section
+Abebe Kebede,abebe.kebede,change-me-1,DSS/001/18,male,natural,12A
+`;
+
 export default function StudentsPage() {
   const { t } = useI18n();
   const { toast } = useToast();
@@ -42,14 +52,8 @@ export default function StudentsPage() {
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [activeStream, setActiveStream] = useState<Stream>("NATURAL_SCIENCE");
-  const [form, setForm] = useState<CreateStudentData>({
-    username: "",
-    password: "",
-    fullName: "",
-    studentId: "",
-    gender: "MALE" as Gender,
-    stream: "NATURAL_SCIENCE" as Stream,
-  });
+  const [form, setForm] = useState<CreateStudentData>(blankForm("NATURAL_SCIENCE"));
+  const [editing, setEditing] = useState<Student | null>(null);
 
   const fetchData = async () => {
     try {
@@ -70,9 +74,7 @@ export default function StudentsPage() {
 
   useEffect(() => { fetchData(); }, []);
 
-  const activeStudents = studentsByStream[activeStream];
-
-  const handleCreate = async (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     try {
@@ -82,13 +84,11 @@ export default function StudentsPage() {
         throw new Error("Enter at least name and father name");
       }
 
-      await adminApi.createStudent({
-        ...form,
-        fullName: normalizedFullName,
-      });
-      toast({ title: "Success", description: "Student created successfully" });
+      const { password, ...fields } = { ...form, fullName: normalizedFullName };
+      if (editing) await adminApi.updateStudent(editing.id, fields);
+      else await adminApi.createStudent({ ...fields, password });
+      toast({ title: "Success", description: editing ? "Student updated successfully" : "Student created successfully" });
       setOpen(false);
-      setForm({ username: "", password: "", fullName: "", studentId: "", gender: "MALE" as Gender, stream: activeStream });
       await fetchData();
     } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
@@ -120,11 +120,22 @@ export default function StudentsPage() {
     studentsByStream[stream].filter((student) =>
       student.fullName.toLowerCase().includes(search.toLowerCase()) ||
       student.studentId.toLowerCase().includes(search.toLowerCase()) ||
+      student.classSection?.toLowerCase().includes(search.toLowerCase()) ||
       student.user?.username.toLowerCase().includes(search.toLowerCase())
     );
 
   const openAddDialog = () => {
-    setForm((current) => ({ ...current, stream: activeStream }));
+    setEditing(null);
+    setForm(blankForm(activeStream));
+    setOpen(true);
+  };
+
+  const openEditDialog = (student: Student) => {
+    setEditing(student);
+    setForm({
+      username: student.user?.username ?? "", password: "", fullName: student.fullName, studentId: student.studentId,
+      gender: student.gender, stream: student.stream, classSection: student.classSection ?? "",
+    });
     setOpen(true);
   };
 
@@ -144,6 +155,8 @@ export default function StudentsPage() {
               <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px]">{t("Full Name")}</th>
               <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px]">{t("Student ID")}</th>
               <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px]">{t("Gender")}</th>
+              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px]">{t("Section")}</th>
+              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px]">{t("Status")}</th>
               <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px] w-16 text-right">{t("Actions")}</th>
             </tr>
           </thead>
@@ -171,15 +184,21 @@ export default function StudentsPage() {
                 <td className="px-6 py-4">
                   <span className="text-muted-foreground font-medium">{t(student.gender)}</span>
                 </td>
-                <td className="px-6 py-4 text-right flex items-center justify-end gap-2">
+                <td className="px-6 py-4">{student.classSection ?? "—"}</td>
+                <td className="px-6 py-4"><AccountStatus account={student.user} /></td>
+                <td className="px-6 py-4 text-right flex items-center justify-end gap-1">
                   <Link href={`/admin/students/${student.id}`}>
                     <Button variant="outline" size="sm" className="rounded-full h-8 px-3 text-xs">
                       <Eye className="w-3.5 h-3.5 mr-1" /> {t("View")}
                     </Button>
                   </Link>
+                  <Button variant="ghost" size="icon" title={t("Edit")} aria-label={t("Edit")} onClick={() => openEditDialog(student)}><Pencil className="w-4 h-4" /></Button>
+                  <AccountActions account={student.user} name={student.fullName} onChanged={fetchData} />
                   <Button
                     variant="ghost"
                     size="icon"
+                    title={t("Delete")}
+                    aria-label={t("Delete")}
                     onClick={() => handleDelete(student.id, student.fullName)}
                     className="text-muted-foreground hover:text-red-500 hover:bg-red-50 h-8 w-8"
                   >
@@ -206,17 +225,25 @@ export default function StudentsPage() {
           </p>
         </div>
 
+        <div className="flex flex-wrap gap-2">
+          <ImportDialog
+            title="Import students from CSV"
+            template={TEMPLATE}
+            templateName="students-example.csv"
+            hint="The last column is optional. Use male or female, and natural or social. At most 300 students at a time."
+            onImport={adminApi.importStudents}
+            onDone={fetchData}
+          />
+          <Button className="gap-2 px-6 rounded-xl shadow-lg shadow-primary/20" onClick={openAddDialog}>
+            <UserPlus className="w-4 h-4" /> {t("Add Student")}
+          </Button>
+        </div>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button className="gap-2 px-6 rounded-xl shadow-lg shadow-primary/20" onClick={openAddDialog}>
-              <UserPlus className="w-4 h-4" /> {t("Add Student")}
-            </Button>
-          </DialogTrigger>
           <DialogContent className="sm:max-w-xl">
             <DialogHeader>
-              <DialogTitle className="text-2xl font-bold">{t("Add New Student")}</DialogTitle>
+              <DialogTitle className="text-2xl font-bold">{t(editing ? "Edit student" : "Add New Student")}</DialogTitle>
             </DialogHeader>
-            <form onSubmit={handleCreate} className="space-y-5 mt-4">
+            <form onSubmit={handleSave} className="space-y-5 mt-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>{t("Full Name")}</Label>
@@ -267,15 +294,19 @@ export default function StudentsPage() {
                   <Input value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} placeholder="john.doe" required />
                 </div>
                 <div className="space-y-2">
+                  <Label htmlFor="class-section">{t("Section (optional)")}</Label>
+                  <Input id="class-section" value={form.classSection} onChange={(e) => setForm({ ...form, classSection: e.target.value })} placeholder="12A" maxLength={20} />
+                </div>
+                {!editing && <div className="space-y-2">
                   <Label>{t("Password")}</Label>
                   <Input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder={t("Min 6 characters")} required minLength={6} />
-                </div>
+                </div>}
               </div>
 
               <div className="flex gap-2 pt-4">
                 <Button type="button" variant="ghost" className="flex-1" onClick={() => setOpen(false)}>{t("Cancel")}</Button>
                 <Button type="submit" className="flex-1" disabled={submitting}>
-                  {submitting ? t("Creating…") : t("Create Student Account")}
+                  {t(submitting ? "Saving…" : editing ? "Save Changes" : "Create Student Account")}
                 </Button>
               </div>
             </form>

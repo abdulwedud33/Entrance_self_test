@@ -1,13 +1,15 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { authApi } from "@/lib/api";
 
 interface User {
   id: string;
   username: string;
   role: "ADMIN" | "STUDENT" | "INSTRUCTOR";
+  fullName?: string | null;
+  mustChangePassword?: boolean;
   student?: {
     id: string;
     fullName: string;
@@ -49,11 +51,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => { refresh(); }, []);
 
+  // A temporary password must be replaced before anything else can be used.
+  const pathname = usePathname();
+  const mustChange = Boolean(user?.mustChangePassword) && pathname !== "/profile" && pathname !== "/login";
+  useEffect(() => { if (mustChange) router.replace("/profile"); }, [mustChange, router]);
+
   const login = async (username: string, password: string) => {
     const data = await authApi.login(username, password) as { user: User };
     setUser(data.user);
     
-    if (data.user.role === "ADMIN") {
+    if (data.user.mustChangePassword) {
+      router.push("/profile");
+    } else if (data.user.role === "ADMIN") {
       router.push("/admin");
     } else if (data.user.role === "INSTRUCTOR") {
       router.push("/instructor");
@@ -70,7 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider value={{ user, loading, login, logout, refresh }}>
-      {children}
+      {mustChange ? null : children}
     </AuthContext.Provider>
   );
 }

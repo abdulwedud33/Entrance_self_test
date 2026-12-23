@@ -5,9 +5,10 @@ import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, ClipboardList, Calendar, MessageSquare, LogOut, Menu, X, Trophy, UserCog } from "lucide-react";
+import { LayoutDashboard, ClipboardList, Calendar, MessageSquare, LogOut, Menu, Trophy, UserCog, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/logo";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { SiteFooter } from "@/components/contact-us";
 import { SCHOOL_NAME } from "@/lib/i18n/config";
 import { useI18n } from "@/hooks/use-i18n";
@@ -16,6 +17,7 @@ const navItems = [
   { href: "/student", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/student/exam", label: "Take Exam", icon: ClipboardList },
   { href: "/student/results", label: "My Results", icon: Trophy },
+  { href: "/student/progress", label: "My Progress", icon: TrendingUp },
   { href: "/student/events", label: "Events", icon: Calendar },
   { href: "/student/feedback", label: "Feedback", icon: MessageSquare },
   { href: "/profile", label: "Profile", icon: UserCog, exact: true },
@@ -53,7 +55,7 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
 
       <aside className={cn(
         "fixed top-0 left-0 h-full w-64 bg-white border-r flex flex-col z-30 transition-transform duration-200 shadow-sm",
-        "lg:translate-x-0 lg:static lg:z-auto",
+        "lg:translate-x-0 lg:sticky lg:h-screen lg:shrink-0 lg:z-auto",
         sidebarOpen ? "translate-x-0" : "-translate-x-full"
       )}>
         <div className="p-6 border-b flex items-center gap-3">
@@ -100,12 +102,13 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
-        <header className="lg:hidden sticky top-0 bg-white/80 backdrop-blur-md border-b px-4 py-3 flex items-center gap-3 z-10">
-          <button onClick={() => setSidebarOpen(true)}>
+        <header className="shrink-0 bg-white/80 backdrop-blur-md border-b px-4 lg:px-8 py-2 flex items-center gap-3 z-10">
+          <button className="lg:hidden" onClick={() => setSidebarOpen(true)}>
             <Menu className="w-5 h-5" />
           </button>
-          <Logo className="w-7 h-7" />
-          <span className="font-bold text-sm tracking-tight">{t(SCHOOL_NAME)}</span>
+          <Logo className="w-7 h-7 lg:hidden" />
+          <span className="font-bold text-sm tracking-tight lg:hidden">{t(SCHOOL_NAME)}</span>
+          <LanguageSwitcher compact className="ml-auto" />
         </header>
 
         <main className="flex-1 p-4 lg:p-10 overflow-auto flex flex-col scroll-smooth">

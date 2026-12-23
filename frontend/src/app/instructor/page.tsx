@@ -3,8 +3,11 @@
 import { useEffect, useState } from "react";
 import { instructorApi, InstructorDashboardData } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BookOpen, BarChart2, TrendingUp, CheckCircle, Clock } from "lucide-react";
+import { BookOpen, TrendingUp, CheckCircle, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { percent } from "@/lib/utils";
+import { Empty, Section } from "@/components/analysis";
+import { MathText } from "@/components/math-text";
 import { useI18n } from "@/hooks/use-i18n";
 
 export default function InstructorDashboard() {
@@ -21,14 +24,16 @@ export default function InstructorDashboard() {
   if (loading) return <div className="p-8 animate-pulse text-muted-foreground">{t("Loading dashboard stats…")}</div>;
   if (!data) return <div className="p-8 text-destructive">{t("Failed to load dashboard")}</div>;
 
-  const { instructor, stats, recentResults } = data;
+  const { instructor, stats, recentResults, myQuestions } = data;
 
   return (
     <div className="space-y-8">
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-extrabold tracking-tight">{t("Welcome,")} {instructor.user?.username}</h1>
-        <p className="text-muted-foreground font-medium flex items-center gap-2 mt-2">
-          {t("Management portal for")} <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-xs font-bold">{t(instructor.subject.name)}</Badge>
+        <h1 className="text-3xl font-extrabold tracking-tight">{t("Welcome,")} {instructor.user?.fullName ?? instructor.user?.username}</h1>
+        <p className="text-muted-foreground font-medium flex flex-wrap items-center gap-2 mt-2">
+          {t("Management portal for")} {instructor.subjects.map((s) => (
+            <Badge key={s.id} variant="outline" className="bg-primary/5 text-primary border-primary/20 text-xs font-bold">{t(s.name)} ({s.questionCount ?? 0})</Badge>
+          ))}
         </p>
       </div>
 
@@ -40,7 +45,7 @@ export default function InstructorDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-extrabold text-emerald-700">{stats.questionCount}</div>
-            <p className="text-[10px] text-emerald-600/70 font-bold uppercase mt-1">{t("In your subject")}</p>
+            <p className="text-[10px] text-emerald-600/70 font-bold uppercase mt-1">{t("In your subjects")}</p>
           </CardContent>
         </Card>
 
@@ -78,7 +83,7 @@ export default function InstructorDashboard() {
           </CardHeader>
           <CardContent className="p-0">
             {recentResults.length === 0 ? (
-              <div className="p-10 text-center text-muted-foreground font-medium">{t("No results recorded yet for this subject")}</div>
+              <div className="p-10 text-center text-muted-foreground font-medium">{t("No results recorded yet for your subjects")}</div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -100,18 +105,18 @@ export default function InstructorDashboard() {
                         <td className="px-6 py-4">
                           <div className="font-extrabold text-lg">{r.score}/{r.totalQuestions}</div>
                           <div className="text-[10px] font-bold text-muted-foreground leading-none">
-                            {Math.round((r.score/r.totalQuestions)*100)}%
+                            {percent(r.score, r.totalQuestions)}%
                           </div>
                         </td>
                         <td className="px-6 py-4">
-                          { (r.score/r.totalQuestions) >= 0.5 ? (
+                          { percent(r.score, r.totalQuestions) >= 50 ? (
                             <Badge className="bg-emerald-500 hover:bg-emerald-600">{t("Passed")}</Badge>
                           ) : (
                             <Badge variant="destructive">{t("Failed")}</Badge>
                           )}
                         </td>
                         <td className="px-6 py-4 text-right text-muted-foreground font-medium">
-                          {new Date(r.createdAt).toLocaleDateString(dateLocale)}
+                          {new Date(r.startTime).toLocaleDateString(dateLocale)}
                         </td>
                       </tr>
                     ))}
@@ -121,6 +126,19 @@ export default function InstructorDashboard() {
             )}
           </CardContent>
         </Card>
+
+        <Section title="Questions you added recently">
+          {myQuestions.length === 0 ? <Empty>You have not added any questions yet.</Empty> : (
+            <ul className="divide-y text-sm">
+              {myQuestions.map((q) => (
+                <li key={q.id} className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                  <span className="line-clamp-2"><MathText text={q.questionText} /></span>
+                  <span className="shrink-0 text-muted-foreground">{t(q.subject?.name)}{!q.isActive && ` · ${t("Retired")}`}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
       </div>
     </div>
   );

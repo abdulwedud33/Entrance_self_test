@@ -56,7 +56,6 @@ export default function LoginPage() {
           <Logo className="w-24 h-24 mx-auto mb-4 drop-shadow-lg" />
           <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight text-balance">{t(SCHOOL_NAME)}</h1>
           <p className="text-white/90 text-sm mt-2">{t(SYSTEM_NAME)}</p>
-          <p className="text-white/70 text-xs mt-2">{t("Prepare for Your Future")}</p>
         </div>
 
         <Card className="border border-white/20 shadow-2xl bg-white/10 backdrop-blur-md">
@@ -115,7 +114,7 @@ export default function LoginPage() {
 
             <div className="mt-6 pt-4 border-t text-center">
               <p className="text-xs text-white/70">
-                {t("Contact your administrator if you need account access")}
+                {t("Forgot your password? Ask your teacher or the administrator to reset it.")}
               </p>
               <ContactUs className="mt-2 text-white/90" />
             </div>

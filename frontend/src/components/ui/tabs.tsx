@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext } from "react";
 
 // ─── Context ──────────────────────────────────────────────────────────────────
 
@@ -29,22 +29,6 @@ interface TabsProps {
 export function Tabs({ value, onValueChange, children, className = "" }: TabsProps) {
   return (
     <TabsContext.Provider value={{ value, onChange: onValueChange }}>
-      <div className={className}>{children}</div>
-    </TabsContext.Provider>
-  );
-}
-
-// Use as uncontrolled if you don't pass value/onValueChange
-interface TabsUncontrolledProps {
-  defaultValue: string;
-  children: React.ReactNode;
-  className?: string;
-}
-
-export function TabsUncontrolled({ defaultValue, children, className = "" }: TabsUncontrolledProps) {
-  const [value, setValue] = useState(defaultValue);
-  return (
-    <TabsContext.Provider value={{ value, onChange: setValue }}>
       <div className={className}>{children}</div>
     </TabsContext.Provider>
   );
