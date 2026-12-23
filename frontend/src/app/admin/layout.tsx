@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/logo";
+import { SiteFooter } from "@/components/contact-us";
 import { SCHOOL_NAME } from "@/lib/i18n/config";
 import { useI18n } from "@/hooks/use-i18n";
 
@@ -133,10 +134,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <span className="font-bold text-sm tracking-tight">{t(SCHOOL_NAME)}</span>
         </header>
 
-        <main className="flex-1 overflow-auto bg-slate-50/50">
-          <div className="max-w-[1600px] mx-auto min-h-full">
+        <main className="flex-1 overflow-auto flex flex-col bg-slate-50/50">
+          <div className="max-w-[1600px] w-full mx-auto grow shrink-0">
             {children}
           </div>
+          <SiteFooter />
         </main>
       </div>
     </div>

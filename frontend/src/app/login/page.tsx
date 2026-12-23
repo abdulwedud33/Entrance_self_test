@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Lock, User, AlertCircle } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { ContactUs } from "@/components/contact-us";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { SCHOOL_NAME, SYSTEM_NAME } from "@/lib/i18n/config";
 import { useI18n } from "@/hooks/use-i18n";
@@ -116,6 +117,7 @@ export default function LoginPage() {
               <p className="text-xs text-white/70">
                 {t("Contact your administrator if you need account access")}
               </p>
+              <ContactUs className="mt-2 text-white/90" />
             </div>
           </CardContent>
         </Card>

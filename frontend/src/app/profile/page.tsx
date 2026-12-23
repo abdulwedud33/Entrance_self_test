@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { SiteFooter } from "@/components/contact-us";
 import { SCHOOL_NAME } from "@/lib/i18n/config";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -211,6 +212,7 @@ export default function ProfilePage() {
           </CardContent>
         </Card>
       </div>
+      <SiteFooter />
     </div>
   );
 }

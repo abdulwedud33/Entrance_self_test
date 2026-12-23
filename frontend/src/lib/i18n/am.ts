@@ -10,6 +10,7 @@ export const am: Record<string, string> = {
   "Super Admin": "ዋና አስተዳዳሪ",
   "Grade 12 Student": "የ12ኛ ክፍል ተማሪ",
   "Language": "ቋንቋ",
+  "Contact us": "ያግኙን",
   // Login
   "Prepare for Your Future": "ለወደፊት ሕይወትዎ ይዘጋጁ",
   "Sign In": "ግባ",

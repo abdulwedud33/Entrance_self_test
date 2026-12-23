@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { LayoutDashboard, ClipboardList, Calendar, MessageSquare, LogOut, Menu, X, Trophy, UserCog } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/logo";
+import { SiteFooter } from "@/components/contact-us";
 import { SCHOOL_NAME } from "@/lib/i18n/config";
 import { useI18n } from "@/hooks/use-i18n";
 
@@ -107,10 +108,11 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
           <span className="font-bold text-sm tracking-tight">{t(SCHOOL_NAME)}</span>
         </header>
 
-        <main className="flex-1 p-4 lg:p-10 overflow-auto scroll-smooth">
-          <div className="max-w-5xl mx-auto min-h-full">
+        <main className="flex-1 p-4 lg:p-10 overflow-auto flex flex-col scroll-smooth">
+          <div className="max-w-5xl w-full mx-auto grow shrink-0">
             {children}
           </div>
+          <SiteFooter />
         </main>
       </div>
     </div>

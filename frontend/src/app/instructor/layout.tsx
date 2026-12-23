@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/logo";
+import { SiteFooter } from "@/components/contact-us";
 import { SCHOOL_NAME } from "@/lib/i18n/config";
 import { useI18n } from "@/hooks/use-i18n";
 
@@ -113,10 +114,11 @@ export default function InstructorLayout({ children }: { children: React.ReactNo
           <span className="font-bold text-sm">{t(SCHOOL_NAME)}</span>
         </header>
 
-        <main className="flex-1 overflow-auto p-4 lg:p-8">
-          <div className="max-w-[1400px] mx-auto min-h-full">
+        <main className="flex-1 overflow-auto flex flex-col p-4 lg:p-8">
+          <div className="max-w-[1400px] w-full mx-auto grow shrink-0">
             {children}
           </div>
+          <SiteFooter />
         </main>
       </div>
     </div>
