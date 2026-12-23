@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toaster";
 import { Trophy, XCircle, Clock, CalendarDays, Download, X } from "lucide-react";
+import Link from "next/link";
 import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
 import { generatePremiumResultsPDFBlob, downloadPDFBlob } from "@/lib/pdf-report";
@@ -35,12 +36,9 @@ export default function MyResultsPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const passCount = results.filter((r) => r.score / r.totalQuestions >= 0.5).length;
-  const avgPct = results.length
-    ? Math.round(results.reduce((a, r) => a + (r.score / r.totalQuestions) * 100, 0) / results.length)
-    : 0;
+  const passCount = results.filter((r) => r.score / (r.totalQuestions || 1) >= 0.5).length;
   const best = results.length
-    ? Math.max(...results.map((r) => Math.round((r.score / r.totalQuestions) * 100)))
+    ? Math.max(...results.map((r) => Math.round((r.score / (r.totalQuestions || 1)) * 100)))
     : 0;
 
   /**
@@ -268,7 +266,7 @@ export default function MyResultsPage() {
       ) : (
         <div className="space-y-3">
           {results.map((r, idx) => {
-            const pct = Math.round((r.score / r.totalQuestions) * 100);
+            const pct = Math.round((r.score / (r.totalQuestions || 1)) * 100);
             const passed = pct >= 50;
             const durationMins = r.endTime
               ? dayjs(r.endTime).diff(dayjs(r.startTime), "minute")
@@ -290,17 +288,19 @@ export default function MyResultsPage() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <p className="font-semibold text-sm">
-                          {t("Attempt #{n}", { n: results.length - idx })}
+                          {r.scheduledExam?.title ?? t(r.subject?.name ?? "Unknown Subject")}{r.year ? ` · ${r.year}` : ""}
                         </p>
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${passed ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600"}`}>
                           {passed ? t("Passed") : t("Failed")}
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
+                      <div className="flex flex-wrap items-center gap-3 mt-1 text-xs text-muted-foreground">
+                        <span>{t("Attempt #{n}", { n: results.length - idx })}</span>
+                        <span>{t(r.scheduledExam ? "Scheduled exam" : r.mode === "PRACTICE" ? "Practice Mode" : "Exam Mode")}</span>
                         <span className="flex items-center gap-1">
                           <CalendarDays className="w-3 h-3" />
-                          {dayjs(r.createdAt).format("MMM D, YYYY")}
+                          {dayjs(r.startTime).format("MMM D, YYYY")}
                         </span>
                         {durationMins !== null && (
                           <span className="flex items-center gap-1">
@@ -328,6 +328,7 @@ export default function MyResultsPage() {
                         {r.score}
                         <span className="text-sm text-muted-foreground font-normal">/{r.totalQuestions}</span>
                       </p>
+                      <Link href={`/student/results/${r.id}`} className="text-sm font-semibold text-indigo-600 hover:underline">{t("Review")}</Link>
                     </div>
                   </div>
                 </CardContent>

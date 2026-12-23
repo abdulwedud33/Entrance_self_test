@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { adminApi, StudentProfile } from "@/lib/api";
@@ -8,7 +8,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/components/ui/toaster";
-import { ArrowLeft, Trash2, Layers, CalendarCheck } from "lucide-react";
+import { ArrowLeft, Trash2 } from "lucide-react";
+import { AccountStatus } from "@/components/account-actions";
+import { StudentPerformanceDetail } from "@/components/student-performance";
 import { useI18n } from "@/hooks/use-i18n";
 
 function formatDateIn(locale: string, value: string) {
@@ -49,43 +51,6 @@ export default function StudentDetailPage() {
 
     load(studentId);
   }, [params?.id, toast]);
-
-  const examAttempts = profile?.examAttempts ?? [];
-
-  const averagePercentage = useMemo(() => {
-    if (!examAttempts.length) return 0;
-    const total = examAttempts.reduce((sum, attempt) => {
-      const percent = attempt.totalQuestions ? (attempt.score / attempt.totalQuestions) * 100 : 0;
-      return sum + percent;
-    }, 0);
-    return Math.round(total / examAttempts.length);
-  }, [examAttempts]);
-
-  const subjectPerformance = useMemo(() => {
-    const map = new Map<string, { totalScore: number; totalQuestions: number; attempts: number; }>();
-
-    examAttempts.forEach((attempt) => {
-      const subjectName = attempt.subject?.name || "Unknown";
-      const current = map.get(subjectName) ?? { totalScore: 0, totalQuestions: 0, attempts: 0 };
-      map.set(subjectName, {
-        totalScore: current.totalScore + attempt.score,
-        totalQuestions: current.totalQuestions + attempt.totalQuestions,
-        attempts: current.attempts + 1,
-      });
-    });
-
-    const performance = Array.from(map.entries()).map(([subjectName, data]) => ({
-      subjectName,
-      average: data.totalQuestions ? Math.round((data.totalScore / data.totalQuestions) * 100) : 0,
-      attempts: data.attempts,
-    }));
-
-    performance.sort((a, b) => b.average - a.average);
-    return performance;
-  }, [examAttempts]);
-
-  const bestSubject = subjectPerformance[0];
-  const weakestSubject = subjectPerformance[subjectPerformance.length - 1];
 
   const handleDelete = async () => {
     if (!profile) return;
@@ -139,8 +104,6 @@ export default function StudentDetailPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1.4fr_0.9fr]">
-        <div className="space-y-6">
           <Card className="border-0 shadow-sm">
             <CardHeader className="space-y-1 p-6">
               <CardTitle className="text-xl font-bold">{t("Profile Summary")}</CardTitle>
@@ -166,13 +129,21 @@ export default function StudentDetailPage() {
                   <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("Gender")}</p>
                   <p className="font-semibold">{t(profile.student.gender)}</p>
                 </div>
-                <div className="space-y-1 sm:col-span-2">
-                  <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("Contact")}</p>
+                <div className="space-y-1">
+                  <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("Section")}</p>
+                  <p className="font-semibold">{profile.student.classSection ?? "—"}</p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("Status")}</p>
+                  <AccountStatus account={profile.student.user} />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("Username")}</p>
                   <p className="font-semibold text-slate-700">
                     {profile.student.user?.username ?? t("Not available")}
                   </p>
                 </div>
-                <div className="space-y-1 sm:col-span-2">
+                <div className="space-y-1">
                   <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("Joined")}</p>
                   <p className="font-semibold">{formatDate(profile.student.user?.createdAt ?? new Date().toISOString())}</p>
                 </div>
@@ -194,93 +165,7 @@ export default function StudentDetailPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-sm">
-            <CardHeader className="space-y-1 p-6">
-              <CardTitle className="text-xl font-bold">{t("Performance Overview")}</CardTitle>
-              <CardDescription>{t("Summary of recent exam outcomes and subject-level trends.")}</CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-4 p-6">
-              <div className="grid gap-4 sm:grid-cols-3">
-                <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5">
-                  <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("Total exams")}</p>
-                  <p className="mt-2 text-3xl font-bold">{examAttempts.length}</p>
-                </div>
-                <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5">
-                  <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("Average score")}</p>
-                  <p className="mt-2 text-3xl font-bold">{averagePercentage}%</p>
-                </div>
-                <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5">
-                  <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("Best subject")}</p>
-                  <p className="mt-2 font-semibold">{t(bestSubject?.subjectName ?? "—")}</p>
-                </div>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-3xl border border-slate-200 bg-white p-5">
-                  <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("Weakest subject")}</p>
-                  <p className="mt-2 font-semibold">{t(weakestSubject?.subjectName ?? "—")}</p>
-                </div>
-                <div className="rounded-3xl border border-slate-200 bg-white p-5">
-                  <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("Tracked subjects")}</p>
-                  <p className="mt-2 font-semibold">{subjectPerformance.length}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        <Card className="border-0 shadow-sm">
-          <CardHeader className="space-y-1 p-6">
-            <CardTitle className="text-xl font-bold">{t("Exam History")}</CardTitle>
-            <CardDescription>{t("Review each exam attempt by subject, score, and status.")}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 p-6">
-            {examAttempts.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-slate-200 bg-slate-50 p-10 text-center text-sm text-muted-foreground">
-                {t("No exam attempts recorded for this student.")}
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {examAttempts.map((attempt) => {
-                  const percent = attempt.totalQuestions ? Math.round((attempt.score / attempt.totalQuestions) * 100) : 0;
-                  const passed = percent >= 50;
-
-                  return (
-                    <Card key={attempt.id} className="border border-slate-200 bg-white shadow-sm">
-                      <CardContent className="p-5">
-                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                          <div>
-                            <div className="text-sm font-semibold text-slate-900">{t(attempt.subject?.name ?? "Unknown Subject")}</div>
-                            <div className="text-xs text-muted-foreground">{t("Year")} {attempt.year ?? "N/A"} · {formatDate(attempt.createdAt)}</div>
-                          </div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <Badge variant={passed ? "default" : "destructive"} className="uppercase tracking-[0.2em] text-[10px] font-bold">
-                              {passed ? t("Pass") : t("Fail")}
-                            </Badge>
-                            <Badge variant="outline" className="text-xs">
-                              {attempt.score}/{attempt.totalQuestions} {t("points")}
-                            </Badge>
-                            <Badge variant="outline" className="text-xs">
-                              {percent}%
-                            </Badge>
-                          </div>
-                        </div>
-                        <div className="mt-4 flex flex-wrap gap-2 text-xs text-muted-foreground">
-                          <div className="inline-flex items-center gap-1">
-                            <CalendarCheck className="w-3.5 h-3.5" /> {formatDate(attempt.startTime)}
-                          </div>
-                          <div className="inline-flex items-center gap-1">
-                            <Layers className="w-3.5 h-3.5" /> {t("Status")} {attempt.isCompleted ? t("Completed") : t("In progress")}
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+      <StudentPerformanceDetail studentId={profile.student.id} base="/admin" />
     </div>
   );
 }

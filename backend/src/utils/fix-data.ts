@@ -64,6 +64,17 @@ async function main() {
           data: { subjectId: canonicalId },
         });
 
+        const taught = await tx.instructorSubject.findMany({ where: { subjectId: duplicate.id } });
+        await tx.instructorSubject.createMany({
+          data: taught.map(({ instructorId }) => ({ instructorId, subjectId: canonicalId })),
+          skipDuplicates: true,
+        });
+
+        await tx.scheduledExam.updateMany({
+          where: { subjectId: duplicate.id },
+          data: { subjectId: canonicalId },
+        });
+
         await tx.subject.delete({ where: { id: duplicate.id } });
       });
     }

@@ -55,9 +55,9 @@ export async function generatePremiumResultsPDFBlob(
 
   // Calculate overall stats
   const totalExams = results.length;
-  const passedExams = results.filter((r) => r.score / r.totalQuestions >= 0.5).length;
+  const passedExams = results.filter((r) => r.score / (r.totalQuestions || 1) >= 0.5).length;
   const avgPercentage = Math.round(
-    results.reduce((sum, r) => sum + (r.score / r.totalQuestions) * 100, 0) / results.length
+    results.reduce((sum, r) => sum + (r.score / (r.totalQuestions || 1)) * 100, 0) / results.length
   );
 
   const reportDate = new Date().toLocaleDateString(dateLocale, {
@@ -130,10 +130,6 @@ export async function generatePremiumResultsPDFBlob(
         
         ${Object.entries(resultsBySubject)
           .map(([subjectName, subjectResults]) => {
-            const bestScore = Math.max(
-              ...subjectResults.map((r) => Math.round((r.score / r.totalQuestions) * 100))
-            );
-
             return `
               <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #e5e7eb; border-radius: 6px;">
                 <h3 style="margin: 0 0 12px 0; color: #1f2937; font-size: 14px; font-weight: bold;">
@@ -159,10 +155,10 @@ export async function generatePremiumResultsPDFBlob(
                   )
                     .map(([year, yearResults]) => {
                       const yearBest = Math.max(
-                        ...yearResults.map((r) => Math.round((r.score / r.totalQuestions) * 100))
+                        ...yearResults.map((r) => Math.round((r.score / (r.totalQuestions || 1)) * 100))
                       );
                       const scores = yearResults
-                        .map((r) => `${r.score}/${r.totalQuestions} (${Math.round((r.score / r.totalQuestions) * 100)}%)`)
+                        .map((r) => `${r.score}/${r.totalQuestions} (${Math.round((r.score / (r.totalQuestions || 1)) * 100)}%)`)
                         .join(", ");
 
                       return `
@@ -262,15 +258,6 @@ export function downloadPDFBlob(pdfBlob: Blob, filename: string): void {
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
-}
-
-/**
- * Generates a data URL for previewing the PDF in an iframe
- * @param pdfBlob - The PDF file as a Blob
- * @returns Data URL string for the PDF
- */
-export function generatePDFPreviewURL(pdfBlob: Blob): string {
-  return URL.createObjectURL(pdfBlob);
 }
 
 /**

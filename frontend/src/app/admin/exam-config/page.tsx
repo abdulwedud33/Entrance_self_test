@@ -19,7 +19,8 @@ export default function ExamConfigPage() {
   const [form, setForm] = useState({ 
     naturalPassword: "", 
     socialPassword: "", 
-    durationMins: 60 
+    durationMins: 60,
+    practiceNeedsPassword: true,
   });
 
   useEffect(() => {
@@ -29,7 +30,8 @@ export default function ExamConfigPage() {
         setForm({ 
           naturalPassword: c.naturalPassword, 
           socialPassword: c.socialPassword, 
-          durationMins: c.durationMins 
+          durationMins: c.durationMins,
+          practiceNeedsPassword: c.practiceNeedsPassword,
         });
       }
     }).finally(() => setLoading(false));
@@ -113,7 +115,7 @@ export default function ExamConfigPage() {
                        value={form.durationMins}
                        onChange={(e) => setForm({ ...form, durationMins: parseInt(e.target.value) })}
                        min={5}
-                       max={480}
+                       max={300}
                        className="h-14 w-32 rounded-2xl text-center text-xl font-black bg-slate-50 border-slate-100"
                        required
                      />
@@ -122,6 +124,14 @@ export default function ExamConfigPage() {
                      </div>
                   </div>
                 </div>
+
+                <label className="flex items-start gap-3 border-t pt-6 text-sm">
+                  <input type="checkbox" className="mt-0.5 h-5 w-5 accent-emerald-600" checked={form.practiceNeedsPassword} onChange={(e) => setForm({ ...form, practiceNeedsPassword: e.target.checked })} />
+                  <span>
+                    <span className="block font-bold">{t("Practice mode also needs the exam password")}</span>
+                    <span className="text-muted-foreground">{t("Untick this so students can practise at any time without asking for the password.")}</span>
+                  </span>
+                </label>
 
                 <div className="pt-6">
                   <Button type="submit" disabled={saving} className="h-14 px-8 rounded-2xl text-lg font-black shadow-lg shadow-primary/20">

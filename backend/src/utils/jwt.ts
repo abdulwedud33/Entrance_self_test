@@ -6,6 +6,8 @@ export interface JwtPayload {
   userId: string;
   username: string;
   role: "ADMIN" | "STUDENT" | "INSTRUCTOR";
+  /** User.tokenVersion at sign-in; missing on tokens issued before it existed. */
+  version?: number;
 }
 
 export const signToken = (payload: JwtPayload): string => {

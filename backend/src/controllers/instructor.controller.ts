@@ -1,119 +1,43 @@
-import { Request, Response } from "express";
-import { z } from "zod";
-import { SubjectType } from "@prisma/client";
 import prisma from "../utils/prisma";
+import { HttpError, route } from "../utils/http";
+import { attemptListSelect, finalizeExpired } from "../services/attempts";
 
-export const getInstructorDashboard = async (req: Request, res: Response): Promise<void> => {
-  try {
-    const instructor = await prisma.instructor.findUnique({
-      where: { userId: req.user!.userId },
-      include: { subject: true },
-    });
+export const getInstructorDashboard = route("Failed to fetch instructor dashboard", async (req, res) => {
+  const instructor = await prisma.instructor.findUnique({
+    where: { userId: req.user!.userId },
+    include: { subject: true, user: { select: { username: true, fullName: true } } },
+  });
+  if (!instructor || !req.instructorScope) throw new HttpError(404, "Instructor profile not found");
+  await finalizeExpired();
 
-    if (!instructor) {
-      res.status(404).json({ error: "Instructor profile not found" });
-      return;
-    }
-
-    const isSharedSubject = instructor.subject.type === SubjectType.SHARED;
-    const studentScope = isSharedSubject ? undefined : { stream: instructor.stream };
-    const subjectStreamScope = isSharedSubject ? undefined : { stream: instructor.stream };
-
-    const [questionCount, attemptCount] = await Promise.all([
-      prisma.question.count({
-        where: {
-          subjectId: instructor.subjectId,
-          subject: subjectStreamScope,
-        },
-      }),
-      prisma.examAttempt.count({
-        where: {
-          subjectId: instructor.subjectId,
-          isCompleted: true,
-          subject: subjectStreamScope,
-          student: studentScope,
-        },
-      }),
-    ]);
-
-    const recentResults = await prisma.examAttempt.findMany({
-      where: {
-        subjectId: instructor.subjectId,
-        isCompleted: true,
-        subject: subjectStreamScope,
-        student: studentScope,
-      },
-      include: { student: true },
-      orderBy: { createdAt: "desc" },
+  const { subjectIds } = req.instructorScope;
+  const inScope = { subjectId: { in: subjectIds } };
+  const [subjects, attemptCount, recentResults, myQuestions] = await Promise.all([
+    prisma.subject.findMany({
+      where: { id: { in: subjectIds } },
+      include: { _count: { select: { questions: { where: { isActive: true } } } } },
+      orderBy: { name: "asc" },
+    }),
+    prisma.examAttempt.count({ where: { ...inScope, isCompleted: true } }),
+    prisma.examAttempt.findMany({
+      where: { ...inScope, isCompleted: true },
+      select: { ...attemptListSelect, student: true },
+      orderBy: { startTime: "desc" },
       take: 10,
-    });
-
-    res.json({
-      instructor,
-      stats: {
-        questionCount,
-        attemptCount,
-      },
-      recentResults,
-    });
-  } catch {
-    res.status(500).json({ error: "Failed to fetch instructor dashboard" });
-  }
-};
-
-export const getInstructorQuestions = async (req: Request, res: Response): Promise<void> => {
-  try {
-    const instructor = await prisma.instructor.findUnique({
-      where: { userId: req.user!.userId },
-      include: { subject: true },
-    });
-
-    if (!instructor) {
-      res.status(404).json({ error: "Instructor not found" });
-      return;
-    }
-
-    const isSharedSubject = instructor.subject.type === SubjectType.SHARED;
-    const questions = await prisma.question.findMany({
-      where: {
-        subjectId: instructor.subjectId,
-        subject: isSharedSubject ? undefined : { stream: instructor.stream },
-      },
-      orderBy: [{ year: "desc" }, { createdAt: "desc" }],
-    });
-
-    res.json(questions);
-  } catch {
-    res.status(500).json({ error: "Failed to fetch questions" });
-  }
-};
-
-export const getInstructorResults = async (req: Request, res: Response): Promise<void> => {
-  try {
-    const instructor = await prisma.instructor.findUnique({
-      where: { userId: req.user!.userId },
-      include: { subject: true },
-    });
-
-    if (!instructor) {
-      res.status(404).json({ error: "Instructor not found" });
-      return;
-    }
-
-    const isSharedSubject = instructor.subject.type === SubjectType.SHARED;
-    const results = await prisma.examAttempt.findMany({
-      where: {
-        subjectId: instructor.subjectId,
-        isCompleted: true,
-        subject: isSharedSubject ? undefined : { stream: instructor.stream },
-        student: isSharedSubject ? undefined : { stream: instructor.stream },
-      },
-      include: { student: true },
+    }),
+    prisma.question.findMany({
+      where: { ...inScope, createdBy: req.user!.userId },
+      select: { id: true, questionText: true, isActive: true, createdAt: true, subject: { select: { name: true } } },
       orderBy: { createdAt: "desc" },
-    });
+      take: 5,
+    }),
+  ]);
 
-    res.json(results);
-  } catch {
-    res.status(500).json({ error: "Failed to fetch results" });
-  }
-};
+  const list = subjects.map(({ _count, ...subject }) => ({ ...subject, questionCount: _count.questions }));
+  res.json({
+    instructor: { ...instructor, subjects: list },
+    stats: { questionCount: list.reduce((n, s) => n + s.questionCount, 0), attemptCount },
+    recentResults,
+    myQuestions,
+  });
+});

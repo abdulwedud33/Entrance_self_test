@@ -53,3 +53,10 @@
   * { @apply border-border; }
   body { @apply bg-background text-foreground; }
 }
+
+@media print {
+  aside, header, footer, .no-print, button, select, input, textarea { display: none !important; }
+  .h-screen, .min-h-screen { height: auto !important; min-height: 0 !important; }
+  .overflow-hidden, .overflow-auto { overflow: visible !important; }
+  body { background: white; }
+}

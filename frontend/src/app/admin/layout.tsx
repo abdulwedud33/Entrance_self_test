@@ -8,10 +8,11 @@ import { Button } from "@/components/ui/button";
 import {
   LayoutDashboard, Users, BookOpen, Calendar, BarChart2,
   MessageSquare, Settings, LogOut, Menu, X,
-  UserCheck, Bookmark, UserCog
+  UserCheck, Bookmark, UserCog, CalendarClock, TrendingUp, FileBarChart, ShieldCheck, Server
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/logo";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { SiteFooter } from "@/components/contact-us";
 import { SCHOOL_NAME } from "@/lib/i18n/config";
 import { useI18n } from "@/hooks/use-i18n";
@@ -22,10 +23,15 @@ const navItems = [
   { href: "/admin/instructors", label: "Instructors", icon: UserCheck },
   { href: "/admin/students", label: "Students", icon: Users },
   { href: "/admin/questions", label: "Questions", icon: BookOpen },
+  { href: "/admin/exams", label: "Scheduled Exams", icon: CalendarClock },
   { href: "/admin/events", label: "Events", icon: Calendar },
   { href: "/admin/results", label: "Results", icon: BarChart2 },
+  { href: "/admin/performance", label: "Student performance", icon: TrendingUp },
+  { href: "/admin/reports", label: "Reports", icon: FileBarChart },
   { href: "/admin/comments", label: "Feedback", icon: MessageSquare },
   { href: "/admin/exam-config", label: "Exam Settings", icon: Settings },
+  { href: "/admin/admins", label: "Administrators", icon: ShieldCheck },
+  { href: "/admin/system", label: "System", icon: Server },
   { href: "/profile", label: "Profile", icon: UserCog, exact: true },
 ];
 
@@ -66,7 +72,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* Sidebar */}
       <aside className={cn(
         "fixed top-0 left-0 h-full w-64 bg-white border-r flex flex-col z-30 transition-transform duration-200",
-        "lg:translate-x-0 lg:static lg:z-auto shadow-sm",
+        "lg:translate-x-0 lg:sticky lg:h-screen lg:shrink-0 lg:z-auto shadow-sm",
         sidebarOpen ? "translate-x-0" : "-translate-x-full"
       )}>
         {/* Logo */}
@@ -126,12 +132,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
         {/* Top bar (mobile) */}
-        <header className="lg:hidden sticky top-0 bg-white/80 backdrop-blur-md border-b px-4 py-3 flex items-center gap-3 z-10">
-          <button onClick={() => setSidebarOpen(true)}>
+        <header className="shrink-0 bg-white/80 backdrop-blur-md border-b px-4 lg:px-8 py-2 flex items-center gap-3 z-10">
+          <button className="lg:hidden" onClick={() => setSidebarOpen(true)}>
             <Menu className="w-5 h-5" />
           </button>
-          <Logo className="w-7 h-7" />
-          <span className="font-bold text-sm tracking-tight">{t(SCHOOL_NAME)}</span>
+          <Logo className="w-7 h-7 lg:hidden" />
+          <span className="font-bold text-sm tracking-tight lg:hidden">{t(SCHOOL_NAME)}</span>
+          <LanguageSwitcher compact className="ml-auto" />
         </header>
 
         <main className="flex-1 overflow-auto flex flex-col bg-slate-50/50">

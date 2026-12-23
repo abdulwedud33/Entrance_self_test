@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { SiteFooter } from "@/components/contact-us";
 import { SCHOOL_NAME } from "@/lib/i18n/config";
 import { useEffect, useState } from "react";
@@ -25,6 +26,7 @@ export default function ProfilePage() {
   const [newUsername, setNewUsername] = useState("");
   const [usernameLoading, setUsernameLoading] = useState(false);
 
+  const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordLoading, setPasswordLoading] = useState(false);
@@ -89,7 +91,9 @@ export default function ProfilePage() {
 
     setPasswordLoading(true);
     try {
-      await authApi.updateProfile({ password: newPassword });
+      await authApi.updateProfile({ password: newPassword, currentPassword });
+      await refresh();
+      setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
       toast({ title: "Success", description: "Password updated successfully" });
@@ -124,12 +128,23 @@ export default function ProfilePage() {
               {t("Manage your account username and password securely.")}
             </p>
           </div>
-          <Link href={getDashboardPath()}>
-            <Button variant="outline" className="gap-2">
-              <ArrowLeft className="w-4 h-4" /> {t("Back to Dashboard")}
-            </Button>
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            {!user.mustChangePassword && (
+              <Link href={getDashboardPath()}>
+                <Button variant="outline" className="gap-2">
+                  <ArrowLeft className="w-4 h-4" /> {t("Back to Dashboard")}
+                </Button>
+              </Link>
+            )}
+            <LanguageSwitcher compact />
+          </div>
         </div>
+
+        {user.mustChangePassword && (
+          <p role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
+            {t("Please set a new password before you continue.")}
+          </p>
+        )}
 
         <Card className="border-0 shadow-sm rounded-2xl">
           <CardHeader>
@@ -142,7 +157,7 @@ export default function ProfilePage() {
           </CardHeader>
         </Card>
 
-        <Card className="border-0 shadow-sm rounded-2xl">
+        {!user.mustChangePassword && <Card className="border-0 shadow-sm rounded-2xl">
           <CardHeader>
             <CardTitle>{t("Change Username")}</CardTitle>
             <CardDescription>
@@ -170,7 +185,7 @@ export default function ProfilePage() {
               </Button>
             </form>
           </CardContent>
-        </Card>
+        </Card>}
 
         <Card className="border-0 shadow-sm rounded-2xl">
           <CardHeader>
@@ -183,6 +198,18 @@ export default function ProfilePage() {
           </CardHeader>
           <CardContent>
             <form onSubmit={handlePasswordUpdate} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="currentPassword">{t("Current password")}</Label>
+                <Input
+                  id="currentPassword"
+                  type="password"
+                  autoComplete="current-password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  required
+                />
+                {user.mustChangePassword && <p className="text-xs text-muted-foreground">{t("This is the temporary password you were given.")}</p>}
+              </div>
               <div className="space-y-2">
                 <Label htmlFor="newPassword">{t("New Password")}</Label>
                 <Input

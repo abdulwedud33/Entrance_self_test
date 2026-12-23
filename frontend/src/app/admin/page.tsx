@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { adminApi, DashboardStats } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, BookOpen, BarChart2, Calendar, TrendingUp, Clock, UserCheck, Bookmark, ChevronRight } from "lucide-react";
+import { Users, BookOpen, Calendar, TrendingUp, Clock, UserCheck, Bookmark, ChevronRight } from "lucide-react";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { Badge } from "@/components/ui/badge";

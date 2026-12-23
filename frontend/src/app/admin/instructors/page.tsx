@@ -6,12 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toaster";
-import { UserCheck, UserPlus, Trash2, Search, FlaskConical, Globe, BookOpen } from "lucide-react";
+import { UserCheck, UserPlus, Trash2, Search, FlaskConical, Globe, BookOpen, Pencil } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AccountActions, AccountStatus } from "@/components/account-actions";
+import { useSubjectLabel } from "@/components/question-form";
 import { useI18n } from "@/hooks/use-i18n";
 
 const STREAMS: { value: Stream; label: string; description: string; tone: string }[] = [
@@ -29,6 +31,11 @@ const STREAMS: { value: Stream; label: string; description: string; tone: string
   },
 ];
 
+const blankForm = (stream: Stream): CreateInstructorData => ({
+  username: "", password: "", fullName: "", stream, subjectId: "", extraSubjectIds: [],
+});
+const nameOf = (instructor: Instructor) => instructor.user?.fullName ?? instructor.user?.username ?? "";
+
 export default function InstructorsPage() {
   const { t } = useI18n();
   const { toast } = useToast();
@@ -42,13 +49,9 @@ export default function InstructorsPage() {
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [activeStream, setActiveStream] = useState<Stream>("NATURAL_SCIENCE");
-  const [form, setForm] = useState<CreateInstructorData>({
-    username: "",
-    password: "",
-    fullName: "",
-    stream: "NATURAL_SCIENCE",
-    subjectId: "",
-  });
+  const [form, setForm] = useState<CreateInstructorData>(blankForm("NATURAL_SCIENCE"));
+  const [editing, setEditing] = useState<Instructor | null>(null);
+  const subjectLabel = useSubjectLabel();
 
   const fetchData = async () => {
     try {
@@ -71,7 +74,6 @@ export default function InstructorsPage() {
 
   useEffect(() => { fetchData(); }, []);
 
-  const activeInstructors = instructorsByStream[activeStream];
   const filteredSubjects = subjects.filter(
     (subject) => subject.type === "SHARED" || subject.stream === form.stream
   );
@@ -87,19 +89,21 @@ export default function InstructorsPage() {
   const filteredInstructors = (stream: Stream) =>
     instructorsByStream[stream].filter((instructor) =>
       instructor.user?.username.toLowerCase().includes(search.toLowerCase()) ||
-      instructor.subject.name.toLowerCase().includes(search.toLowerCase()) ||
+      nameOf(instructor).toLowerCase().includes(search.toLowerCase()) ||
+      instructor.subjects.some((s) => s.name.toLowerCase().includes(search.toLowerCase())) ||
       (instructor.subject.stream ?? "shared").toLowerCase().includes(search.toLowerCase())
     );
 
-  const handleCreate = async (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     try {
       if (!form.subjectId) throw new Error("Please select a subject");
-      await adminApi.createInstructor(form);
-      toast({ title: "Success", description: "Instructor created successfully" });
+      const { password, ...fields } = form;
+      if (editing) await adminApi.updateInstructor(editing.id, fields);
+      else await adminApi.createInstructor(form);
+      toast({ title: "Success", description: editing ? "Instructor updated successfully" : "Instructor created successfully" });
       setOpen(false);
-      setForm({ username: "", password: "", fullName: "", stream: activeStream, subjectId: "" });
       await fetchData();
     } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
@@ -120,7 +124,18 @@ export default function InstructorsPage() {
   };
 
   const openAddDialog = () => {
-    setForm((current) => ({ ...current, stream: activeStream }));
+    setEditing(null);
+    setForm(blankForm(activeStream));
+    setOpen(true);
+  };
+
+  const openEditDialog = (instructor: Instructor) => {
+    setEditing(instructor);
+    setForm({
+      username: instructor.user?.username ?? "", password: "", fullName: instructor.user?.fullName ?? "",
+      stream: instructor.stream, subjectId: instructor.subjectId,
+      extraSubjectIds: instructor.subjects.map((s) => s.id).filter((id) => id !== instructor.subjectId),
+    });
     setOpen(true);
   };
 
@@ -142,14 +157,17 @@ export default function InstructorsPage() {
                   <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-white font-extrabold text-xl shadow-lg ${
                     instructor.stream === "NATURAL_SCIENCE" ? "bg-emerald-500 shadow-emerald-200" : "bg-blue-500 shadow-blue-200"
                   }`}>
-                    {instructor.user?.username?.[0]?.toUpperCase() || "I"}
+                    {nameOf(instructor)[0]?.toUpperCase() || "I"}
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold tracking-tight text-slate-800">{instructor.user?.username}</h3>
+                    <h3 className="text-xl font-bold tracking-tight text-slate-800">{nameOf(instructor)}</h3>
+                    <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">@{instructor.user?.username} <AccountStatus account={instructor.user} /></p>
                     <div className="flex flex-col gap-2 mt-2">
-                      <div className="flex items-center gap-2 text-xs font-bold text-slate-500 bg-slate-100 w-fit px-3 py-1 rounded-full">
-                        <BookOpen className="w-3 h-3" /> {t(instructor.subject.name)}
-                      </div>
+                      {instructor.subjects.map((s) => (
+                        <div key={s.id} className="flex items-center gap-2 text-xs font-bold text-slate-500 bg-slate-100 w-fit px-3 py-1 rounded-full">
+                          <BookOpen className="w-3 h-3" /> {t(s.name)}
+                        </div>
+                      ))}
                       {instructor.stream === "NATURAL_SCIENCE" ? (
                         <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 bg-emerald-50 w-fit px-3 py-1 rounded-full">
                           <FlaskConical className="w-3 h-3" /> {t("Natural Science")}
@@ -162,14 +180,20 @@ export default function InstructorsPage() {
                     </div>
                   </div>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="text-red-300 hover:text-red-500 hover:bg-red-50 rounded-full"
-                  onClick={() => handleDelete(instructor.id, instructor.user?.username || "")}
-                >
-                  <Trash2 className="w-4 h-4" />
-                </Button>
+                <div className="flex flex-col">
+                  <Button variant="ghost" size="icon" title={t("Edit")} aria-label={t("Edit")} onClick={() => openEditDialog(instructor)}><Pencil className="w-4 h-4" /></Button>
+                  <AccountActions account={instructor.user} name={nameOf(instructor)} onChanged={fetchData} />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    title={t("Delete")}
+                    aria-label={t("Delete")}
+                    className="text-red-500 hover:bg-red-50"
+                    onClick={() => handleDelete(instructor.id, nameOf(instructor))}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -190,17 +214,15 @@ export default function InstructorsPage() {
           </p>
         </div>
 
+        <Button className="gap-2 px-6 shadow-lg shadow-primary/20 rounded-xl" onClick={openAddDialog}>
+          <UserPlus className="w-4 h-4" /> {t("Add Instructor")}
+        </Button>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button className="gap-2 px-6 shadow-lg shadow-primary/20 rounded-xl" onClick={openAddDialog}>
-              <UserPlus className="w-4 h-4" /> {t("Add Instructor")}
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-md">
+          <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="text-2xl font-bold">{t("New Instructor")}</DialogTitle>
+              <DialogTitle className="text-2xl font-bold">{t(editing ? "Edit instructor" : "New Instructor")}</DialogTitle>
             </DialogHeader>
-            <form onSubmit={handleCreate} className="space-y-5 mt-4">
+            <form onSubmit={handleSave} className="space-y-5 mt-4">
               <div className="space-y-2">
                 <Label className="font-bold">{t("Display Name / Full Name")}</Label>
                 <Input value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="John Instructor" required className="rounded-xl" />
@@ -226,7 +248,7 @@ export default function InstructorsPage() {
                   <Label className="font-bold">{t("Subject")}</Label>
                   <Select
                     value={form.subjectId}
-                    onValueChange={(v) => setForm({ ...form, subjectId: v })}
+                    onValueChange={(v) => setForm({ ...form, subjectId: v, extraSubjectIds: form.extraSubjectIds.filter((id) => id !== v) })}
                     disabled={filteredSubjects.length === 0}
                   >
                     <SelectTrigger className="rounded-xl">
@@ -241,21 +263,36 @@ export default function InstructorsPage() {
                 </div>
               </div>
 
+              <fieldset className="space-y-2">
+                <legend className="text-sm font-bold">{t("Other subjects (optional)")}</legend>
+                <div className="grid max-h-40 gap-1 overflow-y-auto rounded-xl border p-3 sm:grid-cols-2">
+                  {subjects.filter((s) => s.id !== form.subjectId).map((s) => (
+                    <label key={s.id} className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox" className="h-4 w-4 accent-emerald-600" checked={form.extraSubjectIds.includes(s.id)}
+                        onChange={(e) => setForm({ ...form, extraSubjectIds: e.target.checked ? [...form.extraSubjectIds, s.id] : form.extraSubjectIds.filter((id) => id !== s.id) })}
+                      />
+                      {subjectLabel(s)}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label className="font-bold">{t("Username")}</Label>
                   <Input value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} placeholder="instructor.name" required className="rounded-xl" />
                 </div>
-                <div className="space-y-2">
+                {!editing && <div className="space-y-2">
                   <Label className="font-bold">{t("Password")}</Label>
                   <Input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder={t("Min 6 chars")} required minLength={6} className="rounded-xl" />
-                </div>
+                </div>}
               </div>
 
               <div className="flex gap-2 pt-4">
                 <Button type="button" variant="ghost" className="flex-1 rounded-xl" onClick={() => setOpen(false)}>{t("Cancel")}</Button>
                 <Button type="submit" className="flex-1 rounded-xl shadow-md" disabled={submitting}>
-                  {submitting ? t("Creating…") : t("Add Instructor")}
+                  {t(submitting ? "Saving…" : editing ? "Save Changes" : "Add Instructor")}
                 </Button>
               </div>
             </form>

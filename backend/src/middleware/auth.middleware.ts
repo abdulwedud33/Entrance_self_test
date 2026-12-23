@@ -1,18 +1,14 @@
 import { Request, Response, NextFunction } from "express";
 import { verifyToken, JwtPayload } from "../utils/jwt";
 import prisma from "../utils/prisma";
-import { Stream, SubjectType } from "@prisma/client";
 
 // Extend Express Request to include user
 declare global {
   namespace Express {
     interface InstructorScope {
       id: string;
-      subjectId: string;
-      stream: Stream;
-      subjectName: string;
-      subjectType: SubjectType;
-      subjectStream: Stream | null;
+      /** Every subject the instructor teaches. */
+      subjectIds: string[];
     }
 
     interface Request {
@@ -22,18 +18,44 @@ declare global {
   }
 }
 
-export const authenticate = (req: Request, res: Response, next: NextFunction): void => {
+export const authenticate = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  const token = req.cookies?.token || req.headers.authorization?.replace("Bearer ", "");
+  if (!token) {
+    res.status(401).json({ error: "Authentication required" });
+    return;
+  }
+
+  let payload: JwtPayload;
   try {
-    const token = req.cookies?.token || req.headers.authorization?.replace("Bearer ", "");
-    if (!token) {
-      res.status(401).json({ error: "Authentication required" });
-      return;
-    }
-    const payload = verifyToken(token);
-    req.user = payload;
-    next();
+    payload = verifyToken(token);
   } catch {
     res.status(401).json({ error: "Invalid or expired token" });
+    return;
+  }
+
+  try {
+    // Checked on every request so that deactivating an account or resetting its password works at once.
+    const user = await prisma.user.findUnique({
+      where: { id: payload.userId },
+      select: { username: true, role: true, isActive: true, tokenVersion: true, mustChangePassword: true },
+    });
+    if (!user || user.tokenVersion !== (payload.version ?? 0)) {
+      res.status(401).json({ error: "Invalid or expired token" });
+      return;
+    }
+    if (!user.isActive) {
+      res.status(401).json({ error: "This account is inactive. Please contact the administrator." });
+      return;
+    }
+    if (user.mustChangePassword && req.baseUrl !== "/api/auth") {
+      res.status(403).json({ error: "Please set a new password before you continue." });
+      return;
+    }
+    req.user = { userId: payload.userId, username: user.username, role: user.role, version: user.tokenVersion };
+    next();
+  } catch (error) {
+    console.error("Authentication error:", error);
+    res.status(500).json({ error: "Internal server error" });
   }
 };
 
@@ -70,7 +92,7 @@ export const attachInstructorScope = async (req: Request, res: Response, next: N
 
     const instructor = await prisma.instructor.findUnique({
       where: { userId: req.user.userId },
-      include: { subject: true },
+      include: { subjects: { select: { subjectId: true } } },
     });
 
     if (!instructor) {
@@ -80,11 +102,7 @@ export const attachInstructorScope = async (req: Request, res: Response, next: N
 
     req.instructorScope = {
       id: instructor.id,
-      subjectId: instructor.subjectId,
-      stream: instructor.stream,
-      subjectName: instructor.subject.name,
-      subjectType: instructor.subject.type,
-      subjectStream: instructor.subject.stream,
+      subjectIds: [...new Set([instructor.subjectId, ...instructor.subjects.map((s) => s.subjectId)])],
     };
 
     next();

@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toaster";
-import { Bookmark, Plus, Trash2, Search, FlaskConical, Globe } from "lucide-react";
+import { Bookmark, Pencil, Plus, Trash2, Search, FlaskConical, Globe } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { useI18n } from "@/hooks/use-i18n";
@@ -61,8 +61,20 @@ export default function SubjectsPage() {
     }
   };
 
+  const handleRename = async (subject: Subject) => {
+    const name = prompt(t("New name for the subject"), subject.name)?.trim();
+    if (!name || name === subject.name) return;
+    try {
+      await adminApi.renameSubject(subject.id, name);
+      toast({ title: "Success", description: "Subject renamed" });
+      await fetchSubjects();
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    }
+  };
+
   const handleDelete = async (id: string, name: string) => {
-    if (!confirm(t("Delete subject \"{name}\"? This might affect existing questions.", { name }))) return;
+    if (!confirm(t("Delete subject \"{name}\"?", { name }))) return;
     try {
       await adminApi.deleteSubject(id);
       toast({ title: "Deleted", description: "Subject removed successfully" });
@@ -206,14 +218,19 @@ export default function SubjectsPage() {
                       </div>
                     </div>
                   </div>
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    className="text-red-300 hover:text-red-500 hover:bg-red-50"
-                    onClick={() => handleDelete(s.id, s.name)}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
+                  <div className="flex">
+                    <Button variant="ghost" size="icon" title={t("Rename")} aria-label={t("Rename")} onClick={() => void handleRename(s)}><Pencil className="w-4 h-4" /></Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      title={t("Delete")}
+                      aria-label={t("Delete")}
+                      className="text-red-500 hover:bg-red-50"
+                      onClick={() => handleDelete(s.id, s.name)}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>

@@ -1,14 +1,14 @@
 import { Router } from "express";
 import { authenticate, requireStudent } from "../middleware/auth.middleware";
-import { getMyProfile, getMyResults, getEvents, submitFeedback } from "../controllers/student.controller";
+import * as studentController from "../controllers/student.controller";
 
 const router = Router();
 router.use(authenticate, requireStudent);
 
-router.get("/profile", getMyProfile);
-router.get("/results", getMyResults);
-router.get("/events", getEvents);
-router.get("/announcements", getEvents); // Alias for frontend compatibility
-router.post("/feedback", submitFeedback);
+router.get("/home", studentController.getHome);
+router.get("/progress", studentController.getProgress);
+router.get("/results", studentController.getMyResults);
+router.get("/events", studentController.getEvents);
+router.post("/feedback", studentController.submitFeedback);
 
 export default router;

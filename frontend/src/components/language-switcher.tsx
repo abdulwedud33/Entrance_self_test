@@ -5,29 +5,36 @@ import { useI18n } from "@/hooks/use-i18n";
 import { LANGUAGES } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
-export function LanguageSwitcher({ className }: { className?: string }) {
+/** Full names on the dark login page; `compact` shows EN / AM on the light pages after login. */
+export function LanguageSwitcher({ className, compact }: { className?: string; compact?: boolean }) {
   const { lang, setLang, t } = useI18n();
+  const dark = !compact;
 
   return (
     <div
       role="group"
       aria-label={t("Language")}
-      className={cn("inline-flex items-center gap-1 rounded-full border border-white/30 bg-black/40 p-1 backdrop-blur-md", className)}
+      className={cn("inline-flex shrink-0 items-center gap-1 rounded-full border p-1", dark ? "border-white/30 bg-black/40 backdrop-blur-md" : "bg-white", className)}
     >
-      <Languages className="w-4 h-4 text-white/80 mx-2" aria-hidden />
+      <Languages className={cn("w-4 h-4", dark ? "mx-2 text-white/80" : "ml-1.5 mr-0.5 text-muted-foreground")} aria-hidden />
       {LANGUAGES.map(({ value, label }) => (
         <button
           key={value}
           type="button"
           lang={value}
+          aria-label={label}
+          title={label}
           aria-pressed={lang === value}
           onClick={() => setLang(value)}
           className={cn(
-            "rounded-full px-3 py-1.5 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white",
-            lang === value ? "bg-white text-slate-900" : "text-white hover:bg-white/20"
+            "rounded-full font-semibold transition-colors focus:outline-none focus-visible:ring-2",
+            dark ? "px-3 py-1.5 text-sm focus-visible:ring-white" : "px-2.5 py-1 text-xs focus-visible:ring-ring",
+            lang === value
+              ? dark ? "bg-white text-slate-900" : "bg-slate-900 text-white"
+              : dark ? "text-white hover:bg-white/20" : "text-slate-600 hover:bg-slate-100"
           )}
         >
-          {label}
+          {compact ? value.toUpperCase() : label}
         </button>
       ))}
     </div>

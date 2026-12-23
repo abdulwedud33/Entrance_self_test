@@ -4,8 +4,8 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 enum Role {
@@ -29,20 +29,33 @@ enum ExamMode {
   EXAM
 }
 
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
 enum Gender {
   MALE
   FEMALE
 }
 
 model User {
-  id         String      @id @default(cuid())
-  username   String      @unique
-  password   String
-  role       Role        @default(STUDENT)
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
-  student    Student?
-  instructor Instructor?
+  id                 String      @id @default(cuid())
+  username           String      @unique
+  password           String
+  role               Role        @default(STUDENT)
+  fullName           String? // Staff only; students keep their name on Student
+  isActive           Boolean     @default(true)
+  mustChangePassword Boolean     @default(false)
+  failedLogins       Int         @default(0)
+  lockedUntil        DateTime?
+  tokenVersion       Int         @default(0) // Raised to sign out every existing session
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+  student            Student?
+  instructor         Instructor?
+  remarks            Remark[]
 }
 
 model Student {
@@ -53,72 +66,129 @@ model Student {
   studentId    String        @unique
   gender       Gender
   stream       Stream        @default(NATURAL_SCIENCE)
+  classSection String?
   examAttempts ExamAttempt[]
   comments     Comment[]
+  remarks      Remark[]
 }
 
 model Instructor {
-  id        String  @id @default(cuid())
-  userId    String  @unique
-  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id        String              @id @default(cuid())
+  userId    String              @unique
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   subjectId String
-  subject   Subject @relation(fields: [subjectId], references: [id])
+  subject   Subject             @relation(fields: [subjectId], references: [id])
   stream    Stream
+  subjects  InstructorSubject[] // Every subject taught, including the main one
+}
+
+model InstructorSubject {
+  instructorId String
+  subjectId    String
+  instructor   Instructor @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+  subject      Subject    @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@id([instructorId, subjectId])
 }
 
 model Subject {
-  id           String        @id @default(cuid())
-  name         String
-  stream       Stream?
-  type         SubjectType   @default(STREAM_SPECIFIC)
-  questions    Question[]
-  instructors  Instructor[]
-  examAttempts ExamAttempt[]
+  id                 String              @id @default(cuid())
+  name               String
+  stream             Stream?
+  type               SubjectType         @default(STREAM_SPECIFIC)
+  questions          Question[]
+  instructors        Instructor[]
+  examAttempts       ExamAttempt[]
+  instructorSubjects InstructorSubject[]
+  scheduledExams     ScheduledExam[]
 }
 
-
-
 model Question {
-  id            String   @id @default(cuid())
+  id            String         @id @default(cuid())
   questionText  String
   optionA       String
   optionB       String
   optionC       String
   optionD       String
   correctAnswer String // "A" | "B" | "C" | "D"
-  year          Int      @default(2025)
+  year          Int? // Past-paper year; empty for questions written by a teacher
+  topic         String?
+  difficulty    Difficulty     @default(MEDIUM)
+  explanation   String?
+  source        String?
+  isActive      Boolean        @default(true) // Retired questions stay in old results only
+  imageId       String?
+  image         QuestionImage? @relation(fields: [imageId], references: [id], onDelete: SetNull)
   subjectId     String? // Made optional for initial migration
-  subject       Subject? @relation(fields: [subjectId], references: [id])
+  subject       Subject?       @relation(fields: [subjectId], references: [id])
   createdBy     String
-  createdAt     DateTime @default(now())
+  createdAt     DateTime       @default(now())
+
+  @@index([subjectId])
+}
+
+// Kept in the database because the server's disk is not permanent.
+model QuestionImage {
+  id        String     @id @default(cuid())
+  mime      String
+  data      Bytes
+  createdBy String
+  createdAt DateTime   @default(now())
+  questions Question[]
+}
+
+model ScheduledExam {
+  id            String        @id @default(cuid())
+  title         String
+  subjectId     String
+  subject       Subject       @relation(fields: [subjectId], references: [id])
+  questionCount Int
+  durationMins  Int
+  totalMarks    Int
+  opensAt       DateTime
+  closesAt      DateTime
+  createdBy     String
+  createdAt     DateTime      @default(now())
+  attempts      ExamAttempt[]
 }
 
 model ExamAttempt {
-  id             String    @id @default(cuid())
-  studentId      String
-  student        Student   @relation(fields: [studentId], references: [id])
-  subjectId      String?
-  subject        Subject?  @relation(fields: [subjectId], references: [id])
-  year           Int?
-  mode           ExamMode  @default(EXAM)
-  startTime      DateTime
-  endTime        DateTime?
-  score          Int       @default(0)
-  totalQuestions Int
-  answers        Json      // { questionId: selectedOption }
-  isCompleted    Boolean   @default(false)
-  createdAt      DateTime  @default(now())
+  id              String         @id @default(cuid())
+  studentId       String
+  student         Student        @relation(fields: [studentId], references: [id])
+  subjectId       String?
+  subject         Subject?       @relation(fields: [subjectId], references: [id])
+  year            Int?
+  mode            ExamMode       @default(EXAM)
+  startTime       DateTime
+  endTime         DateTime?
+  score           Int            @default(0)
+  totalQuestions  Int
+  answers         Json // { questionId: selectedOption }
+  isCompleted     Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+  topic           String?
+  questionIds     String[]       @default([]) // In the order the student sees them
+  answerKey       Json? // { questionId: correctOption } as graded
+  endsAt          DateTime?
+  totalMarks      Int?
+  scheduledExamId String?
+  scheduledExam   ScheduledExam? @relation(fields: [scheduledExamId], references: [id])
+
+  @@unique([studentId, scheduledExamId])
+  @@index([isCompleted, endsAt])
 }
 
 model ExamConfig {
-  id              String   @id @default(cuid())
-  naturalPassword String   @default("natural123")
-  socialPassword  String   @default("social123")
-  durationMins    Int      @default(60)
-  isActive        Boolean  @default(true)
-  createdBy       String
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id                    String   @id @default(cuid())
+  naturalPassword       String   @default("natural123")
+  socialPassword        String   @default("social123")
+  durationMins          Int      @default(60)
+  practiceNeedsPassword Boolean  @default(true)
+  isActive              Boolean  @default(true)
+  createdBy             String
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
 }
 
 model Event {
@@ -136,4 +206,18 @@ model Comment {
   student   Student  @relation(fields: [studentId], references: [id])
   message   String
   createdAt DateTime @default(now())
+}
+
+model Remark {
+  id         String   @id @default(cuid())
+  studentId  String
+  student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  authorId   String?
+  author     User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorName String
+  authorRole Role
+  message    String
+  createdAt  DateTime @default(now())
+
+  @@index([studentId])
 }

@@ -8,6 +8,9 @@ import adminRoutes from "./routes/admin.routes";
 import studentRoutes from "./routes/student.routes";
 import examRoutes from "./routes/exam.routes";
 import instructorRoutes from "./routes/instructor.routes";
+import staffRoutes from "./routes/staff.routes";
+import { authenticate } from "./middleware/auth.middleware";
+import { getImage } from "./controllers/question.controller";
 
 dotenv.config();
 
@@ -28,6 +31,8 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/student", studentRoutes);
 app.use("/api/exam", examRoutes);
 app.use("/api/instructor", instructorRoutes);
+app.use("/api/staff", staffRoutes);
+app.get("/api/images/:id", authenticate, getImage);
 
 // Health check
 app.get("/api/health", (_req, res) => {
@@ -35,7 +40,11 @@ app.get("/api/health", (_req, res) => {
 });
 
 // Global error handler
-app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+app.use((err: Error & { type?: string }, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  if (err.type === "entity.too.large") {
+    res.status(413).json({ error: "The file is too large" });
+    return;
+  }
   console.error(err.stack);
   res.status(500).json({ error: "Internal server error" });
 });

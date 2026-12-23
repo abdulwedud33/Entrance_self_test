@@ -2,10 +2,11 @@
 
 import { useAuth } from "@/hooks/use-auth";
 import { Card, CardContent } from "@/components/ui/card";
-import { ClipboardList, Trophy, Calendar, MessageSquare } from "lucide-react";
+import { ClipboardList, Trophy, Calendar, MessageSquare, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import dayjs from "dayjs";
 import { Logo } from "@/components/logo";
+import { StudentHomeSections } from "@/components/student-home";
 import { SCHOOL_NAME } from "@/lib/i18n/config";
 import { useI18n } from "@/hooks/use-i18n";
 
@@ -27,6 +28,15 @@ const quickLinks = [
     color: "text-green-600",
     bg: "bg-green-50",
     border: "border-green-100",
+  },
+  {
+    href: "/student/progress",
+    label: "My Progress",
+    desc: "See your strong and weak subjects and topics",
+    icon: TrendingUp,
+    color: "text-blue-600",
+    bg: "bg-blue-50",
+    border: "border-blue-100",
   },
   {
     href: "/student/events",
@@ -86,14 +96,16 @@ export default function StudentDashboard() {
         </div>
       </div>
 
+      <StudentHomeSections />
+
       {/* Tips card */}
       <Card className="border border-blue-100 bg-blue-50/50 shadow-none">
         <CardContent className="p-4 text-sm text-blue-800">
           <p className="font-semibold mb-1">{t("📋 Exam Instructions")}</p>
           <ul className="space-y-1 text-blue-700 text-xs list-disc list-inside">
             <li>{t("Obtain the exam password from your administrator before starting.")}</li>
-            <li>{t("Once started, the timer cannot be paused — complete the exam in one sitting.")}</li>
-            <li>{t("You may retake the exam as many times as needed to practice.")}</li>
+            <li>{t("Once started, the timer cannot be paused. Your answers are saved, so you can continue after a power or internet cut while time remains.")}</li>
+            <li>{t("You may repeat practice and past papers as often as you like. A scheduled exam can be taken only once.")}</li>
             <li>{t("Results are shown immediately after submission with correct answers.")}</li>
           </ul>
         </CardContent>

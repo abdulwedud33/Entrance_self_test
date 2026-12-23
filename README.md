@@ -1,4 +1,4 @@
-# Dalocha Secondary and Preparatory School — Grade 12 Entrance Exam Self-Test System
+# Dalocha Secondary and Preparatory School — Grade 12 Exam Preparation
 
 A full-stack web application, in English and Amharic, that allows students of Dalocha Secondary and Preparatory School to practice multiple-choice entrance examination questions online in preparation for the Grade 12 entrance exam.
 
@@ -201,76 +201,53 @@ Keep the full Neon connection string in `DATABASE_URL`, including `sslmode=requi
 ## 📱 Features
 
 ### Admin Panel (`/admin`)
-- **Dashboard** — Stats overview: students, questions, exam attempts, average scores
-- **Students** — Add students (creates user account + student profile), view all, delete
-- **Questions** — Add MCQ questions (4 options + correct answer), view question bank, delete
-- **Events** — Create/view/delete events and announcements for students
-- **Results** — View all student exam attempts with scores, pass/fail status, duration
-- **Feedback** — Read and moderate student feedback comments
-- **Exam Settings** — Configure exam access password and exam duration (minutes)
+- **Dashboard** — Students, questions, attempts and average scores
+- **Students / Instructors** — Add, edit, deactivate, delete; temporary passwords; CSV import of students; several subjects per instructor
+- **Questions** — Topic, difficulty, explanation, source, picture and maths notation; CSV import; retire and restore
+- **Scheduled Exams** — One-time exams with opening and closing times, random questions and total marks
+- **Results** — Filter, open any attempt, export to CSV
+- **Student performance / Reports** — Strengths and weaknesses, remarks, weakest topics, hardest questions; printable
+- **Events / Feedback** — Announcements and student comments
+- **Exam Settings** — Exam password per stream, duration, and whether practice needs the password
+- **Administrators / System** — More administrators, system check, download of the data as JSON
+
+### Instructor Panel (`/instructor`)
+The instructor's own subjects only: questions, results, student performance with remarks, and reports.
 
 ### Student Portal (`/student`)
-- **Dashboard** — Welcome page with student profile info and quick navigation
-- **Take Exam** — Enter exam password → timed exam with question navigator → instant results with answer review
-- **My Results** — History of all past exam attempts with scores and pass/fail status
-- **Events** — View upcoming and past events/announcements
-- **Feedback** — Submit feedback to the administration
+- **Dashboard** — Unfinished work, exam schedule, latest remarks, subjects
+- **Take Exam** — Practice (instant feedback; choose topic, year and number of questions) or a timed past paper
+- **My Results / My Progress** — Answer review with explanations, strong and weak subjects and topics
+- **Events / Feedback**
 
 ### Exam Flow
-1. Student navigates to **Take Exam**
-2. Enters **exam password** (obtained from admin)
-3. Timer starts (configurable, default 60 minutes)
-4. MCQ questions displayed with A/B/C/D options and a visual question navigator
-5. On submit (or when time expires): **automatic scoring**
-6. Instant result display with percentage, pass/fail, and **detailed answer review** showing correct answers
+1. The student chooses a subject and a mode, and enters the exam password when it is needed. Scheduled exams start from the dashboard without a password.
+2. The server fixes the questions and the end time. Practice allows 1.5 minutes per question.
+3. Every answer is saved at once, so the student can continue after a power or internet cut while time remains.
+4. On submit, or when time runs out, the server scores the saved answers. Unanswered questions count as wrong.
 
 ---
 
 ## 🔌 API Endpoints
 
-### Auth
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/auth/login` | Login with username + password |
-| POST | `/api/auth/logout` | Clear session cookie |
-| GET | `/api/auth/me` | Get current authenticated user |
+All paths start with `/api`. The route files in `backend/src/routes` are the full reference.
 
-### Admin (requires ADMIN role)
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/admin/stats` | Dashboard statistics |
-| GET | `/api/admin/departments` | List all departments |
-| GET/POST | `/api/admin/students` | List / create students |
-| DELETE | `/api/admin/students/:id` | Delete a student |
-| GET/POST | `/api/admin/questions` | List / create questions |
-| DELETE | `/api/admin/questions/:id` | Delete a question |
-| GET/POST | `/api/admin/events` | List / create events |
-| DELETE | `/api/admin/events/:id` | Delete an event |
-| GET/PUT | `/api/admin/exam-config` | Get / update exam config |
-| GET | `/api/admin/results` | All exam attempts |
-| GET | `/api/admin/comments` | All student feedback |
-| DELETE | `/api/admin/comments/:id` | Delete a comment |
-
-### Student (requires STUDENT role)
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/student/profile` | Own student profile |
-| GET | `/api/student/results` | Own exam attempts |
-| GET | `/api/student/events` | All events |
-| POST | `/api/student/feedback` | Submit feedback |
-
-### Exam (requires STUDENT role)
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/exam/verify-password` | Verify password → get questions (no answers) |
-| POST | `/api/exam/submit` | Submit answers → get score + detailed results |
-| GET | `/api/exam/attempt/:id` | Get specific attempt |
+| Path | Who | Purpose |
+|------|-----|---------|
+| `/auth` | Everyone | `login`, `logout`, `me`, `profile` |
+| `/admin/questions` | Admin, instructor (own subjects) | Question bank, `import`, `images` |
+| `/admin/*` | Admin | Accounts, subjects, scheduled exams, events, settings, system check, data export |
+| `/staff/*` | Admin, instructor (own subjects) | Results, attempts, student performance, remarks, reports |
+| `/instructor/dashboard` | Instructor | Dashboard |
+| `/student/*` | Student | Home, progress, results, events, feedback |
+| `/exam/*` | Student | `setup`, `start`, `scheduled/:id/start`, `attempt/:id` with `session`, `answer`, `submit` |
+| `/images/:id` | Signed-in users | Question pictures |
 
 ---
 
 ## 🗄 Database Schema
 
-Key models: `User`, `Student`, `Department`, `Question`, `ExamAttempt`, `ExamConfig`, `Event`, `Comment`
+Key models: `User`, `Student`, `Instructor`, `Subject`, `Question`, `QuestionImage`, `ScheduledExam`, `ExamAttempt`, `ExamConfig`, `Remark`, `Event`, `Comment`
 
 See `backend/prisma/schema.prisma` for the full schema.
 
