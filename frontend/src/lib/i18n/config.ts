@@ -8,7 +8,7 @@ export const LANGUAGES: { value: Lang; label: string }[] = [
 ];
 
 export const SCHOOL_NAME = "Dalocha Secondary and Preparatory School";
-export const SYSTEM_NAME = "Grade 12 Entrance Exam Self-Test System";
+export const SYSTEM_NAME = "Grade 12 Exam Preparation";
 
 export function parseLang(value?: string): Lang {
   return value === "am" ? "am" : "en";

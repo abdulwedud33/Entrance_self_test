@@ -2,7 +2,7 @@
 export const am: Record<string, string> = {
   // School and system
   "Dalocha Secondary and Preparatory School": "ዳሎቻ ሁለተኛ ደረጃ እና መሰናዶ ትምህርት ቤት",
-  "Grade 12 Entrance Exam Self-Test System": "የ12ኛ ክፍል መግቢያ ፈተና ራስን መፈተኛ ሲስተም",
+  "Grade 12 Exam Preparation": "የ12ኛ ክፍል ፈተና ዝግጅት",
   "Prepare for your Grade 12 entrance exam with our comprehensive self-test system": "በተሟላው ራስን መፈተኛ ሲስተማችን ለ12ኛ ክፍል መግቢያ ፈተና ይዘጋጁ",
   "Student Portal": "የተማሪ ፖርታል",
   "Instructor Portal": "የመምህር ፖርታል",
