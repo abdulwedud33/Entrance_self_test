@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { Logo } from "@/components/logo";
+import { SCHOOL_NAME } from "@/lib/i18n/config";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authApi, ApiError } from "@/lib/api";
@@ -11,8 +13,10 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toaster";
 import { ArrowLeft, ShieldCheck, UserCog, KeyRound } from "lucide-react";
+import { useI18n } from "@/hooks/use-i18n";
 
 export default function ProfilePage() {
+  const { t } = useI18n();
   const { user, loading, refresh } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
@@ -109,16 +113,19 @@ export default function ProfilePage() {
       <div className="max-w-3xl mx-auto space-y-6">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
+            <div className="flex items-center gap-2 mb-4 font-bold text-sm">
+              <Logo className="w-8 h-8" /> {t(SCHOOL_NAME)}
+            </div>
             <h1 className="text-3xl font-extrabold tracking-tight flex items-center gap-2">
-              <UserCog className="w-7 h-7 text-primary" /> Profile Settings
+              <UserCog className="w-7 h-7 text-primary" /> {t("Profile Settings")}
             </h1>
             <p className="text-muted-foreground text-sm mt-1">
-              Manage your account username and password securely.
+              {t("Manage your account username and password securely.")}
             </p>
           </div>
           <Link href={getDashboardPath()}>
             <Button variant="outline" className="gap-2">
-              <ArrowLeft className="w-4 h-4" /> Back to Dashboard
+              <ArrowLeft className="w-4 h-4" /> {t("Back to Dashboard")}
             </Button>
           </Link>
         </div>
@@ -126,29 +133,29 @@ export default function ProfilePage() {
         <Card className="border-0 shadow-sm rounded-2xl">
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-emerald-600" /> Account Overview
+              <ShieldCheck className="w-5 h-5 text-emerald-600" /> {t("Account Overview")}
             </CardTitle>
             <CardDescription>
-              You are signed in as <span className="font-semibold">{user.username}</span> ({user.role}).
+              {t("You are signed in as")} <span className="font-semibold">{user.username}</span> ({t(user.role)}).
             </CardDescription>
           </CardHeader>
         </Card>
 
         <Card className="border-0 shadow-sm rounded-2xl">
           <CardHeader>
-            <CardTitle>Change Username</CardTitle>
+            <CardTitle>{t("Change Username")}</CardTitle>
             <CardDescription>
-              Usernames must be unique. If already taken, you will see an error.
+              {t("Usernames must be unique. If already taken, you will see an error.")}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleUsernameUpdate} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="currentUsername">Current Username</Label>
+                <Label htmlFor="currentUsername">{t("Current Username")}</Label>
                 <Input id="currentUsername" value={user.username} disabled />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="newUsername">New Username</Label>
+                <Label htmlFor="newUsername">{t("New Username")}</Label>
                 <Input
                   id="newUsername"
                   value={newUsername}
@@ -158,7 +165,7 @@ export default function ProfilePage() {
                 />
               </div>
               <Button type="submit" disabled={usernameLoading} className="min-w-40">
-                {usernameLoading ? "Updating..." : "Update Username"}
+                {usernameLoading ? t("Updating...") : t("Update Username")}
               </Button>
             </form>
           </CardContent>
@@ -167,16 +174,16 @@ export default function ProfilePage() {
         <Card className="border-0 shadow-sm rounded-2xl">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <KeyRound className="w-5 h-5" /> Change Password
+              <KeyRound className="w-5 h-5" /> {t("Change Password")}
             </CardTitle>
             <CardDescription>
-              Password must be at least 6 characters and match the confirmation field.
+              {t("Password must be at least 6 characters and match the confirmation field.")}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handlePasswordUpdate} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="newPassword">New Password</Label>
+                <Label htmlFor="newPassword">{t("New Password")}</Label>
                 <Input
                   id="newPassword"
                   type="password"
@@ -187,7 +194,7 @@ export default function ProfilePage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="confirmPassword">Confirm Password</Label>
+                <Label htmlFor="confirmPassword">{t("Confirm Password")}</Label>
                 <Input
                   id="confirmPassword"
                   type="password"
@@ -198,7 +205,7 @@ export default function ProfilePage() {
                 />
               </div>
               <Button type="submit" disabled={passwordLoading} className="min-w-40">
-                {passwordLoading ? "Updating..." : "Update Password"}
+                {passwordLoading ? t("Updating...") : t("Update Password")}
               </Button>
             </form>
           </CardContent>

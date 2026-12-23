@@ -11,9 +11,11 @@ import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
 import { generatePremiumResultsPDFBlob, downloadPDFBlob } from "@/lib/pdf-report";
 import { useAuth } from "@/hooks/use-auth";
+import { useI18n } from "@/hooks/use-i18n";
 dayjs.extend(duration);
 
 export default function MyResultsPage() {
+  const { t, dateLocale } = useI18n();
   const { toast } = useToast();
   const { user } = useAuth();
   const [results, setResults] = useState<ExamAttempt[]>([]);
@@ -71,7 +73,9 @@ export default function MyResultsPage() {
         user.student.fullName,
         user.student.studentId,
         user.student.stream || "NATURAL_SCIENCE",
-        results
+        results,
+        t,
+        dateLocale ?? "en-US"
       );
       
       // Store the blob and create a preview URL
@@ -102,7 +106,7 @@ export default function MyResultsPage() {
     const date = new Date().toISOString().split("T")[0];
     const firstName = user.student.fullName.trim().split(/\s+/)[0] || "Student";
     const safeFirstName = firstName.replace(/[^a-zA-Z0-9_-]/g, "");
-    const filename = `${safeFirstName}_Grade12EntranceExam_Results_${date}.pdf`;
+    const filename = `${safeFirstName}_Dalocha_Grade12EntranceExam_Results_${date}.pdf`;
     
     downloadPDFBlob(pdfBlob, filename);
     
@@ -147,9 +151,9 @@ export default function MyResultsPage() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Trophy className="w-6 h-6" /> My Results
+            <Trophy className="w-6 h-6" /> {t("My Results")}
           </h1>
-          <p className="text-muted-foreground text-sm mt-2">{results.length} exam attempt(s) recorded</p>
+          <p className="text-muted-foreground text-sm mt-2">{t("{n} exam attempt(s) recorded", { n: results.length })}</p>
         </div>
 
           {/* Download Report Button - Prominent placement with premium styling */}
@@ -159,7 +163,7 @@ export default function MyResultsPage() {
           className="gap-2 px-6 py-2 rounded-xl shadow-lg shadow-primary/20 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold transition-all"
         >
           <Download className="w-4 h-4" />
-          {generatingPDF ? "Generating..." : "Download Report"}
+          {generatingPDF ? t("Generating...") : t("Download Report")}
         </Button>
       </div>
 
@@ -167,7 +171,7 @@ export default function MyResultsPage() {
       <Dialog open={previewOpen} onOpenChange={handleCancelPreview}>
         <DialogContent className="max-w-4xl h-[90vh] flex flex-col">
           <DialogHeader className="flex flex-row items-center justify-between border-b pb-4">
-            <DialogTitle className="text-2xl font-bold">Preview Your Report</DialogTitle>
+            <DialogTitle className="text-2xl font-bold">{t("Preview Your Report")}</DialogTitle>
             <Button
               variant="ghost"
               size="icon"
@@ -184,13 +188,13 @@ export default function MyResultsPage() {
               <iframe
                 src={previewURL}
                 className="w-full h-full border-0"
-                title="PDF Preview"
+                title={t("PDF Preview")}
               />
             ) : (
               <div className="flex items-center justify-center h-full">
                 <div className="text-center">
                   <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4" />
-                  <p className="text-muted-foreground">Loading preview...</p>
+                  <p className="text-muted-foreground">{t("Loading preview...")}</p>
                 </div>
               </div>
             )}
@@ -199,7 +203,7 @@ export default function MyResultsPage() {
           {/* Footer with Action Buttons */}
           <DialogFooter className="border-t pt-4 flex flex-row justify-between">
             <div className="text-sm text-muted-foreground">
-              Report ready to download
+              {t("Report ready to download")}
             </div>
             <div className="flex gap-3">
               <Button
@@ -207,14 +211,14 @@ export default function MyResultsPage() {
                 onClick={handleCancelPreview}
                 className="rounded-lg"
               >
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 onClick={handleConfirmDownload}
                 className="gap-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold rounded-lg"
               >
                 <Download className="w-4 h-4" />
-                Confirm Download
+                {t("Confirm Download")}
               </Button>
             </div>
           </DialogFooter>
@@ -227,19 +231,19 @@ export default function MyResultsPage() {
           <Card className="border-0 shadow-sm">
             <CardContent className="p-4 text-center">
               <p className="text-2xl font-bold">{results.length}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Attempts</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{t("Attempts")}</p>
             </CardContent>
           </Card>
           <Card className="border-0 shadow-sm">
             <CardContent className="p-4 text-center">
               <p className="text-2xl font-bold text-green-600">{passCount}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Passed</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{t("Passed")}</p>
             </CardContent>
           </Card>
           <Card className="border-0 shadow-sm">
             <CardContent className="p-4 text-center">
               <p className="text-2xl font-bold text-indigo-600">{best}%</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Best Score</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{t("Best Score")}</p>
             </CardContent>
           </Card>
         </div>
@@ -251,13 +255,13 @@ export default function MyResultsPage() {
             <div className="w-14 h-14 rounded-full bg-secondary flex items-center justify-center mx-auto mb-4">
               <Trophy className="w-7 h-7 text-muted-foreground opacity-40" />
             </div>
-            <p className="font-medium">No exam attempts yet</p>
+            <p className="font-medium">{t("No exam attempts yet")}</p>
             <p className="text-muted-foreground text-sm mt-2 max-w-md mx-auto">
-              You haven't taken any exams yet. Please go to{" "}
+              {t("You haven't taken any exams yet. Please go to")}{" "}
               <a href="/student/exam" className="text-indigo-600 underline font-medium">
-                Take Exam
+                {t("Take Exam")}
               </a>{" "}
-              section, select a subject and year, and complete at least one exam to generate your results report.
+              {t("section, select a subject and year, and complete at least one exam to generate your results report.")}
             </p>
           </CardContent>
         </Card>
@@ -286,10 +290,10 @@ export default function MyResultsPage() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <p className="font-semibold text-sm">
-                          Attempt #{results.length - idx}
+                          {t("Attempt #{n}", { n: results.length - idx })}
                         </p>
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${passed ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600"}`}>
-                          {passed ? "Passed" : "Failed"}
+                          {passed ? t("Passed") : t("Failed")}
                         </span>
                       </div>
 
@@ -301,7 +305,7 @@ export default function MyResultsPage() {
                         {durationMins !== null && (
                           <span className="flex items-center gap-1">
                             <Clock className="w-3 h-3" />
-                            {durationMins}m taken
+                            {t("{n}m taken", { n: durationMins })}
                           </span>
                         )}
                       </div>
@@ -336,7 +340,7 @@ export default function MyResultsPage() {
       {results.length > 0 && (
         <div className="text-center">
           <a href="/student/exam" className="text-sm text-indigo-600 hover:underline">
-            Take another attempt →
+            {t("Take another attempt →")}
           </a>
         </div>
       )}

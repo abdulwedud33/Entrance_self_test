@@ -8,9 +8,12 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
+import { SCHOOL_NAME } from "@/lib/i18n/config";
+import { useI18n } from "@/hooks/use-i18n";
 dayjs.extend(relativeTime);
 
 export default function AdminDashboard() {
+  const { t } = useI18n();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -45,13 +48,13 @@ export default function AdminDashboard() {
       {/* Header section with real-time greeting */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">System Oversight</h1>
+          <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">{t("System Oversight")}</h1>
           <p className="text-muted-foreground font-medium flex items-center gap-2 mt-1 uppercase text-[10px] tracking-[0.2em]">
             <Calendar className="w-3.5 h-3.5" /> {dayjs().format("dddd, MMM D, YYYY")}
           </p>
         </div>
-        <Badge variant="outline" className="h-8 px-4 rounded-full bg-white shadow-sm border-slate-100 font-bold text-slate-600">
-           GRADE12-SYSTEM
+        <Badge variant="outline" className="min-h-8 px-4 rounded-full bg-white shadow-sm border-slate-100 font-bold text-slate-600">
+           {t(SCHOOL_NAME)}
         </Badge>
       </div>
 
@@ -62,7 +65,7 @@ export default function AdminDashboard() {
             <CardContent className="p-8">
               <div className="flex items-start justify-between">
                 <div className="space-y-3">
-                  <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">{label}</p>
+                  <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">{t(label)}</p>
                   <p className="text-3xl font-black text-slate-900 tracking-tighter">{value}</p>
                 </div>
                 <div className={`w-14 h-14 rounded-2xl ${bg} flex items-center justify-center transition-all group-hover:rotate-6`}>
@@ -79,15 +82,15 @@ export default function AdminDashboard() {
         <Card className="lg:col-span-2 border-0 shadow-2xl rounded-[2.5rem] overflow-hidden bg-white">
           <CardHeader className="px-8 py-6 border-b bg-slate-50/50 flex flex-row items-center justify-between">
             <CardTitle className="text-lg font-bold flex items-center gap-2">
-              <Clock className="w-5 h-5 text-primary" /> Recent Exam Activity
+              <Clock className="w-5 h-5 text-primary" /> {t("Recent Exam Activity")}
             </CardTitle>
             <Link href="/admin/results" className="text-xs font-bold text-primary hover:underline flex items-center gap-1">
-              View All <ChevronRight className="w-3 h-3" />
+              {t("View All")} <ChevronRight className="w-3 h-3" />
             </Link>
           </CardHeader>
           <CardContent className="p-0">
             {!stats?.recentAttempts?.length ? (
-              <div className="p-20 text-center text-muted-foreground italic font-medium">No student sessions recorded yet.</div>
+              <div className="p-20 text-center text-muted-foreground italic font-medium">{t("No student sessions recorded yet.")}</div>
             ) : (
               <div className="divide-y divide-slate-50">
                 {stats.recentAttempts.map((attempt) => {
@@ -99,8 +102,8 @@ export default function AdminDashboard() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                           <p className="font-bold text-slate-800 truncate">{attempt.student?.fullName || "Removed User"}</p>
-                           <Badge variant="outline" className="text-[9px] font-black h-4 py-0 uppercase border-slate-200">{attempt.subject?.name || "Global"}</Badge>
+                           <p className="font-bold text-slate-800 truncate">{attempt.student?.fullName || t("Removed User")}</p>
+                           <Badge variant="outline" className="text-[9px] font-black h-4 py-0 uppercase border-slate-200">{t(attempt.subject?.name || "Global")}</Badge>
                         </div>
                         <p className="text-xs text-slate-400 font-medium">{dayjs(attempt.createdAt).fromNow()}</p>
                       </div>
@@ -124,7 +127,7 @@ export default function AdminDashboard() {
         <div className="space-y-6">
            <div className="bg-indigo-600 rounded-[2.5rem] p-8 text-white shadow-2xl shadow-indigo-500/20 relative overflow-hidden">
               <div className="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-3xl" />
-              <h3 className="text-xl font-black mb-6 tracking-tight relative z-10">Quick Actions</h3>
+              <h3 className="text-xl font-black mb-6 tracking-tight relative z-10">{t("Quick Actions")}</h3>
               <div className="grid grid-cols-1 gap-3 relative z-10">
                  {[
                     { href: "/admin/students", label: "Enroll Students", icon: Users },
@@ -137,7 +140,7 @@ export default function AdminDashboard() {
                           <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center group-hover:scale-110 transition-transform">
                              <Icon className="w-5 h-5 text-white" />
                           </div>
-                          <p className="font-bold text-sm tracking-tight">{label}</p>
+                          <p className="font-bold text-sm tracking-tight">{t(label)}</p>
                        </div>
                     </Link>
                  ))}
@@ -149,11 +152,10 @@ export default function AdminDashboard() {
                  <div className="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center">
                     <TrendingUp className="w-5 h-5" />
                  </div>
-                 <p className="font-black text-lg">Health Report</p>
+                 <p className="font-black text-lg">{t("Health Report")}</p>
               </div>
               <p className="text-xs font-bold opacity-70 leading-relaxed">
-                 The system is currently operating at <span className="underline">Normal Latency</span>. 
-                 Database synchronization with subject-year banks is optimal.
+                 {t("The system is currently operating at")} <span className="underline">{t("Normal Latency")}</span>{t(". Database synchronization with subject-year banks is optimal.")}
               </p>
            </Card>
         </div>

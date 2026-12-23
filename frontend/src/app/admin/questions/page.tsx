@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { useI18n } from "@/hooks/use-i18n";
 
 const OPTIONS = ["A", "B", "C", "D"] as const;
 const STREAMS: { value: Stream; title: string; description: string; accent: string }[] = [
@@ -60,6 +61,7 @@ const blankForm: CreateQuestionData = {
 };
 
 export default function QuestionsPage() {
+  const { t } = useI18n();
   const { toast } = useToast();
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [questionsByStream, setQuestionsByStream] = useState<Record<Stream, Question[]>>({
@@ -296,7 +298,7 @@ export default function QuestionsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this question?")) return;
+    if (!confirm(t("Delete this question?"))) return;
 
     try {
       await adminApi.deleteQuestion(id);
@@ -330,16 +332,16 @@ export default function QuestionsPage() {
                         {stream.value === "NATURAL_SCIENCE" ? <FlaskConical className="w-5 h-5" /> : <Globe className="w-5 h-5" />}
                       </div>
                       <div>
-                        <p className="text-2xl font-extrabold tracking-tight">{stream.title}</p>
-                        <p className="text-sm text-muted-foreground mt-1">{stream.description}</p>
+                        <p className="text-2xl font-extrabold tracking-tight">{t(stream.title)}</p>
+                        <p className="text-sm text-muted-foreground mt-1">{t(stream.description)}</p>
                       </div>
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      Open the categorized subjects and question bank for this stream.
+                      {t("Open the categorized subjects and question bank for this stream.")}
                     </p>
                   </div>
                   <Badge variant="secondary" className="rounded-md px-3 py-1.5 text-xs font-bold">
-                    {streamCount} questions
+                    {streamCount} {t("questions")}
                   </Badge>
                 </div>
               </CardContent>
@@ -363,14 +365,14 @@ export default function QuestionsPage() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <Badge variant="outline" className="rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-widest">
                         {subject.type === "SHARED"
-                          ? "Shared"
+                          ? t("Shared")
                           : subject.stream === "NATURAL_SCIENCE"
-                            ? "Natural"
-                            : "Social"}
+                            ? t("Natural")
+                            : t("Social")}
                       </Badge>
                     </div>
-                    <p className="text-lg font-extrabold leading-tight text-slate-800">{subject.name}</p>
-                    <p className="text-sm text-muted-foreground">{count} questions</p>
+                    <p className="text-lg font-extrabold leading-tight text-slate-800">{t(subject.name)}</p>
+                    <p className="text-sm text-muted-foreground">{count} {t("questions")}</p>
                   </div>
                   <div className="w-10 h-10 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-500">
                     <ChevronRight className="w-4 h-4" />
@@ -390,14 +392,14 @@ export default function QuestionsPage() {
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div>
             <CardTitle className="text-xl font-extrabold text-slate-900">
-              {selectedSubject?.name || "Questions"}
+              {t(selectedSubject?.name || "Questions")}
             </CardTitle>
             <p className="text-sm text-muted-foreground mt-1">
-              {activeQuestions.length} question{activeQuestions.length === 1 ? "" : "s"} in this subject.
+              {t(activeQuestions.length === 1 ? "{n} question in this subject." : "{n} questions in this subject.", { n: activeQuestions.length })}
             </p>
           </div>
           <Button onClick={openCreateDialog} className="gap-2 rounded-xl shadow-lg shadow-primary/20">
-            <Plus className="w-4 h-4" /> Add Question
+            <Plus className="w-4 h-4" /> {t("Add Question")}
           </Button>
         </div>
       </CardHeader>
@@ -405,18 +407,18 @@ export default function QuestionsPage() {
         {activeQuestions.length === 0 ? (
           <div className="py-20 text-center text-muted-foreground">
             <BookOpen className="w-12 h-12 mx-auto mb-4 text-muted-foreground/30" />
-            No questions found for this subject.
+            {t("No questions found for this subject.")}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left border-b bg-slate-50/60 text-slate-500">
-                  <th className="px-6 py-4 font-black uppercase text-[10px] tracking-widest">Question Text</th>
-                  <th className="px-6 py-4 font-black uppercase text-[10px] tracking-widest">Options</th>
-                  <th className="px-6 py-4 font-black uppercase text-[10px] tracking-widest">Year</th>
-                  <th className="px-6 py-4 font-black uppercase text-[10px] tracking-widest">Correct Answer</th>
-                  <th className="px-6 py-4 font-black uppercase text-[10px] tracking-widest text-right">Actions</th>
+                  <th className="px-6 py-4 font-black uppercase text-[10px] tracking-widest">{t("Question Text")}</th>
+                  <th className="px-6 py-4 font-black uppercase text-[10px] tracking-widest">{t("Options")}</th>
+                  <th className="px-6 py-4 font-black uppercase text-[10px] tracking-widest">{t("Year")}</th>
+                  <th className="px-6 py-4 font-black uppercase text-[10px] tracking-widest">{t("Correct Answer")}</th>
+                  <th className="px-6 py-4 font-black uppercase text-[10px] tracking-widest text-right">{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -459,7 +461,7 @@ export default function QuestionsPage() {
                     <td className="px-6 py-5">
                       <div className="flex items-center justify-end gap-2">
                         <Button variant="outline" size="sm" className="gap-2 rounded-xl" onClick={() => openEditDialog(question)}>
-                          <Pencil className="w-3.5 h-3.5" /> Edit
+                          <Pencil className="w-3.5 h-3.5" /> {t("Edit")}
                         </Button>
                         <Button variant="ghost" size="icon" className="text-red-500 hover:bg-red-50 hover:text-red-600 rounded-xl" onClick={() => handleDelete(question.id)}>
                           <Trash2 className="w-4 h-4" />
@@ -485,62 +487,62 @@ export default function QuestionsPage() {
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight flex items-center gap-3">
-            <BookMarked className="w-8 h-8 text-primary" /> Categorized Questions
+            <BookMarked className="w-8 h-8 text-primary" /> {t("Categorized Questions")}
           </h1>
-          <p className="text-muted-foreground font-medium mt-2">Browse by stream, then subject, then questions.</p>
+          <p className="text-muted-foreground font-medium mt-2">{t("Browse by stream, then subject, then questions.")}</p>
         </div>
 
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
             <Button onClick={openCreateDialog} className="gap-2 px-6 rounded-xl shadow-lg shadow-primary/20">
-              <Plus className="w-4 h-4" /> Add Question
+              <Plus className="w-4 h-4" /> {t("Add Question")}
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="text-2xl font-bold">
-                {formMode === "create" ? "Add Question" : "Edit Question"}
+                {formMode === "create" ? t("Add Question") : t("Edit Question")}
               </DialogTitle>
             </DialogHeader>
             <form onSubmit={handleCreateOrUpdate} className="space-y-6 mt-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="font-bold">Stream</Label>
+                  <Label className="font-bold">{t("Stream")}</Label>
                   <Input
                     value={
                       formSubject?.type === "SHARED"
-                        ? "Shared"
+                        ? t("Shared")
                         : formStream === "NATURAL_SCIENCE"
-                          ? "Natural Science"
+                          ? t("Natural Science")
                           : formStream === "SOCIAL_SCIENCE"
-                            ? "Social Science"
-                            : "Select subject first"
+                            ? t("Social Science")
+                            : t("Select subject first")
                     }
                     disabled
                     className="rounded-xl bg-muted"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="font-bold">Subject</Label>
+                  <Label className="font-bold">{t("Subject")}</Label>
                   <Select
                     value={form.subjectId}
                     onValueChange={(value) => setForm({ ...form, subjectId: value })}
                     disabled={Boolean(lockedSubject)}
                   >
                     <SelectTrigger className="rounded-xl">
-                      <SelectValue placeholder="Select subject" />
+                      <SelectValue placeholder={t("Select subject")} />
                     </SelectTrigger>
                     <SelectContent className="bg-white dark:bg-zinc-950 border">
                       {subjects.map((subject) => (
                         <SelectItem key={subject.id} value={subject.id}>
-                          {subject.name} ({subject.type === "SHARED" ? "Shared" : subject.stream === "NATURAL_SCIENCE" ? "Natural" : "Social"})
+                          {t(subject.name)} ({subject.type === "SHARED" ? t("Shared") : subject.stream === "NATURAL_SCIENCE" ? t("Natural") : t("Social")})
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                   {lockedSubject && (
                     <p className="text-xs text-muted-foreground">
-                      Subject is preselected because you opened this from {lockedSubject.name}.
+                      {t("Subject is preselected because you opened this from {name}.", { name: t(lockedSubject.name) })}
                     </p>
                   )}
                 </div>
@@ -548,7 +550,7 @@ export default function QuestionsPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="font-bold">Exam Year</Label>
+                  <Label className="font-bold">{t("Exam Year")}</Label>
                   <Input
                     type="number"
                     min={2000}
@@ -560,12 +562,12 @@ export default function QuestionsPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="font-bold">Quick Info</Label>
+                  <Label className="font-bold">{t("Quick Info")}</Label>
                   <Input
                     value={
                       selectedSubject
-                        ? `${selectedSubject.name} · ${selectedSubject.type === "SHARED" ? "Shared" : selectedSubject.stream === "NATURAL_SCIENCE" ? "Natural Science" : "Social Science"}`
-                        : "Choose a subject from the list"
+                        ? `${t(selectedSubject.name)} · ${t(selectedSubject.type === "SHARED" ? "Shared" : selectedSubject.stream === "NATURAL_SCIENCE" ? "Natural Science" : "Social Science")}`
+                        : t("Choose a subject from the list")
                     }
                     disabled
                     className="rounded-xl bg-muted"
@@ -574,11 +576,11 @@ export default function QuestionsPage() {
               </div>
 
               <div className="space-y-2">
-                <Label className="font-bold">Question Text</Label>
+                <Label className="font-bold">{t("Question Text")}</Label>
                 <textarea
                   className="w-full border rounded-2xl px-4 py-3 text-sm bg-background resize-none focus:ring-2 focus:ring-primary/20"
                   rows={4}
-                  placeholder="Enter the question fully here…"
+                  placeholder={t("Enter the question fully here…")}
                   value={form.questionText}
                   onChange={(e) => setForm({ ...form, questionText: e.target.value })}
                   required
@@ -588,9 +590,9 @@ export default function QuestionsPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {OPTIONS.map((option) => (
                   <div key={option} className="space-y-2">
-                    <Label className="font-bold text-xs uppercase text-slate-400">Option {option}</Label>
+                    <Label className="font-bold text-xs uppercase text-slate-400">{t("Option")} {option}</Label>
                     <Input
-                      placeholder={`Choice ${option}`}
+                      placeholder={t("Choice {option}", { option: option })}
                       value={form[`option${option}` as keyof CreateQuestionData] as string}
                       onChange={(e) => setForm({ ...form, [`option${option}`]: e.target.value })}
                       required
@@ -601,7 +603,7 @@ export default function QuestionsPage() {
               </div>
 
               <div className="space-y-3">
-                <Label className="font-bold">Select Correct Answer</Label>
+                <Label className="font-bold">{t("Select Correct Answer")}</Label>
                 <div className="flex gap-3 flex-wrap">
                   {OPTIONS.map((option) => (
                     <button
@@ -622,10 +624,10 @@ export default function QuestionsPage() {
 
               <div className="flex gap-3 pt-4">
                 <Button type="button" variant="ghost" className="flex-1" onClick={() => setDialogOpen(false)}>
-                  Cancel
+                  {t("Cancel")}
                 </Button>
                 <Button type="submit" className="flex-1 rounded-xl shadow-md" disabled={submitting}>
-                  {submitting ? "Saving…" : formMode === "create" ? "Create Question" : "Save Changes"}
+                  {submitting ? t("Saving…") : formMode === "create" ? t("Create Question") : t("Save Changes")}
                 </Button>
               </div>
             </form>
@@ -636,7 +638,7 @@ export default function QuestionsPage() {
       <div className="flex items-center gap-3 flex-wrap">
         {viewLevel !== "streams" && (
           <Button variant="outline" onClick={handleBack} className="gap-2 rounded-full px-4">
-            <ArrowLeft className="w-4 h-4" /> Back
+            <ArrowLeft className="w-4 h-4" /> {t("Back")}
           </Button>
         )}
 
@@ -645,7 +647,7 @@ export default function QuestionsPage() {
             <div key={item.label} className="flex items-center gap-2">
               {index > 0 && <ChevronRight className="w-4 h-4" />}
               <button onClick={item.action} className="font-semibold hover:text-foreground transition-colors">
-                {index === 0 ? <span className="inline-flex items-center gap-1"><Home className="w-3.5 h-3.5" /> {item.label}</span> : item.label}
+                {index === 0 ? <span className="inline-flex items-center gap-1"><Home className="w-3.5 h-3.5" /> {t(item.label)}</span> : t(item.label)}
               </button>
             </div>
           ))}
@@ -671,18 +673,18 @@ export default function QuestionsPage() {
                   </div>
                   <div>
                     <h2 className="text-2xl font-extrabold tracking-tight">
-                      {selectedStream === "NATURAL_SCIENCE" ? "Natural Science" : "Social Science"}
+                      {selectedStream === "NATURAL_SCIENCE" ? t("Natural Science") : t("Social Science")}
                     </h2>
-                    <p className="text-sm text-muted-foreground">Select a subject to view and manage questions.</p>
+                    <p className="text-sm text-muted-foreground">{t("Select a subject to view and manage questions.")}</p>
                   </div>
                 </div>
               </CardContent>
             </Card>
             <Card className="border-0 shadow-sm rounded-[1.5rem] bg-white">
               <CardContent className="p-6">
-                <p className="text-sm text-muted-foreground">Stream total</p>
+                <p className="text-sm text-muted-foreground">{t("Stream total")}</p>
                 <p className="text-3xl font-black mt-2">{streamQuestions.length}</p>
-                <p className="text-xs text-muted-foreground mt-1">questions in this stream</p>
+                <p className="text-xs text-muted-foreground mt-1">{t("questions in this stream")}</p>
               </CardContent>
             </Card>
           </div>

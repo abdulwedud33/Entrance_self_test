@@ -5,8 +5,11 @@ import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, ClipboardList, Calendar, MessageSquare, LogOut, GraduationCap, Menu, X, Trophy, UserCog } from "lucide-react";
+import { LayoutDashboard, ClipboardList, Calendar, MessageSquare, LogOut, Menu, X, Trophy, UserCog } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/logo";
+import { SCHOOL_NAME } from "@/lib/i18n/config";
+import { useI18n } from "@/hooks/use-i18n";
 
 const navItems = [
   { href: "/student", label: "Dashboard", icon: LayoutDashboard, exact: true },
@@ -18,6 +21,7 @@ const navItems = [
 ];
 
 export default function StudentLayout({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
   const { user, loading, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -52,12 +56,10 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
         sidebarOpen ? "translate-x-0" : "-translate-x-full"
       )}>
         <div className="p-6 border-b flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-200 flex-shrink-0">
-            <GraduationCap className="w-6 h-6" />
-          </div>
+          <Logo />
           <div>
-            <p className="font-extrabold text-sm leading-none tracking-tight">Grade 12 Student</p>
-            <p className="text-[10px] uppercase font-bold text-muted-foreground mt-1 tracking-widest text-indigo-600">Portal</p>
+            <p className="font-extrabold text-sm leading-tight tracking-tight">{t(SCHOOL_NAME)}</p>
+            <p className="text-[10px] uppercase font-bold text-muted-foreground mt-1 tracking-widest text-indigo-600">{t("Student Portal")}</p>
           </div>
         </div>
 
@@ -75,7 +77,7 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
               )}
             >
               <Icon className="w-4 h-4 flex-shrink-0" />
-              {label}
+              {t(label)}
             </Link>
           ))}
         </nav>
@@ -83,7 +85,7 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
         <div className="p-4 border-t bg-slate-50/50">
           <div className="flex flex-col gap-0.5 px-3 py-2 mb-2">
             <p className="text-sm font-bold text-slate-800 tracking-tight">{user.student?.fullName || user.username}</p>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Exit Exam Student</p>
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">{t("Grade 12 Student")}</p>
           </div>
           <Button
             variant="ghost"
@@ -91,7 +93,7 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
             onClick={logout}
           >
             <LogOut className="w-4 h-4" />
-            SIGN OUT
+            {t("SIGN OUT")}
           </Button>
         </div>
       </aside>
@@ -101,7 +103,8 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
           <button onClick={() => setSidebarOpen(true)}>
             <Menu className="w-5 h-5" />
           </button>
-          <span className="font-bold text-sm tracking-tight">Grade 12 Entrance Exam - Student Portal</span>
+          <Logo className="w-7 h-7" />
+          <span className="font-bold text-sm tracking-tight">{t(SCHOOL_NAME)}</span>
         </header>
 
         <main className="flex-1 p-4 lg:p-10 overflow-auto scroll-smooth">

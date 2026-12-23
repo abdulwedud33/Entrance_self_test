@@ -13,6 +13,7 @@ import { UserPlus, Trash2, Search, Users, FlaskConical, Globe, Eye, ChevronRight
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useI18n } from "@/hooks/use-i18n";
 
 const STREAMS: { value: Stream; label: string; description: string; tone: string }[] = [
   {
@@ -30,6 +31,7 @@ const STREAMS: { value: Stream; label: string; description: string; tone: string
 ];
 
 export default function StudentsPage() {
+  const { t } = useI18n();
   const { toast } = useToast();
   const [studentsByStream, setStudentsByStream] = useState<Record<Stream, Student[]>>({
     NATURAL_SCIENCE: [],
@@ -96,7 +98,7 @@ export default function StudentsPage() {
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (!confirm(`Delete student "${name}"? This action cannot be undone.`)) return;
+    if (!confirm(t("Delete student \"{name}\"? This action cannot be undone.", { name }))) return;
     try {
       await adminApi.deleteStudent(id);
       toast({ title: "Deleted", description: "Student removed successfully" });
@@ -132,17 +134,17 @@ export default function StudentsPage() {
     return visibleStudents.length === 0 ? (
       <div className="p-20 text-center">
         <Users className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
-        <p className="text-muted-foreground font-medium">No students found in this stream.</p>
+        <p className="text-muted-foreground font-medium">{t("No students found in this stream.")}</p>
       </div>
     ) : (
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-muted-foreground border-b bg-muted/30">
-              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px]">Full Name</th>
-              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px]">Student ID</th>
-              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px]">Gender</th>
-              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px] w-16 text-right">Actions</th>
+              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px]">{t("Full Name")}</th>
+              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px]">{t("Student ID")}</th>
+              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px]">{t("Gender")}</th>
+              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px] w-16 text-right">{t("Actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -167,12 +169,12 @@ export default function StudentsPage() {
                   </Badge>
                 </td>
                 <td className="px-6 py-4">
-                  <span className="text-muted-foreground font-medium">{student.gender}</span>
+                  <span className="text-muted-foreground font-medium">{t(student.gender)}</span>
                 </td>
                 <td className="px-6 py-4 text-right flex items-center justify-end gap-2">
                   <Link href={`/admin/students/${student.id}`}>
                     <Button variant="outline" size="sm" className="rounded-full h-8 px-3 text-xs">
-                      <Eye className="w-3.5 h-3.5 mr-1" /> View
+                      <Eye className="w-3.5 h-3.5 mr-1" /> {t("View")}
                     </Button>
                   </Link>
                   <Button
@@ -197,63 +199,63 @@ export default function StudentsPage() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-3xl font-extrabold flex items-center gap-2 tracking-tight">
-            <Users className="w-8 h-8 text-primary" /> Students
+            <Users className="w-8 h-8 text-primary" /> {t("Students")}
           </h1>
           <p className="text-muted-foreground text-sm mt-2">
-            {tabCounts.NATURAL_SCIENCE + tabCounts.SOCIAL_SCIENCE} registered students across all streams
+            {tabCounts.NATURAL_SCIENCE + tabCounts.SOCIAL_SCIENCE} {t("registered students across all streams")}
           </p>
         </div>
 
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button className="gap-2 px-6 rounded-xl shadow-lg shadow-primary/20" onClick={openAddDialog}>
-              <UserPlus className="w-4 h-4" /> Add Student
+              <UserPlus className="w-4 h-4" /> {t("Add Student")}
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-xl">
             <DialogHeader>
-              <DialogTitle className="text-2xl font-bold">Add New Student</DialogTitle>
+              <DialogTitle className="text-2xl font-bold">{t("Add New Student")}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleCreate} className="space-y-5 mt-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Full Name</Label>
+                  <Label>{t("Full Name")}</Label>
                   <Input value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="John Abebe" required />
                 </div>
                 <div className="space-y-2">
-                  <Label>Student ID</Label>
+                  <Label>{t("Student ID")}</Label>
                   <Input value={form.studentId} onChange={(e) => setForm({ ...form, studentId: e.target.value })} placeholder="ETUBR/1090/13" required />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Stream</Label>
+                  <Label>{t("Stream")}</Label>
                   <Select 
                     value={form.stream} 
                     onValueChange={(v: Stream) => setForm({ ...form, stream: v })}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Select stream" />
+                      <SelectValue placeholder={t("Select stream")} />
                     </SelectTrigger>
                     <SelectContent className="bg-white dark:bg-zinc-950 border">
-                      <SelectItem value="NATURAL_SCIENCE">Natural Science</SelectItem>
-                      <SelectItem value="SOCIAL_SCIENCE">Social Science</SelectItem>
+                      <SelectItem value="NATURAL_SCIENCE">{t("Natural Science")}</SelectItem>
+                      <SelectItem value="SOCIAL_SCIENCE">{t("Social Science")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Gender</Label>
+                  <Label>{t("Gender")}</Label>
                   <Select 
                     value={form.gender} 
                     onValueChange={(v: Gender) => setForm({ ...form, gender: v })}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Select gender" />
+                      <SelectValue placeholder={t("Select gender")} />
                     </SelectTrigger>
                     <SelectContent className="bg-white dark:bg-zinc-950 border">
-                      <SelectItem value="MALE">Male</SelectItem>
-                      <SelectItem value="FEMALE">Female</SelectItem>
+                      <SelectItem value="MALE">{t("Male")}</SelectItem>
+                      <SelectItem value="FEMALE">{t("Female")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -261,19 +263,19 @@ export default function StudentsPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Username</Label>
+                  <Label>{t("Username")}</Label>
                   <Input value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} placeholder="john.doe" required />
                 </div>
                 <div className="space-y-2">
-                  <Label>Password</Label>
-                  <Input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="Min 6 characters" required minLength={6} />
+                  <Label>{t("Password")}</Label>
+                  <Input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder={t("Min 6 characters")} required minLength={6} />
                 </div>
               </div>
 
               <div className="flex gap-2 pt-4">
-                <Button type="button" variant="ghost" className="flex-1" onClick={() => setOpen(false)}>Cancel</Button>
+                <Button type="button" variant="ghost" className="flex-1" onClick={() => setOpen(false)}>{t("Cancel")}</Button>
                 <Button type="submit" className="flex-1" disabled={submitting}>
-                  {submitting ? "Creating…" : "Create Student Account"}
+                  {submitting ? t("Creating…") : t("Create Student Account")}
                 </Button>
               </div>
             </form>
@@ -283,14 +285,14 @@ export default function StudentsPage() {
 
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input placeholder="Search name or ID…" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 bg-background/50 backdrop-blur-sm rounded-xl" />
+        <Input placeholder={t("Search name or ID…")} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 bg-background/50 backdrop-blur-sm rounded-xl" />
       </div>
 
       <Tabs value={activeStream} onValueChange={(value) => setActiveStream(value as Stream)} className="space-y-5">
         <TabsList className="w-full justify-start bg-slate-100/80 p-1 rounded-2xl">
           {STREAMS.map((stream) => (
             <TabsTrigger key={stream.value} value={stream.value} className="gap-2 rounded-xl px-4 py-2">
-              {stream.label} ({tabCounts[stream.value]})
+              {t(stream.label)} ({tabCounts[stream.value]})
             </TabsTrigger>
           ))}
         </TabsList>
@@ -304,14 +306,14 @@ export default function StudentsPage() {
                   <div>
                     <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
                       {stream.value === "NATURAL_SCIENCE" ? <FlaskConical className="w-5 h-5 text-emerald-500" /> : <Globe className="w-5 h-5 text-blue-500" />}
-                      {stream.label} Students
+                      {t(stream.label)} {t("Students")}
                     </h2>
                     <p className="text-sm text-muted-foreground mt-1">
-                      {stream.description}
+                      {t(stream.description)}
                     </p>
                   </div>
                   <Badge variant="secondary" className="rounded-md px-3 py-1.5 text-xs font-bold">
-                    {tabCounts[stream.value]} students
+                    {tabCounts[stream.value]} {t("students")}
                   </Badge>
                 </div>
               </CardContent>
@@ -320,7 +322,7 @@ export default function StudentsPage() {
             <Card className="border shadow-none overflow-hidden rounded-[1.75rem]">
               <CardContent className="p-0">
                 {loading ? (
-                  <div className="p-20 text-center text-muted-foreground animate-pulse">Loading student records…</div>
+                  <div className="p-20 text-center text-muted-foreground animate-pulse">{t("Loading student records…")}</div>
                 ) : (
                   renderStudentsTable(stream.value)
                 )}

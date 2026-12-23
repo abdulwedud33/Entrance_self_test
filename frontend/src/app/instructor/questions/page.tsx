@@ -10,10 +10,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { useToast } from "@/components/ui/toaster";
 import { BookOpen, Plus, Trash2, CheckCircle, CalendarDays, Filter } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useI18n } from "@/hooks/use-i18n";
 
 const OPTIONS = ["A", "B", "C", "D"] as const;
 
 export default function InstructorQuestionsPage() {
+  const { t } = useI18n();
   const { toast } = useToast();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [instructorData, setInstructorData] = useState<InstructorDashboardData | null>(null);
@@ -68,7 +70,7 @@ export default function InstructorQuestionsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this question?")) return;
+    if (!confirm(t("Delete this question?"))) return;
     try {
       await adminApi.deleteQuestion(id);
       setQuestions((prev) => prev.filter((q) => q.id !== id));
@@ -83,19 +85,19 @@ export default function InstructorQuestionsPage() {
     ? questions
     : questions.filter((q) => q.year === filterYear);
 
-  if (loading && !instructorData) return <div className="p-8 animate-pulse text-muted-foreground">Loading questions…</div>;
+  if (loading && !instructorData) return <div className="p-8 animate-pulse text-muted-foreground">{t("Loading questions…")}</div>;
 
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight flex items-center gap-3">
-            <BookOpen className="w-8 h-8 text-primary" /> My Questions
+            <BookOpen className="w-8 h-8 text-primary" /> {t("My Questions")}
           </h1>
           <p className="text-muted-foreground font-medium mt-2">
-            Managing questions for <span className="text-primary font-bold">{instructorData?.instructor.subject.name}</span>
+            {t("Managing questions for")} <span className="text-primary font-bold">{t(instructorData?.instructor.subject.name)}</span>
             {" "}(
-            {instructorData?.instructor.stream === "NATURAL_SCIENCE" ? "Natural Science" : "Social Science"}
+            {instructorData?.instructor.stream === "NATURAL_SCIENCE" ? t("Natural Science") : t("Social Science")}
             )
           </p>
         </div>
@@ -103,17 +105,17 @@ export default function InstructorQuestionsPage() {
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button className="gap-2 px-6 rounded-xl shadow-lg shadow-primary/20">
-              <Plus className="w-4 h-4" /> Add New Question
+              <Plus className="w-4 h-4" /> {t("Add New Question")}
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-2xl">
             <DialogHeader>
-              <DialogTitle className="text-2xl font-bold">Add Question to Bank</DialogTitle>
+              <DialogTitle className="text-2xl font-bold">{t("Add Question to Bank")}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleCreate} className="space-y-6 mt-4">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <Label className="font-bold">Exam Year</Label>
+                  <Label className="font-bold">{t("Exam Year")}</Label>
                   <Input
                     type="number"
                     min={2000}
@@ -125,13 +127,13 @@ export default function InstructorQuestionsPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="font-bold whitespace-nowrap">Subject (Auto-assigned)</Label>
-                  <Input value={instructorData?.instructor.subject.name} disabled className="bg-muted rounded-xl border-dashed" />
+                  <Label className="font-bold whitespace-nowrap">{t("Subject (Auto-assigned)")}</Label>
+                  <Input value={t(instructorData?.instructor.subject.name)} disabled className="bg-muted rounded-xl border-dashed" />
                 </div>
                 <div className="space-y-2">
-                  <Label className="font-bold whitespace-nowrap">Stream (Auto-assigned)</Label>
+                  <Label className="font-bold whitespace-nowrap">{t("Stream (Auto-assigned)")}</Label>
                   <Input
-                    value={instructorData?.instructor.stream === "NATURAL_SCIENCE" ? "Natural Science" : "Social Science"}
+                    value={instructorData?.instructor.stream === "NATURAL_SCIENCE" ? t("Natural Science") : t("Social Science")}
                     disabled
                     className="bg-muted rounded-xl border-dashed"
                   />
@@ -139,15 +141,15 @@ export default function InstructorQuestionsPage() {
               </div>
 
               <p className="text-xs text-muted-foreground">
-                You can only add questions for your assigned subject and stream.
+                {t("You can only add questions for your assigned subject and stream.")}
               </p>
 
               <div className="space-y-2">
-                <Label className="font-bold">Question Text</Label>
+                <Label className="font-bold">{t("Question Text")}</Label>
                 <textarea
                   className="w-full border rounded-2xl px-4 py-3 text-sm bg-background resize-none focus:outline-none focus:ring-2 focus:ring-primary/20"
                   rows={4}
-                  placeholder="Enter the question fully here…"
+                  placeholder={t("Enter the question fully here…")}
                   value={form.questionText}
                   onChange={(e) => setForm({ ...form, questionText: e.target.value })}
                   required
@@ -157,9 +159,9 @@ export default function InstructorQuestionsPage() {
               <div className="grid grid-cols-2 gap-4">
                 {OPTIONS.map((opt) => (
                   <div key={opt} className="space-y-2">
-                    <Label className="font-bold">Option {opt}</Label>
+                    <Label className="font-bold">{t("Option")} {opt}</Label>
                     <Input
-                      placeholder={`Choice ${opt}`}
+                      placeholder={t("Choice {option}", { option: opt })}
                       value={form[`option${opt}` as keyof CreateQuestionData] as string}
                       onChange={(e) => setForm({ ...form, [`option${opt}`]: e.target.value })}
                       required
@@ -170,7 +172,7 @@ export default function InstructorQuestionsPage() {
               </div>
 
               <div className="space-y-3">
-                <Label className="font-bold">Select Correct Answer</Label>
+                <Label className="font-bold">{t("Select Correct Answer")}</Label>
                 <div className="flex gap-3">
                   {OPTIONS.map((opt) => (
                     <button
@@ -190,9 +192,9 @@ export default function InstructorQuestionsPage() {
               </div>
 
               <div className="flex gap-3 pt-4">
-                <Button type="button" variant="ghost" className="flex-1 rounded-xl" onClick={() => setOpen(false)}>Cancel</Button>
+                <Button type="button" variant="ghost" className="flex-1 rounded-xl" onClick={() => setOpen(false)}>{t("Cancel")}</Button>
                 <Button type="submit" className="flex-1 rounded-xl font-bold shadow-lg shadow-primary/20" disabled={submitting}>
-                  {submitting ? "Processing…" : "Save Question"}
+                  {submitting ? t("Processing…") : t("Save Question")}
                 </Button>
               </div>
             </form>
@@ -202,7 +204,7 @@ export default function InstructorQuestionsPage() {
 
       <div className="flex items-center gap-4 py-2 overflow-x-auto no-scrollbar">
         <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground mr-2 whitespace-nowrap">
-          <Filter className="w-3.5 h-3.5" /> Filter by Year
+          <Filter className="w-3.5 h-3.5" /> {t("Filter by Year")}
         </div>
         <Button
           variant={filterYear === "all" ? "default" : "outline"}
@@ -210,7 +212,7 @@ export default function InstructorQuestionsPage() {
           onClick={() => setFilterYear("all")}
           className="rounded-full px-4 h-8 text-xs font-bold"
         >
-          All
+          {t("All")}
         </Button>
         {distinctYears.map((yr) => (
           <Button
@@ -229,7 +231,7 @@ export default function InstructorQuestionsPage() {
         {visibleQuestions.length === 0 ? (
           <Card className="border-0 bg-muted/20 rounded-3xl p-20 text-center">
             <BookOpen className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
-            <p className="text-muted-foreground font-medium">No questions found for the selected criteria</p>
+            <p className="text-muted-foreground font-medium">{t("No questions found for the selected criteria")}</p>
           </Card>
         ) : (
           visibleQuestions.map((q, idx) => (

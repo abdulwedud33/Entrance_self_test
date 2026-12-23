@@ -6,10 +6,13 @@ import Link from "next/link";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import {
-  LayoutDashboard, BookOpen, BarChart2, LogOut, GraduationCap, Menu, X,
+  LayoutDashboard, BookOpen, BarChart2, LogOut, Menu, X,
   UserCog,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/logo";
+import { SCHOOL_NAME } from "@/lib/i18n/config";
+import { useI18n } from "@/hooks/use-i18n";
 
 const navItems = [
   { href: "/instructor", label: "Dashboard", icon: LayoutDashboard, exact: true },
@@ -19,6 +22,7 @@ const navItems = [
 ];
 
 export default function InstructorLayout({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
   const { user, loading, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -53,12 +57,10 @@ export default function InstructorLayout({ children }: { children: React.ReactNo
         sidebarOpen ? "translate-x-0" : "-translate-x-full"
       )}>
         <div className="p-6 border-b flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg shadow-primary/20">
-            <GraduationCap className="w-6 h-6" />
-          </div>
+          <Logo />
           <div>
-            <p className="font-extrabold text-sm leading-none tracking-tight">Grade 12 Instructor</p>
-            <p className="text-[10px] uppercase font-bold mt-1 tracking-widest text-primary">Portal</p>
+            <p className="font-extrabold text-sm leading-tight tracking-tight">{t(SCHOOL_NAME)}</p>
+            <p className="text-[10px] uppercase font-bold mt-1 tracking-widest text-primary">{t("Instructor Portal")}</p>
           </div>
         </div>
 
@@ -76,7 +78,7 @@ export default function InstructorLayout({ children }: { children: React.ReactNo
               )}
             >
               <Icon className="w-4 h-4" />
-              {label}
+              {t(label)}
             </Link>
           ))}
         </nav>
@@ -88,7 +90,7 @@ export default function InstructorLayout({ children }: { children: React.ReactNo
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold truncate">{user.username}</p>
-              <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">Instructor</p>
+              <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">{t("Instructor")}</p>
             </div>
           </div>
           <Button
@@ -97,7 +99,7 @@ export default function InstructorLayout({ children }: { children: React.ReactNo
             onClick={logout}
           >
             <LogOut className="w-4 h-4" />
-            SIGN OUT
+            {t("SIGN OUT")}
           </Button>
         </div>
       </aside>
@@ -107,7 +109,8 @@ export default function InstructorLayout({ children }: { children: React.ReactNo
           <button onClick={() => setSidebarOpen(true)}>
             <Menu className="w-5 h-5" />
           </button>
-          <span className="font-bold text-sm">Instructor Dashboard</span>
+          <Logo className="w-7 h-7" />
+          <span className="font-bold text-sm">{t(SCHOOL_NAME)}</span>
         </header>
 
         <main className="flex-1 overflow-auto p-4 lg:p-8">

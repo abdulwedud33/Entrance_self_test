@@ -11,8 +11,10 @@ import { useToast } from "@/components/ui/toaster";
 import { Bookmark, Plus, Trash2, Search, FlaskConical, Globe } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { useI18n } from "@/hooks/use-i18n";
 
 export default function SubjectsPage() {
+  const { t } = useI18n();
   const { toast } = useToast();
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [loading, setLoading] = useState(true);
@@ -60,7 +62,7 @@ export default function SubjectsPage() {
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (!confirm(`Delete subject "${name}"? This might affect existing questions.`)) return;
+    if (!confirm(t("Delete subject \"{name}\"? This might affect existing questions.", { name }))) return;
     try {
       await adminApi.deleteSubject(id);
       toast({ title: "Deleted", description: "Subject removed successfully" });
@@ -81,34 +83,34 @@ export default function SubjectsPage() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-3xl font-extrabold flex items-center gap-2 tracking-tight">
-            <Bookmark className="w-8 h-8 text-primary" /> Subjects
+            <Bookmark className="w-8 h-8 text-primary" /> {t("Subjects")}
           </h1>
-          <p className="text-muted-foreground text-sm mt-2">Manage curriculum subjects for each stream</p>
+          <p className="text-muted-foreground text-sm mt-2">{t("Manage curriculum subjects for each stream")}</p>
         </div>
 
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button className="gap-2 px-6 shadow-lg shadow-primary/20">
-              <Plus className="w-4 h-4" /> Add Subject
+              <Plus className="w-4 h-4" /> {t("Add Subject")}
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle className="text-2xl font-bold">New Subject</DialogTitle>
+              <DialogTitle className="text-2xl font-bold">{t("New Subject")}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleCreate} className="space-y-5 mt-4">
               <div className="space-y-2">
-                <Label className="font-bold">Subject Name</Label>
+                <Label className="font-bold">{t("Subject Name")}</Label>
                 <Input 
                   value={form.name} 
                   onChange={(e) => setForm({ ...form, name: e.target.value })} 
-                  placeholder="e.g. Mathematics" 
+                  placeholder={t("e.g. Mathematics")} 
                   required 
                   className="rounded-xl"
                 />
               </div>
               <div className="space-y-2">
-                <Label className="font-bold">Subject Type</Label>
+                <Label className="font-bold">{t("Subject Type")}</Label>
                 <Select
                   value={form.type}
                   onValueChange={(v: SubjectType) =>
@@ -120,35 +122,35 @@ export default function SubjectsPage() {
                   }
                 >
                   <SelectTrigger className="rounded-xl">
-                    <SelectValue placeholder="Select subject type" />
+                    <SelectValue placeholder={t("Select subject type")} />
                   </SelectTrigger>
                   <SelectContent className="bg-white dark:bg-zinc-950 border">
-                    <SelectItem value="STREAM_SPECIFIC">Stream Specific</SelectItem>
-                    <SelectItem value="SHARED">Shared</SelectItem>
+                    <SelectItem value="STREAM_SPECIFIC">{t("Stream Specific")}</SelectItem>
+                    <SelectItem value="SHARED">{t("Shared")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               {form.type === "STREAM_SPECIFIC" && (
                 <div className="space-y-2">
-                  <Label className="font-bold">Stream</Label>
+                  <Label className="font-bold">{t("Stream")}</Label>
                   <Select
                     value={form.stream}
                     onValueChange={(v: Stream) => setForm({ ...form, stream: v })}
                   >
                     <SelectTrigger className="rounded-xl">
-                      <SelectValue placeholder="Select stream" />
+                      <SelectValue placeholder={t("Select stream")} />
                     </SelectTrigger>
                     <SelectContent className="bg-white dark:bg-zinc-950 border">
-                      <SelectItem value="NATURAL_SCIENCE">Natural Science</SelectItem>
-                      <SelectItem value="SOCIAL_SCIENCE">Social Science</SelectItem>
+                      <SelectItem value="NATURAL_SCIENCE">{t("Natural Science")}</SelectItem>
+                      <SelectItem value="SOCIAL_SCIENCE">{t("Social Science")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               )}
               <div className="flex gap-2 pt-4">
-                <Button type="button" variant="ghost" className="flex-1 rounded-xl" onClick={() => setOpen(false)}>Cancel</Button>
+                <Button type="button" variant="ghost" className="flex-1 rounded-xl" onClick={() => setOpen(false)}>{t("Cancel")}</Button>
                 <Button type="submit" className="flex-1 rounded-xl" disabled={submitting}>
-                  {submitting ? "Saving…" : "Create Subject"}
+                  {submitting ? t("Saving…") : t("Create Subject")}
                 </Button>
               </div>
             </form>
@@ -159,7 +161,7 @@ export default function SubjectsPage() {
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <Input 
-          placeholder="Filter by name or stream…" 
+          placeholder={t("Filter by name or stream…")} 
           value={search} 
           onChange={(e) => setSearch(e.target.value)} 
           className="pl-9 bg-background/50 backdrop-blur-sm rounded-xl" 
@@ -174,7 +176,7 @@ export default function SubjectsPage() {
         ) : filtered.length === 0 ? (
           <div className="col-span-full py-20 text-center">
             <Bookmark className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
-            <p className="text-muted-foreground font-medium">No subjects found</p>
+            <p className="text-muted-foreground font-medium">{t("No subjects found")}</p>
           </div>
         ) : (
           filtered.map((s) => (
@@ -186,19 +188,19 @@ export default function SubjectsPage() {
                       <Bookmark className="w-6 h-6" />
                     </div>
                     <div>
-                      <h3 className="text-xl font-bold tracking-tight">{s.name}</h3>
+                      <h3 className="text-xl font-bold tracking-tight">{t(s.name)}</h3>
                       <div className="mt-2">
                         {s.type === "SHARED" ? (
                           <Badge variant="secondary" className="bg-amber-50 text-amber-700 border-amber-100 flex gap-1 items-center px-3">
-                            Shared
+                            {t("Shared")}
                           </Badge>
                         ) : s.stream === "NATURAL_SCIENCE" ? (
                           <Badge variant="secondary" className="bg-emerald-50 text-emerald-600 border- emerald-100 flex gap-1 items-center px-3">
-                            <FlaskConical className="w-3 h-3" /> Natural Science
+                            <FlaskConical className="w-3 h-3" /> {t("Natural Science")}
                           </Badge>
                         ) : (
                           <Badge variant="secondary" className="bg-blue-50 text-blue-600 border-blue-100 flex gap-1 items-center px-3">
-                            <Globe className="w-3 h-3" /> Social Science
+                            <Globe className="w-3 h-3" /> {t("Social Science")}
                           </Badge>
                         )}
                       </div>

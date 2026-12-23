@@ -29,10 +29,12 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useI18n } from "@/hooks/use-i18n";
 
 type Phase = "select-subject" | "select-year" | "select-mode" | "password" | "exam" | "result";
 
 export default function ExamPage() {
+  const { t } = useI18n();
   const { toast } = useToast();
 
   const [phase, setPhase] = useState<Phase>("select-subject");
@@ -180,9 +182,9 @@ export default function ExamPage() {
     return (
       <div className="max-w-4xl mx-auto py-10 space-y-8 animate-in fade-in duration-500">
         <div className="text-center space-y-4">
-          <Badge className="bg-primary/10 text-primary hover:bg-primary/20 border-primary/20 px-4 py-1 text-xs font-black uppercase tracking-widest">Step 1 of 3</Badge>
-          <h1 className="text-4xl font-extrabold tracking-tight text-slate-900">Choose Your Subject</h1>
-          <p className="text-muted-foreground text-lg max-w-xl mx-auto">Select the subject from your stream to begin the examination process.</p>
+          <Badge className="bg-primary/10 text-primary hover:bg-primary/20 border-primary/20 px-4 py-1 text-xs font-black uppercase tracking-widest">{t("Step 1 of 3")}</Badge>
+          <h1 className="text-4xl font-extrabold tracking-tight text-slate-900">{t("Choose Your Subject")}</h1>
+          <p className="text-muted-foreground text-lg max-w-xl mx-auto">{t("Select the subject from your stream to begin the examination process.")}</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -191,7 +193,7 @@ export default function ExamPage() {
           ) : subjects.length === 0 ? (
             <div className="col-span-full text-center py-20 bg-muted/20 rounded-3xl border-2 border-dashed">
               <BookOpen className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
-              <p className="text-muted-foreground font-bold italic">No subjects available for your stream yet.</p>
+              <p className="text-muted-foreground font-bold italic">{t("No subjects available for your stream yet.")}</p>
             </div>
           ) : (
             subjects.map((sub) => (
@@ -207,8 +209,8 @@ export default function ExamPage() {
                   <BookOpen className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-extrabold text-slate-800 tracking-tight group-hover:text-primary transition-colors">{sub.name}</h3>
-                  <p className="text-xs font-bold text-muted-foreground mt-1 uppercase tracking-wider">Practice Exam Content</p>
+                  <h3 className="text-xl font-extrabold text-slate-800 tracking-tight group-hover:text-primary transition-colors">{t(sub.name)}</h3>
+                  <p className="text-xs font-bold text-muted-foreground mt-1 uppercase tracking-wider">{t("Practice Exam Content")}</p>
                 </div>
               </button>
             ))
@@ -229,8 +231,8 @@ export default function ExamPage() {
              <ChevronLeft className="w-6 h-6" />
           </Button>
           <div className="flex-1">
-            <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black uppercase">Step 2 of 3</Badge>
-            <h2 className="text-2xl font-black text-slate-900 leading-none mt-1">Select Question Year</h2>
+            <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black uppercase">{t("Step 2 of 3")}</Badge>
+            <h2 className="text-2xl font-black text-slate-900 leading-none mt-1">{t("Select Question Year")}</h2>
           </div>
         </div>
 
@@ -241,16 +243,16 @@ export default function ExamPage() {
                   <CalendarDays className="w-8 h-8" />
                </div>
                <div>
-                  <p className="text-xs font-black uppercase tracking-widest text-slate-400">Selected Subject</p>
-                  <p className="text-2xl font-black text-slate-900">{selectedSubject?.name}</p>
+                  <p className="text-xs font-black uppercase tracking-widest text-slate-400">{t("Selected Subject")}</p>
+                  <p className="text-2xl font-black text-slate-900">{t(selectedSubject?.name)}</p>
                </div>
             </div>
 
             <div className="space-y-4">
-              <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Available Years</Label>
+              <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">{t("Available Years")}</Label>
               {years.length === 0 ? (
                 <div className="p-8 text-center bg-muted/30 rounded-2xl border-2 border-dashed text-muted-foreground italic font-medium">
-                  No question banks available for this subject.
+                  {t("No question banks available for this subject.")}
                 </div>
               ) : (
                 <div className="flex flex-wrap gap-3">
@@ -276,7 +278,7 @@ export default function ExamPage() {
               onClick={handleYearSelect}
               disabled={years.length === 0}
             >
-              Continue to Access <ArrowRight className="ml-2 w-6 h-6" />
+              {t("Continue to Access")} <ArrowRight className="ml-2 w-6 h-6" />
             </Button>
           </CardContent>
         </Card>
@@ -321,9 +323,9 @@ export default function ExamPage() {
             <ChevronLeft className="w-5 h-5" />
           </Button>
           <div>
-            <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black uppercase">Step 3 of 4</Badge>
-            <h2 className="text-2xl md:text-3xl font-black text-slate-900 mt-1">Choose your exam mode</h2>
-            <p className="text-sm text-slate-500 mt-2">{selectedSubject?.name} • {selectedYear}</p>
+            <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black uppercase">{t("Step 3 of 4")}</Badge>
+            <h2 className="text-2xl md:text-3xl font-black text-slate-900 mt-1">{t("Choose your exam mode")}</h2>
+            <p className="text-sm text-slate-500 mt-2">{t(selectedSubject?.name)} • {selectedYear}</p>
           </div>
         </div>
 
@@ -356,16 +358,16 @@ export default function ExamPage() {
                     {selected && <Check className="w-4 h-4 text-white stroke-[4]" />}
                   </span>
                 </div>
-                <h3 className="text-xl font-black text-slate-900 mt-6">{option.title}</h3>
-                <p className="text-sm font-bold text-slate-600 mt-1">{option.description}</p>
-                <p className="text-sm leading-6 text-slate-500 mt-4">{option.details}</p>
+                <h3 className="text-xl font-black text-slate-900 mt-6">{t(option.title)}</h3>
+                <p className="text-sm font-bold text-slate-600 mt-1">{t(option.description)}</p>
+                <p className="text-sm leading-6 text-slate-500 mt-4">{t(option.details)}</p>
               </button>
             );
           })}
         </div>
 
         <Button className="w-full h-16 rounded-2xl text-lg font-black shadow-xl shadow-primary/20" onClick={handleModeSelect}>
-          Continue to Exam Access <ArrowRight className="ml-2 w-5 h-5" />
+          {t("Continue to Exam Access")} <ArrowRight className="ml-2 w-5 h-5" />
         </Button>
       </div>
     );
@@ -383,9 +385,9 @@ export default function ExamPage() {
                <Lock className="w-12 h-12 text-primary" />
             </div>
             
-            <Badge className="mb-4 bg-primary/10 text-primary border-primary/20 text-[10px] font-black uppercase">Final Step • {mode === "PRACTICE" ? "Practice Mode" : "Exam Mode"}</Badge>
-            <h2 className="text-3xl font-black text-slate-900 tracking-tight">System Lock</h2>
-            <p className="text-muted-foreground font-medium mt-3 mb-10">Enter the secret examination password to unlock your session for <span className="text-primary font-bold">{selectedSubject?.name} ({selectedYear})</span>.</p>
+            <Badge className="mb-4 bg-primary/10 text-primary border-primary/20 text-[10px] font-black uppercase">{t("Final Step •")} {mode === "PRACTICE" ? t("Practice Mode") : t("Exam Mode")}</Badge>
+            <h2 className="text-3xl font-black text-slate-900 tracking-tight">{t("System Lock")}</h2>
+            <p className="text-muted-foreground font-medium mt-3 mb-10">{t("Enter the secret examination password to unlock your session for")} <span className="text-primary font-bold">{t(selectedSubject?.name)} ({selectedYear})</span>.</p>
 
             <form onSubmit={handleVerifyPassword} className="space-y-6">
               <Input
@@ -398,12 +400,12 @@ export default function ExamPage() {
                 autoFocus
               />
               <Button type="submit" className="w-full h-16 text-xl font-black rounded-2xl shadow-xl shadow-primary/20" disabled={loading}>
-                {loading ? <Loader2 className="w-6 h-6 animate-spin" /> : "START EXAMINATION"}
+                {loading ? <Loader2 className="w-6 h-6 animate-spin" /> : t("START EXAMINATION")}
               </Button>
             </form>
 
             <button onClick={() => setPhase("select-mode")} className="mt-8 text-xs font-bold text-muted-foreground uppercase tracking-widest hover:text-primary transition-colors">
-              Change Mode
+              {t("Change Mode")}
             </button>
           </CardContent>
         </Card>
@@ -431,15 +433,15 @@ export default function ExamPage() {
               {formatTime(timeLeft)}
             </div>
             <div className="hidden sm:block">
-              <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest leading-none mb-1">Subject</p>
-              <p className="font-extrabold text-sm">{selectedSubject?.name} • {selectedYear}</p>
+              <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest leading-none mb-1">{t("Subject")}</p>
+              <p className="font-extrabold text-sm">{t(selectedSubject?.name)} • {selectedYear}</p>
               <p className={`text-[10px] font-black uppercase tracking-widest mt-1 ${mode === "PRACTICE" ? "text-emerald-600" : "text-blue-600"}`}>
-                {mode === "PRACTICE" ? "Practice Mode • Instant feedback" : "Exam Mode • Feedback after submit"}
+                {mode === "PRACTICE" ? t("Practice Mode • Instant feedback") : t("Exam Mode • Feedback after submit")}
               </p>
             </div>
           </div>
           <div className="text-right">
-            <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest leading-none mb-1">Progress</p>
+            <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest leading-none mb-1">{t("Progress")}</p>
             <p className="font-extrabold text-lg text-primary">{current + 1} / {session.questions.length}</p>
           </div>
         </div>
@@ -456,7 +458,7 @@ export default function ExamPage() {
         <Card className="border-0 shadow-2xl rounded-[3rem] overflow-hidden bg-white/80 backdrop-blur-sm">
           <CardContent className="p-10 md:p-16 space-y-12">
              <div className="space-y-4">
-                <Badge className="bg-primary/5 text-primary border-primary/10 px-3 py-1 font-black uppercase text-[10px] tracking-widest">Question Segment</Badge>
+                <Badge className="bg-primary/5 text-primary border-primary/10 px-3 py-1 font-black uppercase text-[10px] tracking-widest">{t("Question Segment")}</Badge>
                 <h2 className="text-2xl md:text-3xl font-extrabold text-slate-800 leading-tight">{q.questionText}</h2>
              </div>
 
@@ -503,8 +505,8 @@ export default function ExamPage() {
                      {answers[q.id] === q.correctAnswer ? <CheckCircle className="w-8 h-8" /> : <XCircle className="w-8 h-8" />}
                   </div>
                   <div>
-                    <p className="font-extrabold text-lg uppercase tracking-tight">{answers[q.id] === q.correctAnswer ? "Excellent Work!" : "Incorrect Option"}</p>
-                    <p className="text-sm font-medium opacity-80">Correct Answer is <span className="font-black px-2 py-0.5 rounded bg-white/50">{q.correctAnswer}</span></p>
+                    <p className="font-extrabold text-lg uppercase tracking-tight">{answers[q.id] === q.correctAnswer ? t("Excellent Work!") : t("Incorrect Option")}</p>
+                    <p className="text-sm font-medium opacity-80">{t("Correct Answer is")} <span className="font-black px-2 py-0.5 rounded bg-white/50">{q.correctAnswer}</span></p>
                   </div>
                </div>
              )}
@@ -514,16 +516,16 @@ export default function ExamPage() {
         {/* Exam Navigation */}
         <div className="flex items-center gap-4 max-w-2xl mx-auto">
            <Button variant="ghost" size="lg" className="rounded-2xl h-16 font-extrabold px-8 flex-shrink-0" onClick={() => setCurrent(c => Math.max(0, c - 1))} disabled={current === 0}>
-              <ChevronLeft className="w-6 h-6 mr-2" /> PREV
+              <ChevronLeft className="w-6 h-6 mr-2" /> {t("PREV")}
            </Button>
            
            {current < session.questions.length - 1 ? (
              <Button size="lg" className="flex-1 h-16 rounded-2xl font-black text-xl shadow-xl shadow-primary/20" onClick={() => setCurrent(c => c + 1)} disabled={!answers[q.id]}>
-                CONTINUE <ChevronRight className="w-6 h-6 ml-2" />
+                {t("CONTINUE")} <ChevronRight className="w-6 h-6 ml-2" />
              </Button>
            ) : (
              <Button size="lg" className="flex-1 h-16 rounded-2xl font-black text-xl bg-orange-500 hover:bg-orange-600 shadow-xl shadow-orange-500/20" onClick={() => setShowSubmitConfirm(true)} disabled={!answers[q.id]}>
-                FINISH TEST <Send className="w-6 h-6 ml-2" />
+                {t("FINISH TEST")} <Send className="w-6 h-6 ml-2" />
              </Button>
            ) }
         </div>
@@ -560,15 +562,15 @@ export default function ExamPage() {
                       <AlertTriangle className="w-12 h-12" />
                    </div>
                    <div className="space-y-2">
-                     <h3 className="text-2xl font-black text-slate-900">Final Submission?</h3>
-                     <p className="text-slate-500 font-medium">You have completed all questions. Once submitted, your score will be permanently archived.</p>
+                     <h3 className="text-2xl font-black text-slate-900">{t("Final Submission?")}</h3>
+                     <p className="text-slate-500 font-medium">{t("You have completed all questions. Once submitted, your score will be permanently archived.")}</p>
                    </div>
                    <div className="flex flex-col gap-3">
                       <Button className="h-16 rounded-2xl text-xl font-black bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-500/20" onClick={() => doSubmit(answers, startTime)}>
-                         SUBMIT RESULTS NOW
+                         {t("SUBMIT RESULTS NOW")}
                       </Button>
                       <Button variant="ghost" className="h-14 rounded-2xl font-bold text-slate-400" onClick={() => setShowSubmitConfirm(false)}>
-                         GO BACK TO REVIEW
+                         {t("GO BACK TO REVIEW")}
                       </Button>
                    </div>
                 </CardContent>
@@ -597,27 +599,27 @@ export default function ExamPage() {
 
               <div className="space-y-4 mb-12">
                  <h1 className="text-5xl font-black tracking-tighter text-slate-900 leading-none">
-                   {passed ? "CONGRATULATIONS!" : "EFFORT REQUIRED"}
+                   {passed ? t("CONGRATULATIONS!") : t("EFFORT REQUIRED")}
                  </h1>
-                 <p className="text-xl text-slate-500 font-medium">Your final score for <span className="text-primary font-extrabold">{selectedSubject?.name}</span> has been calculated.</p>
+                 <p className="text-xl text-slate-500 font-medium">{t("Your final score for")} <span className="text-primary font-extrabold">{t(selectedSubject?.name)}</span> {t("has been calculated.")}</p>
               </div>
 
               <div className="grid grid-cols-2 gap-8 w-full max-w-md mx-auto mb-12">
                  <div className="bg-slate-50 p-8 rounded-[2rem] border border-slate-100 shadow-inner">
                     <p className="text-5xl font-black text-slate-900">{result.score}</p>
-                    <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest mt-2">{result.score === 1 ? "Correct" : "Corrects"}</p>
+                    <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest mt-2">{result.score === 1 ? t("Correct") : t("Corrects")}</p>
                  </div>
                  <div className="bg-slate-50 p-8 rounded-[2rem] border border-slate-100 shadow-inner">
                     <p className={`text-5xl font-black ${passed ? "text-emerald-500" : "text-red-500"}`}>{result.percentage}%</p>
-                    <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest mt-2">Score Rate</p>
+                    <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest mt-2">{t("Score Rate")}</p>
                  </div>
               </div>
 
               <div className="w-full text-left space-y-3 mb-12">
                 <div className="flex items-center justify-between gap-4">
-                  <h2 className="text-lg font-black text-slate-900">Answer Review</h2>
+                  <h2 className="text-lg font-black text-slate-900">{t("Answer Review")}</h2>
                   <Badge className={mode === "PRACTICE" ? "bg-emerald-100 text-emerald-700 border-emerald-200" : "bg-blue-100 text-blue-700 border-blue-200"}>
-                    {mode === "PRACTICE" ? "Practice Mode" : "Exam Mode"}
+                    {mode === "PRACTICE" ? t("Practice Mode") : t("Exam Mode")}
                   </Badge>
                 </div>
                 <div className="space-y-3">
@@ -630,8 +632,8 @@ export default function ExamPage() {
                           <div className="min-w-0">
                             <p className="font-bold text-slate-800">{index + 1}. {detail.questionText}</p>
                             <p className={`text-sm font-semibold mt-2 ${isCorrect ? "text-emerald-700" : "text-red-700"}`}>
-                              Your answer: {detail.selected || "Not answered"}
-                              {!isCorrect && <span className="ml-3">Correct answer: {detail.correct}</span>}
+                              {t("Your answer:")} {detail.selected || t("Not answered")}
+                              {!isCorrect && <span className="ml-3">{t("Correct answer:")} {detail.correct}</span>}
                             </p>
                           </div>
                         </div>
@@ -642,10 +644,10 @@ export default function ExamPage() {
               </div>
 
               <Button className="h-16 rounded-2xl w-full max-w-xs text-xl font-black shadow-xl" onClick={handleReset}>
-                <RotateCcw className="w-5 h-5 mr-3" /> TRY AGAIN
+                <RotateCcw className="w-5 h-5 mr-3" /> {t("TRY AGAIN")}
               </Button>
               <button onClick={() => window.location.href="/student"} className="mt-8 text-xs font-black uppercase text-slate-400 tracking-widest hover:text-primary transition-colors">
-                Return to Home
+                {t("Return to Home")}
               </button>
            </CardContent>
         </Card>
@@ -655,7 +657,7 @@ export default function ExamPage() {
 
   return (
     <div className="min-h-[60vh] flex items-center justify-center font-black text-slate-300 animate-pulse text-2xl uppercase tracking-[0.2em]">
-       Loading System...
+       {t("Loading System...")}
     </div>
   );
 }

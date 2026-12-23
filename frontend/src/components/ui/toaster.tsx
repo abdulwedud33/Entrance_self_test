@@ -3,6 +3,7 @@
 import * as React from "react";
 import { type ToastProps } from "@/components/ui/toast";
 import { ToastProvider, ToastViewport, Toast, ToastTitle, ToastDescription, ToastClose } from "@/components/ui/toast";
+import { useI18n } from "@/hooks/use-i18n";
 
 const TOAST_LIMIT = 5;
 const TOAST_REMOVE_DELAY = 5000;
@@ -72,14 +73,15 @@ function useToast() {
 }
 
 function Toaster() {
+  const { t } = useI18n();
   const { toasts } = useToast();
   return (
     <ToastProvider>
       {toasts.map(({ id, title, description, ...props }) => (
         <Toast key={id} {...props}>
           <div className="grid gap-1">
-            {title && <ToastTitle>{title}</ToastTitle>}
-            {description && <ToastDescription>{description}</ToastDescription>}
+            {title && <ToastTitle>{typeof title === "string" ? t(title) : title}</ToastTitle>}
+            {description && <ToastDescription>{typeof description === "string" ? t(description) : description}</ToastDescription>}
           </div>
           <ToastClose />
         </Toast>

@@ -2,9 +2,12 @@
 
 import { useAuth } from "@/hooks/use-auth";
 import { Card, CardContent } from "@/components/ui/card";
-import { ClipboardList, Trophy, Calendar, MessageSquare, GraduationCap } from "lucide-react";
+import { ClipboardList, Trophy, Calendar, MessageSquare } from "lucide-react";
 import Link from "next/link";
 import dayjs from "dayjs";
+import { Logo } from "@/components/logo";
+import { SCHOOL_NAME } from "@/lib/i18n/config";
+import { useI18n } from "@/hooks/use-i18n";
 
 const quickLinks = [
   {
@@ -46,6 +49,7 @@ const quickLinks = [
 ];
 
 export default function StudentDashboard() {
+  const { t } = useI18n();
   const { user } = useAuth();
   const s = user?.student;
 
@@ -59,11 +63,11 @@ export default function StudentDashboard() {
 
         <div className="relative">
           <div className="flex items-center gap-2 text-indigo-200 text-sm mb-2">
-            <GraduationCap className="w-4 h-4" />
-            <span>Grade 12 Entrance Exam Self-Test System</span>
+            <Logo className="w-6 h-6" />
+            <span>{t(SCHOOL_NAME)}</span>
           </div>
           <h1 className="text-2xl font-bold">
-            Welcome back, {s?.fullName ?? user?.username}!
+            {t("Welcome back, {name}!", { name: s?.fullName ?? user?.username ?? "" })}
           </h1>
           <p className="text-indigo-200 text-sm mt-1">
             {dayjs().format("dddd, MMMM D, YYYY")}
@@ -71,12 +75,12 @@ export default function StudentDashboard() {
 
           <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
             <div>
-              <span className="text-indigo-300">Student ID</span>
+              <span className="text-indigo-300">{t("Student ID")}</span>
               <p className="font-semibold font-mono">{s?.studentId ?? "—"}</p>
             </div>
             <div>
-              <span className="text-indigo-300">Gender</span>
-              <p className="font-semibold">{s?.gender ?? "—"}</p>
+              <span className="text-indigo-300">{t("Gender")}</span>
+              <p className="font-semibold">{t(s?.gender ?? "—")}</p>
             </div>
           </div>
         </div>
@@ -85,19 +89,19 @@ export default function StudentDashboard() {
       {/* Tips card */}
       <Card className="border border-blue-100 bg-blue-50/50 shadow-none">
         <CardContent className="p-4 text-sm text-blue-800">
-          <p className="font-semibold mb-1">📋 Exam Instructions</p>
+          <p className="font-semibold mb-1">{t("📋 Exam Instructions")}</p>
           <ul className="space-y-1 text-blue-700 text-xs list-disc list-inside">
-            <li>Obtain the exam password from your administrator before starting.</li>
-            <li>Once started, the timer cannot be paused — complete the exam in one sitting.</li>
-            <li>You may retake the exam as many times as needed to practice.</li>
-            <li>Results are shown immediately after submission with correct answers.</li>
+            <li>{t("Obtain the exam password from your administrator before starting.")}</li>
+            <li>{t("Once started, the timer cannot be paused — complete the exam in one sitting.")}</li>
+            <li>{t("You may retake the exam as many times as needed to practice.")}</li>
+            <li>{t("Results are shown immediately after submission with correct answers.")}</li>
           </ul>
         </CardContent>
       </Card>
 
       {/* Quick links grid */}
       <div>
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Quick Access</h2>
+        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">{t("Quick Access")}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {quickLinks.map(({ href, label, desc, icon: Icon, color, bg, border }) => (
             <Link key={href} href={href}>
@@ -107,8 +111,8 @@ export default function StudentDashboard() {
                     <Icon className={`w-5 h-5 ${color}`} />
                   </div>
                   <div>
-                    <p className="font-semibold text-sm">{label}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+                    <p className="font-semibold text-sm">{t(label)}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{t(desc)}</p>
                   </div>
                 </CardContent>
               </Card>

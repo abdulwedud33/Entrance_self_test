@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/components/ui/toaster";
 import { MessageSquare, Send, CheckCircle2, Star } from "lucide-react";
+import { useI18n } from "@/hooks/use-i18n";
 
 const QUICK_PROMPTS = [
   "The exam questions were clear and well-structured.",
@@ -15,6 +16,7 @@ const QUICK_PROMPTS = [
 ];
 
 export default function FeedbackPage() {
+  const { t } = useI18n();
   const { toast } = useToast();
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -48,16 +50,16 @@ export default function FeedbackPage() {
             <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
               <CheckCircle2 className="w-8 h-8 text-green-600" />
             </div>
-            <h2 className="text-xl font-bold">Thank You!</h2>
+            <h2 className="text-xl font-bold">{t("Thank You!")}</h2>
             <p className="text-muted-foreground text-sm mt-2">
-              Your feedback has been submitted successfully. The administration will review it shortly.
+              {t("Your feedback has been submitted successfully. The administration will review it shortly.")}
             </p>
             <Button
               className="mt-6"
               variant="outline"
               onClick={() => setSubmitted(false)}
             >
-              Submit Another Response
+              {t("Submit Another Response")}
             </Button>
           </CardContent>
         </Card>
@@ -69,34 +71,34 @@ export default function FeedbackPage() {
     <div className="max-w-lg space-y-6">
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2">
-          <MessageSquare className="w-6 h-6" /> Submit Feedback
+          <MessageSquare className="w-6 h-6" /> {t("Submit Feedback")}
         </h1>
         <p className="text-muted-foreground text-sm">
-          Share your experience or suggestions with the administration.
+          {t("Share your experience or suggestions with the administration.")}
         </p>
       </div>
 
       <Card className="border-0 shadow-sm">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Your Feedback</CardTitle>
-          <CardDescription>All feedback is reviewed by the administration team.</CardDescription>
+          <CardTitle className="text-base">{t("Your Feedback")}</CardTitle>
+          <CardDescription>{t("All feedback is reviewed by the administration team.")}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Quick prompts */}
             <div>
               <p className="text-xs text-muted-foreground mb-2 flex items-center gap-1">
-                <Star className="w-3 h-3" /> Quick suggestions (click to use)
+                <Star className="w-3 h-3" /> {t("Quick suggestions (click to use)")}
               </p>
               <div className="flex flex-wrap gap-2">
                 {QUICK_PROMPTS.map((prompt) => (
                   <button
                     key={prompt}
                     type="button"
-                    onClick={() => setMessage(prompt)}
+                    onClick={() => setMessage(t(prompt))}
                     className="text-xs px-3 py-1.5 rounded-full border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors"
                   >
-                    {prompt}
+                    {t(prompt)}
                   </button>
                 ))}
               </div>
@@ -106,7 +108,7 @@ export default function FeedbackPage() {
             <div className="relative">
               <textarea
                 className="w-full border rounded-xl px-4 py-3 text-sm bg-background resize-none focus:outline-none focus:ring-2 focus:ring-ring min-h-[140px]"
-                placeholder="Write your feedback here… Be specific so we can improve."
+                placeholder={t("Write your feedback here… Be specific so we can improve.")}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 required
@@ -124,7 +126,7 @@ export default function FeedbackPage() {
               className="w-full gap-2"
             >
               <Send className="w-4 h-4" />
-              {submitting ? "Submitting…" : "Submit Feedback"}
+              {submitting ? t("Submitting…") : t("Submit Feedback")}
             </Button>
           </form>
         </CardContent>
@@ -134,8 +136,7 @@ export default function FeedbackPage() {
       <Card className="border-0 shadow-none bg-secondary/50">
         <CardContent className="p-4">
           <p className="text-xs text-muted-foreground">
-            <span className="font-semibold">Privacy Note:</span> Your feedback is associated with your student account and visible to administrators only.
-            It helps us improve the examination system for all students.
+            <span className="font-semibold">{t("Privacy Note:")}</span> {t("Your feedback is associated with your student account and visible to administrators only. It helps us improve the examination system for all students.")}
           </p>
         </CardContent>
       </Card>

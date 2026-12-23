@@ -7,9 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { GraduationCap, Lock, User, AlertCircle } from "lucide-react";
+import { Lock, User, AlertCircle } from "lucide-react";
+import { Logo } from "@/components/logo";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { SCHOOL_NAME, SYSTEM_NAME } from "@/lib/i18n/config";
+import { useI18n } from "@/hooks/use-i18n";
 
 export default function LoginPage() {
+  const { t } = useI18n();
   const { login } = useAuth();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -40,23 +45,24 @@ export default function LoginPage() {
         backgroundRepeat: "no-repeat",
       }}
     >
-
       <div className="relative w-full max-w-md">
+        <div className="flex justify-center mb-6">
+          <LanguageSwitcher />
+        </div>
+
         {/* Header branding */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 mb-4">
-            <GraduationCap className="w-10 h-10 text-white" />
-          </div>
-          <h1 className="text-3xl font-bold text-white tracking-tight">Grade 12 Entrance Exam</h1>
-          <p className="text-white/90 text-sm mt-1">Self-Test System</p>
-          <p className="text-white/60 text-xs mt-2">Prepare for Your Future</p>
+          <Logo className="w-24 h-24 mx-auto mb-4 drop-shadow-lg" />
+          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight text-balance">{t(SCHOOL_NAME)}</h1>
+          <p className="text-white/90 text-sm mt-2">{t(SYSTEM_NAME)}</p>
+          <p className="text-white/70 text-xs mt-2">{t("Prepare for Your Future")}</p>
         </div>
 
         <Card className="border border-white/20 shadow-2xl bg-white/10 backdrop-blur-md">
           <CardHeader className="space-y-1 pb-4">
-            <CardTitle className="text-xl text-center text-white">Sign In</CardTitle>
+            <CardTitle className="text-xl text-center text-white">{t("Sign In")}</CardTitle>
             <CardDescription className="text-center text-white/80">
-              Enter your credentials to access your account
+              {t("Enter your credentials to access your account")}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -64,17 +70,17 @@ export default function LoginPage() {
               {error && (
                 <div className="flex items-center gap-2 p-3 rounded-lg bg-red-500/20 text-red-100 text-sm border border-red-400/30">
                   <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                  {error}
+                  {t(error)}
                 </div>
               )}
 
               <div className="space-y-2">
-                <Label htmlFor="username" className="text-white">Username</Label>
+                <Label htmlFor="username" className="text-white">{t("Username")}</Label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" />
                   <Input
                     id="username"
-                    placeholder="Enter your username"
+                    placeholder={t("Enter your username")}
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     className="pl-9 bg-white/20 border-white/30 text-white placeholder:text-white/50"
@@ -85,13 +91,13 @@ export default function LoginPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-white">Password</Label>
+                <Label htmlFor="password" className="text-white">{t("Password")}</Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" />
                   <Input
                     id="password"
                     type="password"
-                    placeholder="Enter your password"
+                    placeholder={t("Enter your password")}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="pl-9 bg-white/20 border-white/30 text-white placeholder:text-white/50"
@@ -102,20 +108,20 @@ export default function LoginPage() {
               </div>
 
               <Button type="submit" className="w-full bg-slate-800 hover:bg-slate-700 active:bg-slate-500" disabled={loading}>
-                {loading ? "Signing in..." : "Sign In"}
+                {loading ? t("Signing in...") : t("Sign In")}
               </Button>
             </form>
 
             <div className="mt-6 pt-4 border-t text-center">
-              <p className="text-xs text-muted-foreground">
-                Contact your administrator if you need account access
+              <p className="text-xs text-white/70">
+                {t("Contact your administrator if you need account access")}
               </p>
             </div>
           </CardContent>
         </Card>
 
         <p className="text-center text-white/50 text-xs mt-6">
-          © {new Date().getFullYear()} Grade 12 Entrance Exam Self-Test System — All rights reserved
+          © {new Date().getFullYear()} {t(SCHOOL_NAME)} — {t("All rights reserved")}
         </p>
       </div>
     </div>

@@ -12,6 +12,7 @@ import { UserCheck, UserPlus, Trash2, Search, FlaskConical, Globe, BookOpen } fr
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useI18n } from "@/hooks/use-i18n";
 
 const STREAMS: { value: Stream; label: string; description: string; tone: string }[] = [
   {
@@ -29,6 +30,7 @@ const STREAMS: { value: Stream; label: string; description: string; tone: string
 ];
 
 export default function InstructorsPage() {
+  const { t } = useI18n();
   const { toast } = useToast();
   const [instructorsByStream, setInstructorsByStream] = useState<Record<Stream, Instructor[]>>({
     NATURAL_SCIENCE: [],
@@ -107,7 +109,7 @@ export default function InstructorsPage() {
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (!confirm(`Delete instructor "${name}"?`)) return;
+    if (!confirm(t("Delete instructor \"{name}\"?", { name }))) return;
     try {
       await adminApi.deleteInstructor(id);
       toast({ title: "Deleted", description: "Instructor removed successfully" });
@@ -128,7 +130,7 @@ export default function InstructorsPage() {
     return visibleInstructors.length === 0 ? (
       <div className="py-20 text-center">
         <UserCheck className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
-        <p className="text-muted-foreground font-medium">No instructors found in this stream</p>
+        <p className="text-muted-foreground font-medium">{t("No instructors found in this stream")}</p>
       </div>
     ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -146,15 +148,15 @@ export default function InstructorsPage() {
                     <h3 className="text-xl font-bold tracking-tight text-slate-800">{instructor.user?.username}</h3>
                     <div className="flex flex-col gap-2 mt-2">
                       <div className="flex items-center gap-2 text-xs font-bold text-slate-500 bg-slate-100 w-fit px-3 py-1 rounded-full">
-                        <BookOpen className="w-3 h-3" /> {instructor.subject.name}
+                        <BookOpen className="w-3 h-3" /> {t(instructor.subject.name)}
                       </div>
                       {instructor.stream === "NATURAL_SCIENCE" ? (
                         <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 bg-emerald-50 w-fit px-3 py-1 rounded-full">
-                          <FlaskConical className="w-3 h-3" /> Natural Science
+                          <FlaskConical className="w-3 h-3" /> {t("Natural Science")}
                         </div>
                       ) : (
                         <div className="flex items-center gap-2 text-xs font-bold text-blue-600 bg-blue-50 w-fit px-3 py-1 rounded-full">
-                          <Globe className="w-3 h-3" /> Social Science
+                          <Globe className="w-3 h-3" /> {t("Social Science")}
                         </div>
                       )}
                     </div>
@@ -181,58 +183,58 @@ export default function InstructorsPage() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-3xl font-extrabold flex items-center gap-2 tracking-tight">
-            <UserCheck className="w-8 h-8 text-primary" /> Instructors
+            <UserCheck className="w-8 h-8 text-primary" /> {t("Instructors")}
           </h1>
           <p className="text-muted-foreground text-sm mt-2">
-            {tabCounts.NATURAL_SCIENCE + tabCounts.SOCIAL_SCIENCE} instructors across both streams
+            {tabCounts.NATURAL_SCIENCE + tabCounts.SOCIAL_SCIENCE} {t("instructors across both streams")}
           </p>
         </div>
 
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button className="gap-2 px-6 shadow-lg shadow-primary/20 rounded-xl" onClick={openAddDialog}>
-              <UserPlus className="w-4 h-4" /> Add Instructor
+              <UserPlus className="w-4 h-4" /> {t("Add Instructor")}
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle className="text-2xl font-bold">New Instructor</DialogTitle>
+              <DialogTitle className="text-2xl font-bold">{t("New Instructor")}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleCreate} className="space-y-5 mt-4">
               <div className="space-y-2">
-                <Label className="font-bold">Display Name / Full Name</Label>
+                <Label className="font-bold">{t("Display Name / Full Name")}</Label>
                 <Input value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="John Instructor" required className="rounded-xl" />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="font-bold">Stream</Label>
+                  <Label className="font-bold">{t("Stream")}</Label>
                   <Select
                     value={form.stream}
                     onValueChange={(v: Stream) => setForm({ ...form, stream: v, subjectId: "" })}
                   >
                     <SelectTrigger className="rounded-xl">
-                      <SelectValue placeholder="Select stream" />
+                      <SelectValue placeholder={t("Select stream")} />
                     </SelectTrigger>
                     <SelectContent className="bg-white dark:bg-zinc-950 border">
-                      <SelectItem value="NATURAL_SCIENCE">Natural Science</SelectItem>
-                      <SelectItem value="SOCIAL_SCIENCE">Social Science</SelectItem>
+                      <SelectItem value="NATURAL_SCIENCE">{t("Natural Science")}</SelectItem>
+                      <SelectItem value="SOCIAL_SCIENCE">{t("Social Science")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="font-bold">Subject</Label>
+                  <Label className="font-bold">{t("Subject")}</Label>
                   <Select
                     value={form.subjectId}
                     onValueChange={(v) => setForm({ ...form, subjectId: v })}
                     disabled={filteredSubjects.length === 0}
                   >
                     <SelectTrigger className="rounded-xl">
-                      <SelectValue placeholder="Select subject" />
+                      <SelectValue placeholder={t("Select subject")} />
                     </SelectTrigger>
                     <SelectContent className="bg-white dark:bg-zinc-950 border">
                       {filteredSubjects.map((subject) => (
-                        <SelectItem key={subject.id} value={subject.id}>{subject.name}</SelectItem>
+                        <SelectItem key={subject.id} value={subject.id}>{t(subject.name)}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -241,19 +243,19 @@ export default function InstructorsPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="font-bold">Username</Label>
+                  <Label className="font-bold">{t("Username")}</Label>
                   <Input value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} placeholder="instructor.name" required className="rounded-xl" />
                 </div>
                 <div className="space-y-2">
-                  <Label className="font-bold">Password</Label>
-                  <Input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="Min 6 chars" required minLength={6} className="rounded-xl" />
+                  <Label className="font-bold">{t("Password")}</Label>
+                  <Input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder={t("Min 6 chars")} required minLength={6} className="rounded-xl" />
                 </div>
               </div>
 
               <div className="flex gap-2 pt-4">
-                <Button type="button" variant="ghost" className="flex-1 rounded-xl" onClick={() => setOpen(false)}>Cancel</Button>
+                <Button type="button" variant="ghost" className="flex-1 rounded-xl" onClick={() => setOpen(false)}>{t("Cancel")}</Button>
                 <Button type="submit" className="flex-1 rounded-xl shadow-md" disabled={submitting}>
-                  {submitting ? "Creating…" : "Add Instructor"}
+                  {submitting ? t("Creating…") : t("Add Instructor")}
                 </Button>
               </div>
             </form>
@@ -263,14 +265,14 @@ export default function InstructorsPage() {
 
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input placeholder="Search name or subject…" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 bg-background/50 backdrop-blur-sm rounded-xl" />
+        <Input placeholder={t("Search name or subject…")} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 bg-background/50 backdrop-blur-sm rounded-xl" />
       </div>
 
       <Tabs value={activeStream} onValueChange={(value) => setActiveStream(value as Stream)} className="space-y-5">
         <TabsList className="w-full justify-start bg-slate-100/80 p-1 rounded-2xl">
           {STREAMS.map((stream) => (
             <TabsTrigger key={stream.value} value={stream.value} className="gap-2 rounded-xl px-4 py-2">
-              {stream.label} ({tabCounts[stream.value]})
+              {t(stream.label)} ({tabCounts[stream.value]})
             </TabsTrigger>
           ))}
         </TabsList>
@@ -284,14 +286,14 @@ export default function InstructorsPage() {
                   <div>
                     <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
                       {stream.value === "NATURAL_SCIENCE" ? <FlaskConical className="w-5 h-5 text-emerald-500" /> : <Globe className="w-5 h-5 text-blue-500" />}
-                      {stream.label} Instructors
+                      {t(stream.label)} {t("Instructors")}
                     </h2>
                     <p className="text-sm text-muted-foreground mt-1">
-                      {stream.description}
+                      {t(stream.description)}
                     </p>
                   </div>
                   <Badge variant="secondary" className="rounded-md px-3 py-1.5 text-xs font-bold">
-                    {tabCounts[stream.value]} instructors
+                    {tabCounts[stream.value]} {t("instructors")}
                   </Badge>
                 </div>
               </CardContent>

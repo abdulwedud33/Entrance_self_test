@@ -10,8 +10,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { useToast } from "@/components/ui/toaster";
 import { Calendar, Plus, Trash2 } from "lucide-react";
 import dayjs from "dayjs";
+import { useI18n } from "@/hooks/use-i18n";
 
 export default function EventsPage() {
+  const { t } = useI18n();
   const { toast } = useToast();
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,7 +50,7 @@ export default function EventsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this event?")) return;
+    if (!confirm(t("Delete this event?"))) return;
     try {
       await adminApi.deleteEvent(id);
       setEvents((prev) => prev.filter((e) => e.id !== id));
@@ -66,40 +68,40 @@ export default function EventsPage() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Calendar className="w-6 h-6" /> Events
+            <Calendar className="w-6 h-6" /> {t("Events")}
           </h1>
-          <p className="text-muted-foreground text-sm mt-2">{events.length} total events</p>
+          <p className="text-muted-foreground text-sm mt-2">{events.length} {t("total events")}</p>
         </div>
 
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button className="gap-2 mr-6"><Plus className="w-4 h-4" /> Add Event</Button>
+            <Button className="gap-2 mr-6"><Plus className="w-4 h-4" /> {t("Add Event")}</Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-md">
-            <DialogHeader><DialogTitle>Create New Event</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>{t("Create New Event")}</DialogTitle></DialogHeader>
             <form onSubmit={handleCreate} className="space-y-4 mt-2">
               <div className="space-y-1.5">
-                <Label>Title</Label>
-                <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Event title" required />
+                <Label>{t("Title")}</Label>
+                <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder={t("Event title")} required />
               </div>
               <div className="space-y-1.5">
-                <Label>Description</Label>
+                <Label>{t("Description")}</Label>
                 <textarea
                   className="w-full border rounded-md px-3 py-2 text-sm bg-background resize-none focus:outline-none focus:ring-2 focus:ring-ring"
                   rows={3}
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  placeholder="Event description…"
+                  placeholder={t("Event description…")}
                   required
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Date & Time</Label>
+                <Label>{t("Date & Time")}</Label>
                 <Input type="datetime-local" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required />
               </div>
               <div className="flex gap-2 pt-2">
-                <Button type="button" variant="outline" className="flex-1" onClick={() => setOpen(false)}>Cancel</Button>
-                <Button type="submit" className="flex-1" disabled={submitting}>{submitting ? "Creating…" : "Create Event"}</Button>
+                <Button type="button" variant="outline" className="flex-1" onClick={() => setOpen(false)}>{t("Cancel")}</Button>
+                <Button type="submit" className="flex-1" disabled={submitting}>{submitting ? t("Creating…") : t("Create Event")}</Button>
               </div>
             </form>
           </DialogContent>
@@ -107,25 +109,25 @@ export default function EventsPage() {
       </div>
 
       {loading ? (
-        <div className="p-8 text-center text-muted-foreground">Loading…</div>
+        <div className="p-8 text-center text-muted-foreground">{t("Loading…")}</div>
       ) : events.length === 0 ? (
         <Card className="border-0 shadow-sm">
           <CardContent className="p-12 text-center">
             <Calendar className="w-10 h-10 text-muted-foreground mx-auto mb-3 opacity-40" />
-            <p className="text-muted-foreground">No events yet</p>
+            <p className="text-muted-foreground">{t("No events yet")}</p>
           </CardContent>
         </Card>
       ) : (
         <>
           {upcoming.length > 0 && (
             <div className="space-y-3">
-              <h2 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Upcoming</h2>
+              <h2 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">{t("Upcoming")}</h2>
               {upcoming.map((event) => <EventCard key={event.id} event={event} onDelete={handleDelete} />)}
             </div>
           )}
           {past.length > 0 && (
             <div className="space-y-3">
-              <h2 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Past Events</h2>
+              <h2 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">{t("Past Events")}</h2>
               {past.map((event) => <EventCard key={event.id} event={event} onDelete={handleDelete} past />)}
             </div>
           )}
@@ -146,7 +148,7 @@ function EventCard({ event, onDelete, past }: { event: Event; onDelete: (id: str
         <div className="flex-1 min-w-0">
           <p className="font-semibold">{event.title}</p>
           <p className="text-sm text-muted-foreground mt-0.5 line-clamp-2">{event.description}</p>
-          <p className="text-xs text-muted-foreground mt-1.5">{dayjs(event.date).format("MMMM D, YYYY [at] h:mm A")}</p>
+          <p className="text-xs text-muted-foreground mt-1.5">{dayjs(event.date).format("MMMM D, YYYY · h:mm A")}</p>
         </div>
         <button onClick={() => onDelete(event.id)} className="text-red-400 hover:text-red-600 transition-colors flex-shrink-0">
           <Trash2 className="w-4 h-4" />

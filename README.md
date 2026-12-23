@@ -1,6 +1,6 @@
-# Grade 12 Entrance Exam Self-Test System
+# Dalocha Secondary and Preparatory School — Grade 12 Entrance Exam Self-Test System
 
-A full-stack web application that allows students to practice multiple-choice entrance examination questions online in preparation for the Grade 12 entrance exam.
+A full-stack web application, in English and Amharic, that allows students of Dalocha Secondary and Preparatory School to practice multiple-choice entrance examination questions online in preparation for the Grade 12 entrance exam.
 
 ---
 
@@ -315,4 +315,4 @@ INSERT INTO "Department" (id, name) VALUES (gen_random_uuid(), 'Your Department 
 
 ## 📝 License
 
-This project is developed for Grade 12 Entrance Exam preparation. All rights reserved.
+This project is developed for Dalocha Secondary and Preparatory School for Grade 12 Entrance Exam preparation. All rights reserved.

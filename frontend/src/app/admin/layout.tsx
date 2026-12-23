@@ -7,10 +7,13 @@ import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import {
   LayoutDashboard, Users, BookOpen, Calendar, BarChart2,
-  MessageSquare, Settings, LogOut, GraduationCap, Menu, X,
+  MessageSquare, Settings, LogOut, Menu, X,
   UserCheck, Bookmark, UserCog
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/logo";
+import { SCHOOL_NAME } from "@/lib/i18n/config";
+import { useI18n } from "@/hooks/use-i18n";
 
 const navItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
@@ -26,6 +29,7 @@ const navItems = [
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
   const { user, loading, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -66,12 +70,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       )}>
         {/* Logo */}
         <div className="p-6 border-b flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center flex-shrink-0 shadow-lg shadow-primary/20">
-            <GraduationCap className="w-6 h-6 text-white" />
-          </div>
+          <Logo />
           <div>
-            <p className="font-extrabold text-sm leading-none tracking-tight">Grade 12 Admin</p>
-            <p className="text-[10px] uppercase font-bold text-muted-foreground mt-1 tracking-widest">Entrance Exam System</p>
+            <p className="font-extrabold text-sm leading-tight tracking-tight">{t(SCHOOL_NAME)}</p>
+            <p className="text-[10px] uppercase font-bold text-muted-foreground mt-1 tracking-widest">{t("Admin Portal")}</p>
           </div>
           <button className="ml-auto lg:hidden" onClick={() => setSidebarOpen(false)}>
             <X className="w-4 h-4" />
@@ -93,7 +95,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               )}
             >
               <Icon className="w-4 h-4 flex-shrink-0" />
-              {label}
+              {t(label)}
             </Link>
           ))}
         </nav>
@@ -106,7 +108,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold truncate">{user.username}</p>
-              <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">Super Admin</p>
+              <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">{t("Super Admin")}</p>
             </div>
           </div>
           <Button
@@ -115,7 +117,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             onClick={logout}
           >
             <LogOut className="w-4 h-4" />
-            SIGN OUT
+            {t("SIGN OUT")}
           </Button>
         </div>
       </aside>
@@ -127,7 +129,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <button onClick={() => setSidebarOpen(true)}>
             <Menu className="w-5 h-5" />
           </button>
-          <span className="font-bold text-sm tracking-tight">Grade 12 Entrance Exam System - Admin</span>
+          <Logo className="w-7 h-7" />
+          <span className="font-bold text-sm tracking-tight">{t(SCHOOL_NAME)}</span>
         </header>
 
         <main className="flex-1 overflow-auto bg-slate-50/50">

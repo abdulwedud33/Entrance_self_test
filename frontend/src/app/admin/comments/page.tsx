@@ -7,9 +7,11 @@ import { useToast } from "@/components/ui/toaster";
 import { MessageSquare, Trash2 } from "lucide-react";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
+import { useI18n } from "@/hooks/use-i18n";
 dayjs.extend(relativeTime);
 
 export default function CommentsPage() {
+  const { t } = useI18n();
   const { toast } = useToast();
   const [comments, setComments] = useState<Comment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -21,7 +23,7 @@ export default function CommentsPage() {
   }, []);
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this feedback?")) return;
+    if (!confirm(t("Delete this feedback?"))) return;
     try {
       await adminApi.deleteComment(id);
       setComments((prev) => prev.filter((c) => c.id !== id));
@@ -35,18 +37,18 @@ export default function CommentsPage() {
     <div className="space-y-6 ml-6 mt-5">
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2">
-          <MessageSquare className="w-6 h-6" /> Student Feedback
+          <MessageSquare className="w-6 h-6" /> {t("Student Feedback")}
         </h1>
-        <p className="text-muted-foreground text-sm mt-2">{comments.length} feedback submissions</p>
+        <p className="text-muted-foreground text-sm mt-2">{comments.length} {t("feedback submissions")}</p>
       </div>
 
       {loading ? (
-        <div className="p-8 text-center text-muted-foreground">Loading…</div>
+        <div className="p-8 text-center text-muted-foreground">{t("Loading…")}</div>
       ) : comments.length === 0 ? (
         <Card className="border-0 shadow-sm">
           <CardContent className="p-12 text-center">
             <MessageSquare className="w-10 h-10 text-muted-foreground mx-auto mb-3 opacity-40" />
-            <p className="text-muted-foreground">No feedback submitted yet</p>
+            <p className="text-muted-foreground">{t("No feedback submitted yet")}</p>
           </CardContent>
         </Card>
       ) : (
@@ -61,7 +63,7 @@ export default function CommentsPage() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className="font-medium text-sm">{c.student?.fullName}</p>
                     <span className="text-xs text-muted-foreground px-1.5 py-0.5 bg-secondary rounded">
-                      Gender: {c.student?.gender}
+                      {t("Gender:")} {t(c.student?.gender)}
                     </span>
                     <span className="text-xs text-muted-foreground ml-auto">{dayjs(c.createdAt).fromNow()}</span>
                   </div>
