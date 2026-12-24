@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Logo } from "@/components/logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { InstallApp } from "@/components/install-app";
 import { SiteFooter } from "@/components/contact-us";
 import { SCHOOL_NAME } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
@@ -41,7 +43,7 @@ interface AppShellProps {
 
 /** Sidebar on wide screens; slim header and bottom tab bar on phones and tablets. */
 export function AppShell({
-  role, portal, roleLabel, nav, activeStyle = "bg-primary shadow-primary/20", mainClassName, contentClassName, focus, children,
+  role, portal, roleLabel, nav, activeStyle = "bg-primary text-primary-foreground", mainClassName, contentClassName, focus, children,
 }: AppShellProps) {
   const { t } = useI18n();
   const { user, loading, logout } = useAuth();
@@ -55,7 +57,7 @@ export function AppShell({
 
   if (loading || !user) {
     return (
-      <div className="min-h-dvh flex items-center justify-center">
+      <div className="min-h-dvh flex items-center justify-center bg-background">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
       </div>
     );
@@ -67,7 +69,7 @@ export function AppShell({
   const name = user.student?.fullName ?? user.fullName ?? user.username;
   const tabStyle = (active: boolean) => cn(
     "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-[11px] font-semibold leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-    active ? "text-primary" : "text-slate-600"
+    active ? "text-primary" : "text-muted-foreground"
   );
 
   const account = (
@@ -81,20 +83,23 @@ export function AppShell({
           <p className="text-xs text-muted-foreground">{t(roleLabel)}</p>
         </div>
       </div>
-      <Button
-        variant="ghost"
-        className="w-full justify-start gap-3 text-red-600 hover:bg-red-50 hover:text-red-700 rounded-xl font-bold text-xs"
-        onClick={logout}
-      >
-        <LogOut className="w-4 h-4" />
-        {t("SIGN OUT")}
-      </Button>
+      <div className="space-y-1">
+        <ThemeToggle />
+        <Button
+          variant="ghost"
+          className="w-full justify-start gap-3 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-700 dark:hover:text-red-300 rounded-xl font-bold text-xs"
+          onClick={logout}
+        >
+          <LogOut className="w-4 h-4" />
+          {t("SIGN OUT")}
+        </Button>
+      </div>
     </>
   );
 
   return (
-    <div className="safe-x min-h-dvh bg-slate-50 flex">
-      <aside className="hidden lg:flex sticky top-0 h-screen w-64 shrink-0 flex-col border-r bg-white shadow-sm">
+    <div className="safe-x min-h-dvh bg-background text-foreground flex">
+      <aside className="hidden lg:flex sticky top-0 h-screen w-64 shrink-0 flex-col border-r bg-card shadow-sm">
         <div className="p-6 border-b flex items-center gap-3">
           <Logo />
           <div>
@@ -124,10 +129,13 @@ export function AppShell({
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0 h-dvh overflow-hidden">
-        <header className={cn("safe-top shrink-0 bg-white border-b px-4 lg:px-8 py-1.5 lg:py-2 flex items-center gap-2.5 z-10", focus && "max-md:hidden")}>
+        <header className={cn("safe-top shrink-0 bg-card border-b px-4 lg:px-8 py-1.5 lg:py-2 flex items-center gap-2.5 z-10", focus && "max-md:hidden")}>
           <Logo className="w-8 h-8 lg:hidden" />
           <span className="min-w-0 line-clamp-2 text-[13px] font-bold leading-tight tracking-tight lg:hidden">{t(SCHOOL_NAME)}</span>
-          <LanguageSwitcher compact className="ml-auto" />
+          <div className="ml-auto flex items-center gap-1.5">
+            <ThemeToggle compact className="max-lg:hidden" />
+            <LanguageSwitcher compact />
+          </div>
         </header>
 
         <main className={cn("flex-1 min-h-0 overflow-auto flex flex-col", mainClassName)}>
@@ -136,7 +144,7 @@ export function AppShell({
         </main>
 
         {!focus && (
-          <nav aria-label={t("Menu")} className="no-print safe-bottom shrink-0 border-t bg-white lg:hidden">
+          <nav aria-label={t("Menu")} className="no-print safe-bottom shrink-0 border-t bg-card lg:hidden">
             <div className="mx-auto grid max-w-xl" style={{ gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0, 1fr))` }}>
               {tabs.map((item) => (
                 <Link key={item.href} href={item.href} aria-current={isActive(item) ? "page" : undefined} className={tabStyle(isActive(item))}>
@@ -168,7 +176,7 @@ export function AppShell({
                 aria-current={isActive(item) ? "page" : undefined}
                 className={cn(
                   "flex min-h-12 items-center gap-2.5 rounded-xl border px-3 py-2 text-sm font-semibold leading-tight",
-                  isActive(item) ? "border-primary bg-primary/10 text-primary" : "text-slate-700"
+                  isActive(item) ? "border-primary bg-primary/10 text-primary" : "text-foreground"
                 )}
               >
                 <item.icon className="w-5 h-5 shrink-0" />
@@ -176,6 +184,7 @@ export function AppShell({
               </Link>
             ))}
           </nav>
+          <InstallApp />
           <div className="border-t pt-3">{account}</div>
         </DialogContent>
       </Dialog>

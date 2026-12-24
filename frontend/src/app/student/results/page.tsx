@@ -185,7 +185,7 @@ export default function MyResultsPage() {
           </DialogHeader>
 
           {/* PDF Preview Container */}
-          <div className="flex-1 overflow-hidden bg-gray-100 rounded-lg">
+          <div className="flex-1 overflow-hidden bg-gray-100 dark:bg-muted rounded-lg">
             {previewURL ? (
               <iframe
                 src={previewURL}
@@ -238,13 +238,13 @@ export default function MyResultsPage() {
           </Card>
           <Card className="border-0 shadow-sm">
             <CardContent className="p-3 md:p-4 text-center">
-              <p className="text-2xl font-bold text-green-600">{passCount}</p>
+              <p className="text-2xl font-bold text-green-600 dark:text-green-400">{passCount}</p>
               <p className="text-xs text-muted-foreground mt-0.5">{t("Passed")}</p>
             </CardContent>
           </Card>
           <Card className="border-0 shadow-sm">
             <CardContent className="p-3 md:p-4 text-center">
-              <p className="text-2xl font-bold text-indigo-600">{best}%</p>
+              <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{best}%</p>
               <p className="text-xs text-muted-foreground mt-0.5">{t("Best Score")}</p>
             </CardContent>
           </Card>
@@ -260,7 +260,7 @@ export default function MyResultsPage() {
             <p className="font-medium">{t("No exam attempts yet")}</p>
             <p className="text-muted-foreground text-sm mt-2 max-w-md mx-auto">
               {t("You haven't taken any exams yet. Please go to")}{" "}
-              <a href="/student/exam" className="text-indigo-600 underline font-medium">
+              <a href="/student/exam" className="text-indigo-600 dark:text-indigo-400 underline font-medium">
                 {t("Take Exam")}
               </a>{" "}
               {t("section, select a subject and year, and complete at least one exam to generate your results report.")}
@@ -281,9 +281,9 @@ export default function MyResultsPage() {
                 <CardContent className="p-4 md:p-5">
                   <div className="flex items-center gap-3 md:gap-4">
                     {/* Icon */}
-                    <div className={`w-11 h-11 rounded-full hidden sm:flex items-center justify-center flex-shrink-0 ${passed ? "bg-green-100" : "bg-red-100"}`}>
+                    <div className={`w-11 h-11 rounded-full hidden sm:flex items-center justify-center flex-shrink-0 ${passed ? "bg-green-100 dark:bg-green-900/50" : "bg-red-100 dark:bg-red-900/50"}`}>
                       {passed
-                        ? <Trophy className="w-5 h-5 text-green-600" />
+                        ? <Trophy className="w-5 h-5 text-green-600 dark:text-green-400" />
                         : <XCircle className="w-5 h-5 text-red-500" />
                       }
                     </div>
@@ -294,7 +294,7 @@ export default function MyResultsPage() {
                         <p className="font-semibold">
                           {r.scheduledExam?.title ?? t(r.subject?.name ?? "Unknown Subject")}{r.year ? ` · ${r.year}` : ""}
                         </p>
-                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${passed ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600"}`}>
+                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${passed ? "bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400" : "bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400"}`}>
                           {passed ? t("Passed") : t("Failed")}
                         </span>
                       </div>
@@ -328,11 +328,11 @@ export default function MyResultsPage() {
 
                     {/* Score badge */}
                     <div className="text-right flex-shrink-0">
-                      <p className={`text-xl font-bold ${passed ? "text-green-600" : "text-red-500"}`}>
+                      <p className={`text-xl font-bold ${passed ? "text-green-600 dark:text-green-400" : "text-red-500"}`}>
                         {r.score}
                         <span className="text-sm text-muted-foreground font-normal">/{r.totalQuestions}</span>
                       </p>
-                      <Link href={`/student/results/${r.id}`} className="tap inline-flex items-center justify-end min-w-11 text-sm font-semibold text-indigo-600 hover:underline">{t("Review")}</Link>
+                      <Link href={`/student/results/${r.id}`} className="tap inline-flex items-center justify-end min-w-11 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">{t("Review")}</Link>
                     </div>
                   </div>
                 </CardContent>
@@ -344,7 +344,7 @@ export default function MyResultsPage() {
 
       {results.length > 0 && (
         <div className="text-center">
-          <a href="/student/exam" className="tap inline-flex items-center px-3 text-sm font-semibold text-indigo-600 hover:underline">
+          <a href="/student/exam" className="tap inline-flex items-center px-3 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
             {t("Take another attempt →")}
           </a>
         </div>

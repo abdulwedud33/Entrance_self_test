@@ -106,7 +106,7 @@ export function ResultsBrowser({ base }: { base: string }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="flex items-center gap-2 md:gap-3 text-2xl md:text-3xl font-extrabold tracking-tight"><BarChart2 className="w-6 h-6 md:w-8 md:h-8 shrink-0 text-primary" /> {t("Student results")}</h1>
-        <Button variant="outline" className="gap-2 rounded-xl" onClick={handleExport} disabled={exporting || !data?.total}>
+        <Button variant="outline" className="gap-2 rounded-xl max-sm:w-full" onClick={handleExport} disabled={exporting || !data?.total}>
           <Download className="w-4 h-4" /> {t("Export CSV")}
         </Button>
       </div>
@@ -136,7 +136,7 @@ export function ResultsBrowser({ base }: { base: string }) {
           <option value="SCHEDULED">{t("Scheduled exam")}</option>
         </NativeSelect>
         {lists.exams.length > 0 && (
-          <NativeSelect value={filters.examId ?? ""} aria-label={t("Scheduled exam")} onChange={(e) => change({ examId: e.target.value })} className="max-w-52">
+          <NativeSelect value={filters.examId ?? ""} aria-label={t("Scheduled exam")} onChange={(e) => change({ examId: e.target.value })} className="md:max-w-52">
             <option value="">{t("All exams")}</option>
             {lists.exams.map((e) => <option key={e.id} value={e.id}>{e.title}</option>)}
           </NativeSelect>
@@ -161,7 +161,7 @@ export function ResultsBrowser({ base }: { base: string }) {
                     <td>{r.scheduledExam?.title ?? t(r.mode === "PRACTICE" ? "Practice Mode" : "Exam Mode")}</td>
                     <td className="whitespace-nowrap">
                       <span className="font-semibold tabular-nums">{r.score}/{r.totalQuestions}</span>{" "}
-                      <Badge variant="outline" className={pct >= 50 ? "border-transparent bg-emerald-100 text-emerald-800" : "border-transparent bg-red-100 text-red-800"}>{pct}%</Badge>
+                      <Badge variant="outline" className={pct >= 50 ? "border-transparent bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200" : "border-transparent bg-red-100 dark:bg-red-900/50 text-red-800 dark:text-red-200"}>{pct}%</Badge>
                     </td>
                     <td className="whitespace-nowrap">{dayjs(r.startTime).format("MMM D, YYYY HH:mm")}</td>
                     <td><Link className={ROW_LINK} href={`${base}/results/${r.id}`}>{t("Review")}</Link></td>

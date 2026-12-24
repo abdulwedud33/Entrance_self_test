@@ -17,6 +17,7 @@ import { Table } from "@/components/analysis";
 import { SearchInput } from "@/components/filter-bar";
 import { AccountActions, AccountStatus } from "@/components/account-actions";
 import { ImportDialog } from "@/components/import-dialog";
+import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 
 const STREAMS: { value: Stream; label: string; description: string; tone: string }[] = [
@@ -45,6 +46,7 @@ Abebe Kebede,abebe.kebede,change-me-1,DSS/001/18,male,natural,12A
 export default function StudentsPage() {
   const { t } = useI18n();
   const { toast } = useToast();
+  const { confirm } = useConfirm();
   const [studentsByStream, setStudentsByStream] = useState<Record<Stream, Student[]>>({
     NATURAL_SCIENCE: [],
     SOCIAL_SCIENCE: [],
@@ -100,7 +102,7 @@ export default function StudentsPage() {
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (!confirm(t("Delete student \"{name}\"? This action cannot be undone.", { name }))) return;
+    if (!(await confirm({ message: t("Delete student \"{name}\"? This action cannot be undone.", { name }), action: "Delete", danger: true }))) return;
     try {
       await adminApi.deleteStudent(id);
       toast({ title: "Deleted", description: "Student removed successfully" });
@@ -156,7 +158,7 @@ export default function StudentsPage() {
             <td>
               <div className="flex items-center gap-3 md:gap-4">
                 <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold flex-shrink-0 ${
-                  student.stream === "NATURAL_SCIENCE" ? "bg-emerald-700" : "bg-blue-600"
+                  student.stream === "NATURAL_SCIENCE" ? "bg-emerald-700 text-white" : "bg-blue-600 text-white"
                 }`}>
                   {student.fullName[0]}
                 </div>
@@ -185,7 +187,7 @@ export default function StudentsPage() {
                   title={t("Delete")}
                   aria-label={t("Delete")}
                   onClick={() => handleDelete(student.id, student.fullName)}
-                  className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                  className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
                 >
                   <Trash2 className="w-4 h-4" />
                 </Button>
@@ -301,7 +303,7 @@ export default function StudentsPage() {
       <SearchInput value={search} onChange={setSearch} placeholder="Search name or ID…" className="md:max-w-sm" />
 
       <Tabs value={activeStream} onValueChange={(value) => setActiveStream(value as Stream)} className="space-y-5">
-        <TabsList className="w-full justify-start bg-slate-100/80 p-1 rounded-2xl">
+        <TabsList className="w-full justify-start bg-slate-100/80 dark:bg-muted p-1 rounded-2xl">
           {STREAMS.map((stream) => (
             <TabsTrigger key={stream.value} value={stream.value} className="gap-2 rounded-xl px-2 md:px-4 py-2 max-md:flex-1 leading-tight">
               {t(stream.label)} ({tabCounts[stream.value]})
@@ -311,12 +313,12 @@ export default function StudentsPage() {
 
         {STREAMS.map((stream) => (
           <TabsContent key={stream.value} value={stream.value} className="space-y-4">
-            <Card className="max-md:hidden border-0 shadow-sm rounded-[1.75rem] overflow-hidden bg-white">
+            <Card className="max-md:hidden border-0 shadow-sm rounded-[1.75rem] overflow-hidden bg-white dark:bg-card">
               <div className={`h-2 bg-gradient-to-r ${stream.tone}`} />
               <CardContent className="p-6">
                 <div className="flex items-start justify-between gap-4 flex-wrap">
                   <div>
-                    <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
+                    <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-foreground flex items-center gap-2">
                       {stream.value === "NATURAL_SCIENCE" ? <FlaskConical className="w-5 h-5 text-emerald-500" /> : <Globe className="w-5 h-5 text-blue-500" />}
                       {t(stream.label)} {t("Students")}
                     </h2>

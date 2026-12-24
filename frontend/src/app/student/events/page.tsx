@@ -115,7 +115,7 @@ function EventCard({ event, upcoming }: { event: Event; upcoming?: boolean }) {
               </span>
             )}
             {isToday && upcoming && (
-              <span className="text-xs font-medium text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full flex-shrink-0">
+              <span className="text-xs font-medium text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-950/40 px-2 py-0.5 rounded-full flex-shrink-0">
                 {t("Today")}
               </span>
             )}
@@ -125,7 +125,7 @@ function EventCard({ event, upcoming }: { event: Event; upcoming?: boolean }) {
             <Clock className="w-3.5 h-3.5" />
             <span>{dayjs(event.date).format("h:mm A")}</span>
             {upcoming && (
-              <span className="text-indigo-600 ml-1">· {dayjs(event.date).fromNow()}</span>
+              <span className="text-indigo-600 dark:text-indigo-400 ml-1">· {dayjs(event.date).fromNow()}</span>
             )}
           </div>
         </div>

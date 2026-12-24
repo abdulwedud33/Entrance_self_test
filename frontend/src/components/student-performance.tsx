@@ -13,6 +13,7 @@ import { SectionSelect, StreamSelect, useDebounced, useStaffFilters } from "@/co
 import { Printer, TrendingUp } from "lucide-react";
 import dayjs from "dayjs";
 import { percent } from "@/lib/utils";
+import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 
 /** All students with their accuracy and strongest and weakest subject. */
@@ -70,6 +71,7 @@ export function StudentPerformanceList({ base, showStream }: { base: string; sho
 export function StudentPerformanceDetail({ studentId, base, showHeader }: { studentId: string; base: string; showHeader?: boolean }) {
   const { t } = useI18n();
   const { toast } = useToast();
+  const { confirm } = useConfirm();
   const [data, setData] = useState<StudentPerformance | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -97,7 +99,7 @@ export function StudentPerformanceDetail({ studentId, base, showHeader }: { stud
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm(t("Delete this remark?"))) return;
+    if (!(await confirm({ message: t("Delete this remark?"), action: "Delete", danger: true }))) return;
     try {
       await staffApi.deleteRemark(id);
       await load();

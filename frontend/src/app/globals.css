@@ -15,10 +15,10 @@
     --secondary: 210 40% 96%;
     --secondary-foreground: 222 47% 11%;
     --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
+    --muted-foreground: 215 16% 44%;
     --accent: 210 40% 96%;
     --accent-foreground: 222 47% 11%;
-    --destructive: 0 84% 60%;
+    --destructive: 0 72% 50%;
     --destructive-foreground: 210 40% 98%;
     --border: 214 32% 91%;
     --input: 214 32% 91%;
@@ -26,6 +26,7 @@
     --radius: 0.5rem;
   }
 
+  @media not print {
   .dark {
     --background: 222 47% 7%;
     --foreground: 210 40% 98%;
@@ -33,7 +34,7 @@
     --card-foreground: 210 40% 98%;
     --popover: 222 47% 11%;
     --popover-foreground: 210 40% 98%;
-    --primary: 221 83% 60%;
+    --primary: 217 91% 67%;
     --primary-foreground: 222 47% 11%;
     --secondary: 217 33% 17%;
     --secondary-foreground: 210 40% 98%;
@@ -45,13 +46,20 @@
     --destructive-foreground: 210 40% 98%;
     --border: 217 33% 17%;
     --input: 217 33% 17%;
-    --ring: 221 83% 60%;
+    --ring: 217 91% 67%;
+  }
   }
 }
 
 @layer base {
   * { @apply border-border; }
   body { @apply bg-background text-foreground; }
+  button, a, label, summary, [role="button"], input, select, textarea {
+    touch-action: manipulation;
+  }
+  main {
+    overscroll-behavior-y: contain;
+  }
 }
 
 /* The notch, rounded corners and home bar of phones. */
@@ -65,6 +73,16 @@
 @media screen and (max-width: 1023px) {
   .tap { min-height: 2.75rem; }
   input, select, textarea { font-size: 1rem !important; }
+}
+
+/* No waiting for a double tap, and a small press so a touch is felt at once. */
+button, a, label, select, input { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+@media (hover: none) {
+  button:not(:disabled):not(.no-press), main a, main label:has(input), nav a { transition: scale 120ms ease-out, background-color 150ms, color 150ms; }
+  button:not(:disabled):not(.no-press):active, main a:active, main label:has(input):active, nav a:active { scale: 0.97; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button:active, a:active, label:active { scale: none !important; }
 }
 
 /* Phones: a dialog keeps a strip of the page visible and stays clear of the home bar. */
@@ -92,7 +110,7 @@
 }
 
 @media print {
-  aside, header, footer, .no-print, button, select, input, textarea { display: none !important; }
+  aside, header, footer, .no-print, button:not(.keep-in-print), select, input, textarea { display: none !important; }
   .h-screen, .h-dvh, .min-h-screen, .min-h-dvh { height: auto !important; min-height: 0 !important; }
   .overflow-hidden, .overflow-auto { overflow: visible !important; }
   body { background: white; }

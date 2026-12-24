@@ -47,8 +47,8 @@ export default function FeedbackPage() {
       <div className="max-w-lg mx-auto pt-10">
         <Card className="border-0 shadow-md">
           <CardContent className="p-6 md:p-10 text-center">
-            <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-              <CheckCircle2 className="w-8 h-8 text-green-600" />
+            <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/50 flex items-center justify-center mx-auto mb-4">
+              <CheckCircle2 className="w-8 h-8 text-green-600 dark:text-green-400" />
             </div>
             <h2 className="text-xl font-bold">{t("Thank You!")}</h2>
             <p className="text-muted-foreground text-sm mt-2">
@@ -96,7 +96,7 @@ export default function FeedbackPage() {
                     key={prompt}
                     type="button"
                     onClick={() => setMessage(t(prompt))}
-                    className="tap text-left text-xs px-3.5 py-1.5 rounded-full border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors"
+                    className="tap text-left text-xs px-3.5 py-1.5 rounded-full border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
                   >
                     {t(prompt)}
                   </button>

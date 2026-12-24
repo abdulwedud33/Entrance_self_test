@@ -76,8 +76,8 @@ export function TabsTrigger({ value, children, className = "", disabled }: TabsT
         focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
         disabled:opacity-40 disabled:cursor-not-allowed
         ${isActive
-          ? "bg-white text-indigo-700 shadow-sm"
-          : "text-muted-foreground hover:text-foreground hover:bg-white/50"
+          ? "bg-white dark:bg-card text-indigo-700 dark:text-indigo-400 shadow-sm"
+          : "text-muted-foreground hover:text-foreground hover:bg-white/50 dark:hover:bg-card/50"
         }
         ${className}
       `}

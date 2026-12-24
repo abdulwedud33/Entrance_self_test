@@ -10,11 +10,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { useToast } from "@/components/ui/toaster";
 import { Calendar, Plus, Trash2 } from "lucide-react";
 import dayjs from "dayjs";
+import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 
 export default function EventsPage() {
   const { t } = useI18n();
   const { toast } = useToast();
+  const { confirm } = useConfirm();
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -50,7 +52,7 @@ export default function EventsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm(t("Delete this event?"))) return;
+    if (!(await confirm({ message: t("Delete this event?"), action: "Delete", danger: true }))) return;
     try {
       await adminApi.deleteEvent(id);
       setEvents((prev) => prev.filter((e) => e.id !== id));
@@ -151,7 +153,7 @@ function EventCard({ event, onDelete, past }: { event: Event; onDelete: (id: str
           <p className="text-sm text-muted-foreground mt-0.5 line-clamp-2">{event.description}</p>
           <p className="text-xs text-muted-foreground mt-1.5">{dayjs(event.date).format("MMMM D, YYYY · h:mm A")}</p>
         </div>
-        <Button variant="ghost" size="icon" aria-label={t("Delete")} title={t("Delete")} onClick={() => onDelete(event.id)} className="-mr-2 -mt-2 shrink-0 text-red-600 hover:bg-red-50 hover:text-red-700">
+        <Button variant="ghost" size="icon" aria-label={t("Delete")} title={t("Delete")} onClick={() => onDelete(event.id)} className="-mr-2 -mt-2 shrink-0 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-700 dark:hover:text-red-400">
           <Trash2 className="w-4 h-4" />
         </Button>
       </CardContent>

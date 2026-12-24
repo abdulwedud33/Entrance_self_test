@@ -771,4 +771,22 @@ export const am: Record<string, string> = {
   "Close": "ዝጋ",
   "Filters": "ማጣሪያዎች",
   "Not practised yet": "ገና አልተለማመዱም",
+
+  // Scheduled exams, analysis, question tools, accounts and system
+  "Show password": "የይለፍ ቃሉን አሳይ",
+  "Hide password": "የይለፍ ቃሉን ደብቅ",
+  "Open full screen": "በሙሉ ስክሪን ክፈት",
+  "Make larger": "አሳድግ",
+  "Make smaller": "አሳንስ",
+  "Tap the picture to make it larger or smaller.": "ሥዕሉን ለማሳደግ ወይም ለማሳነስ ይንኩት።",
+  "Add to Home Screen": "ወደ መነሻ ስክሪን ጨምር",
+  "To open this like an app, tap Share in Safari, then “Add to Home Screen”.": "እንደ መተግበሪያ ለመክፈት በSafari ውስጥ Share የሚለውን ይንኩ፣ ከዚያ “Add to Home Screen” የሚለውን ይምረጡ።",
+  "Flag for review": "ለክለሳ ምልክት አድርግ",
+  "Flagged": "ምልክት የተደረገበት",
+  "You flagged {n} question(s) for review.": "{n} ጥያቄ(ዎች) ላይ ለክለሳ ምልክት አድርገዋል።",
+  "No questions here.": "እዚህ ምንም ጥያቄ የለም።",
+  "Retry": "እንደገና ሞክር",
+  "Show": "አሳይ",
+  "Dark mode": "ጨለማ ሁነታ",
+  "Light mode": "ብርሃን ሁነታ",
 };

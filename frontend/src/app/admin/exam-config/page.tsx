@@ -64,8 +64,8 @@ export default function ExamConfigPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 md:gap-8">
         <div className="min-w-0 lg:col-span-2 space-y-6">
-          <Card className="border-0 shadow-lg shadow-slate-200/50 rounded-2xl md:rounded-3xl overflow-hidden">
-            <CardHeader className="bg-slate-50/50 px-4 py-4 md:px-8 md:py-6 border-b">
+          <Card className="border-0 shadow-lg shadow-slate-200/50 dark:shadow-none rounded-2xl md:rounded-3xl overflow-hidden">
+            <CardHeader className="bg-slate-50/50 dark:bg-muted/40 px-4 py-4 md:px-8 md:py-6 border-b">
               <CardTitle className="text-lg font-bold">{t("Access Passwords")}</CardTitle>
               <CardDescription className="text-xs font-medium">{t("Distinct passwords for Natural and Social streams")}</CardDescription>
             </CardHeader>
@@ -73,7 +73,7 @@ export default function ExamConfigPage() {
               <form onSubmit={handleSave} className="space-y-5 md:space-y-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8">
                   <div className="space-y-2">
-                    <Label className="flex items-center gap-2 font-bold text-emerald-800 text-sm">
+                    <Label className="flex items-center gap-2 font-bold text-emerald-800 dark:text-emerald-200 text-sm">
                        <FlaskConical className="w-4 h-4" /> {t("Natural Science Pass")}
                     </Label>
                     <div className="relative">
@@ -81,7 +81,7 @@ export default function ExamConfigPage() {
                        <Input
                          value={form.naturalPassword}
                          onChange={(e) => setForm({ ...form, naturalPassword: e.target.value })}
-                         className="pl-12 h-12 rounded-xl bg-slate-50 focus:bg-white font-bold tracking-wide"
+                         className="pl-12 h-12 rounded-xl bg-slate-50 dark:bg-muted/40 focus:bg-white dark:focus:bg-card font-bold tracking-wide"
                          placeholder="NAT-XXXX"
                          required
                        />
@@ -89,7 +89,7 @@ export default function ExamConfigPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="flex items-center gap-2 font-bold text-blue-800 text-sm">
+                    <Label className="flex items-center gap-2 font-bold text-blue-800 dark:text-blue-200 text-sm">
                        <Globe className="w-4 h-4" /> {t("Social Science Pass")}
                     </Label>
                     <div className="relative">
@@ -97,7 +97,7 @@ export default function ExamConfigPage() {
                        <Input
                          value={form.socialPassword}
                          onChange={(e) => setForm({ ...form, socialPassword: e.target.value })}
-                         className="pl-12 h-12 rounded-xl bg-slate-50 focus:bg-white font-bold tracking-wide"
+                         className="pl-12 h-12 rounded-xl bg-slate-50 dark:bg-muted/40 focus:bg-white dark:focus:bg-card font-bold tracking-wide"
                          placeholder="SOC-XXXX"
                          required
                        />
@@ -106,7 +106,7 @@ export default function ExamConfigPage() {
                 </div>
 
                 <div className="space-y-4 pt-4 border-t">
-                  <Label className="flex items-center gap-2 font-bold text-slate-800 text-sm">
+                  <Label className="flex items-center gap-2 font-bold text-slate-800 dark:text-foreground text-sm">
                     <Clock className="w-4 h-4" /> {t("Exam Session Duration")}
                   </Label>
                   <div className="flex items-center gap-4 md:gap-6">
@@ -116,10 +116,10 @@ export default function ExamConfigPage() {
                        onChange={(e) => setForm({ ...form, durationMins: parseInt(e.target.value) })}
                        min={5}
                        max={300}
-                       className="h-12 w-24 md:w-32 shrink-0 rounded-xl text-center font-bold bg-slate-50"
+                       className="h-12 w-24 md:w-32 shrink-0 rounded-xl text-center font-bold bg-slate-50 dark:bg-muted/40"
                        required
                      />
-                     <div className="text-sm font-semibold text-slate-600">
+                     <div className="text-sm font-semibold text-slate-600 dark:text-slate-300">
                         {t("Minutes allowed for each")} <br/> {t("student attempt")}
                      </div>
                   </div>
@@ -163,11 +163,11 @@ export default function ExamConfigPage() {
               </div>
            </Card>
 
-           <div className="bg-amber-50 border border-amber-100 rounded-2xl p-4 md:p-6 flex gap-3 md:gap-4">
+           <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-100 dark:border-amber-800 rounded-2xl p-4 md:p-6 flex gap-3 md:gap-4">
               <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center flex-shrink-0 shadow-inner translate-y-1">
                  <ShieldCheck className="w-5 h-5" />
               </div>
-              <p className="text-sm text-amber-900 leading-relaxed">
+              <p className="text-sm text-amber-900 dark:text-amber-200 leading-relaxed">
                  {t("Passwords are case-sensitive. Students will be prompted for these keys based on their assigned stream before starting any subject exam.")}
               </p>
            </div>

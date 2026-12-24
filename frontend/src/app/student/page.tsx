@@ -16,45 +16,45 @@ const quickLinks = [
     label: "Take Exam",
     desc: "Enter exam password and start practicing",
     icon: ClipboardList,
-    color: "text-indigo-600",
-    bg: "bg-indigo-50",
-    border: "border-indigo-100",
+    color: "text-indigo-600 dark:text-indigo-400",
+    bg: "bg-indigo-50 dark:bg-indigo-950/40",
+    border: "border-indigo-100 dark:border-indigo-800",
   },
   {
     href: "/student/results",
     label: "My Results",
     desc: "View all your past exam attempts",
     icon: Trophy,
-    color: "text-green-600",
-    bg: "bg-green-50",
-    border: "border-green-100",
+    color: "text-green-600 dark:text-green-400",
+    bg: "bg-green-50 dark:bg-green-950/40",
+    border: "border-green-100 dark:border-green-800",
   },
   {
     href: "/student/progress",
     label: "My Progress",
     desc: "See your strong and weak subjects and topics",
     icon: TrendingUp,
-    color: "text-blue-600",
-    bg: "bg-blue-50",
-    border: "border-blue-100",
+    color: "text-blue-600 dark:text-blue-400",
+    bg: "bg-blue-50 dark:bg-blue-950/40",
+    border: "border-blue-100 dark:border-blue-800",
   },
   {
     href: "/student/events",
     label: "Events",
     desc: "Upcoming announcements and schedules",
     icon: Calendar,
-    color: "text-orange-600",
-    bg: "bg-orange-50",
-    border: "border-orange-100",
+    color: "text-orange-600 dark:text-orange-400",
+    bg: "bg-orange-50 dark:bg-orange-950/40",
+    border: "border-orange-100 dark:border-orange-800",
   },
   {
     href: "/student/feedback",
     label: "Feedback",
     desc: "Share your thoughts with the administration",
     icon: MessageSquare,
-    color: "text-violet-600",
-    bg: "bg-violet-50",
-    border: "border-violet-100",
+    color: "text-violet-600 dark:text-violet-400",
+    bg: "bg-violet-50 dark:bg-violet-950/40",
+    border: "border-violet-100 dark:border-violet-800",
   },
 ];
 
@@ -99,10 +99,10 @@ export default function StudentDashboard() {
       <StudentHomeSections />
 
       {/* Tips card */}
-      <Card className="border border-blue-100 bg-blue-50/50 shadow-none">
-        <CardContent className="p-4 text-sm text-blue-800">
+      <Card className="border border-blue-100 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-950/40 shadow-none">
+        <CardContent className="p-4 text-sm text-blue-800 dark:text-blue-200">
           <p className="mb-1.5 flex items-center gap-2 font-semibold"><ClipboardList className="w-4 h-4" aria-hidden /> {t("Exam Instructions")}</p>
-          <ul className="space-y-1.5 text-blue-800 text-sm list-disc pl-5">
+          <ul className="space-y-1.5 text-blue-800 dark:text-blue-200 text-sm list-disc pl-5">
             <li>{t("Obtain the exam password from your administrator before starting.")}</li>
             <li>{t("Once started, the timer cannot be paused. Your answers are saved, so you can continue after a power or internet cut while time remains.")}</li>
             <li>{t("You may repeat practice and past papers as often as you like. A scheduled exam can be taken only once.")}</li>

@@ -19,7 +19,7 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
   return (
     <AppShell
       role="STUDENT" portal="Student Portal" roleLabel="Grade 12 Student" nav={nav}
-      activeStyle="bg-indigo-600 shadow-indigo-200"
+      activeStyle="bg-indigo-600 text-white shadow-indigo-200 dark:shadow-none"
       mainClassName="p-4 lg:p-10" contentClassName="max-w-5xl"
       focus={pathname.startsWith("/student/attempt/")}
     >

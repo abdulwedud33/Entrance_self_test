@@ -13,6 +13,7 @@ import { useToast } from "@/components/ui/toaster";
 import { useSubjectLabel } from "@/components/question-form";
 import { CalendarClock, Pencil, Plus, Trash2 } from "lucide-react";
 import dayjs from "dayjs";
+import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 
 // The date fields work in the administrator's own time; the API uses UTC.
@@ -24,14 +25,15 @@ const newForm = () => {
 
 const stateOf = (exam: ScheduledExam) => {
   const now = dayjs();
-  if (now.isBefore(exam.opensAt)) return { label: "Upcoming", style: "bg-blue-100 text-blue-800" };
-  if (now.isBefore(exam.closesAt)) return { label: "Open", style: "bg-emerald-100 text-emerald-800" };
-  return { label: "Closed", style: "bg-slate-200 text-slate-700" };
+  if (now.isBefore(exam.opensAt)) return { label: "Upcoming", style: "bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200" };
+  if (now.isBefore(exam.closesAt)) return { label: "Open", style: "bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200" };
+  return { label: "Closed", style: "bg-slate-200 dark:bg-muted text-slate-700 dark:text-slate-200" };
 };
 
 export default function ExamsPage() {
   const { t } = useI18n();
   const { toast } = useToast();
+  const { confirm } = useConfirm();
   const subjectLabel = useSubjectLabel();
   const [exams, setExams] = useState<ScheduledExam[] | null>(null);
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -82,7 +84,7 @@ export default function ExamsPage() {
   };
 
   const handleDelete = async (exam: ScheduledExam) => {
-    if (!confirm(t("Delete the exam “{title}”?", { title: exam.title }))) return;
+    if (!(await confirm({ message: t("Delete the exam “{title}”?", { title: exam.title }), action: "Delete", danger: true }))) return;
     try {
       await adminApi.deleteExam(exam.id);
       await load();
@@ -128,7 +130,7 @@ export default function ExamsPage() {
               <div className="flex gap-1 max-sm:ml-auto">
                 <Button variant="ghost" size="icon" title={t("Edit")} aria-label={t("Edit")} onClick={() => edit(exam)}><Pencil className="w-4 h-4" /></Button>
                 {exam.attemptCount === 0 && (
-                  <Button variant="ghost" size="icon" title={t("Delete")} aria-label={t("Delete")} className="text-red-500 hover:bg-red-50 hover:text-red-600" onClick={() => void handleDelete(exam)}><Trash2 className="w-4 h-4" /></Button>
+                  <Button variant="ghost" size="icon" title={t("Delete")} aria-label={t("Delete")} className="text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600 dark:hover:text-red-400" onClick={() => void handleDelete(exam)}><Trash2 className="w-4 h-4" /></Button>
                 )}
               </div>
             </CardContent>

@@ -27,20 +27,20 @@ export default function AdminDashboard() {
   if (loading) {
     return (
       <div className="p-8 space-y-8 animate-pulse">
-        <div className="h-10 bg-slate-200 rounded-xl w-64" />
+        <div className="h-10 bg-slate-200 dark:bg-muted rounded-xl w-64" />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[...Array(4)].map((_, i) => <div key={i} className="h-32 bg-slate-100 rounded-3xl" />)}
+          {[...Array(4)].map((_, i) => <div key={i} className="h-32 bg-slate-100 dark:bg-muted rounded-3xl" />)}
         </div>
-        <div className="h-64 bg-slate-50 rounded-[2.5rem]" />
+        <div className="h-64 bg-slate-50 dark:bg-muted/40 rounded-[2.5rem]" />
       </div>
     );
   }
 
   const statCards = [
-    { label: "Students", value: stats?.totalStudents ?? 0, icon: Users, color: "text-blue-600", bg: "bg-blue-50", shadow: "shadow-blue-500/10" },
-    { label: "Instructors", value: stats?.totalInstructors ?? 0, icon: UserCheck, color: "text-indigo-600", bg: "bg-indigo-50", shadow: "shadow-indigo-500/10" },
-    { label: "Question Bank", value: stats?.totalQuestions ?? 0, icon: BookOpen, color: "text-emerald-600", bg: "bg-emerald-50", shadow: "shadow-emerald-500/10" },
-    { label: "Avg Performance", value: `${stats?.avgScore ?? 0}%`, icon: TrendingUp, color: "text-orange-600", bg: "bg-orange-50", shadow: "shadow-orange-500/10" },
+    { label: "Students", value: stats?.totalStudents ?? 0, icon: Users, color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-50 dark:bg-blue-950/40", shadow: "shadow-blue-500/10" },
+    { label: "Instructors", value: stats?.totalInstructors ?? 0, icon: UserCheck, color: "text-indigo-600 dark:text-indigo-400", bg: "bg-indigo-50 dark:bg-indigo-950/40", shadow: "shadow-indigo-500/10" },
+    { label: "Question Bank", value: stats?.totalQuestions ?? 0, icon: BookOpen, color: "text-emerald-600 dark:text-emerald-400", bg: "bg-emerald-50 dark:bg-emerald-950/40", shadow: "shadow-emerald-500/10" },
+    { label: "Avg Performance", value: `${stats?.avgScore ?? 0}%`, icon: TrendingUp, color: "text-orange-600 dark:text-orange-400", bg: "bg-orange-50 dark:bg-orange-950/40", shadow: "shadow-orange-500/10" },
   ];
 
   return (
@@ -48,12 +48,12 @@ export default function AdminDashboard() {
       {/* Header section with real-time greeting */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">{t("System Oversight")}</h1>
+          <h1 className="text-2xl md:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-foreground leading-tight">{t("System Oversight")}</h1>
           <p className="text-muted-foreground font-medium flex items-center gap-2 mt-1 text-sm">
             <Calendar className="w-3.5 h-3.5" /> {dayjs().format("dddd, MMM D, YYYY")}
           </p>
         </div>
-        <Badge variant="outline" className="max-lg:hidden min-h-8 px-4 rounded-full bg-white shadow-sm border-slate-100 font-bold text-slate-600">
+        <Badge variant="outline" className="max-lg:hidden min-h-8 px-4 rounded-full bg-white dark:bg-card shadow-sm border-slate-100 dark:border-border font-bold text-slate-600 dark:text-slate-300">
            {t(SCHOOL_NAME)}
         </Badge>
       </div>
@@ -65,8 +65,8 @@ export default function AdminDashboard() {
             <CardContent className="p-4 md:p-6">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 space-y-1 md:space-y-3">
-                  <p className="text-xs md:text-sm font-semibold text-slate-600">{t(label)}</p>
-                  <p className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">{value}</p>
+                  <p className="text-xs md:text-sm font-semibold text-slate-600 dark:text-slate-300">{t(label)}</p>
+                  <p className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-foreground tracking-tight tabular-nums">{value}</p>
                 </div>
                 <div className={`w-9 h-9 md:w-14 md:h-14 shrink-0 rounded-xl md:rounded-2xl ${bg} flex items-center justify-center`}>
                   <Icon className={`w-5 h-5 md:w-7 md:h-7 ${color}`} />
@@ -79,8 +79,8 @@ export default function AdminDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 md:gap-8">
         {/* Activity Table */}
-        <Card className="min-w-0 lg:col-span-2 border-0 shadow-lg rounded-2xl md:rounded-3xl overflow-hidden bg-white">
-          <CardHeader className="px-4 py-2 md:px-8 md:py-6 border-b bg-slate-50/50 flex flex-row items-center justify-between space-y-0">
+        <Card className="min-w-0 lg:col-span-2 border-0 shadow-lg rounded-2xl md:rounded-3xl overflow-hidden bg-white dark:bg-card">
+          <CardHeader className="px-4 py-2 md:px-8 md:py-6 border-b bg-slate-50/50 dark:bg-muted/40 flex flex-row items-center justify-between space-y-0">
             <CardTitle className="text-lg font-bold flex items-center gap-2">
               <Clock className="w-5 h-5 text-primary" /> {t("Recent Exam Activity")}
             </CardTitle>
@@ -92,26 +92,26 @@ export default function AdminDashboard() {
             {!stats?.recentAttempts?.length ? (
               <div className="p-10 md:p-20 text-center text-muted-foreground font-medium">{t("No student sessions recorded yet.")}</div>
             ) : (
-              <div className="divide-y divide-slate-50">
+              <div className="divide-y divide-slate-50 dark:divide-border">
                 {stats.recentAttempts.map((attempt) => {
                   const pct = Math.round((attempt.score / (attempt.totalQuestions || 1)) * 100);
                   return (
-                    <div key={attempt.id} className="flex items-center gap-3 md:gap-6 px-4 py-3 md:p-6 hover:bg-slate-50 group transition-colors">
-                      <div className="max-sm:hidden w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-600 text-lg font-bold group-hover:bg-primary group-hover:text-white transition-all">
+                    <div key={attempt.id} className="flex items-center gap-3 md:gap-6 px-4 py-3 md:p-6 hover:bg-slate-50 dark:hover:bg-muted/40 group transition-colors">
+                      <div className="max-sm:hidden w-12 h-12 rounded-2xl bg-slate-100 dark:bg-muted flex items-center justify-center text-slate-600 dark:text-slate-300 text-lg font-bold group-hover:bg-primary group-hover:text-white transition-all">
                         {attempt.student?.fullName?.[0] ?? "?"}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                           <p className="font-bold text-slate-800">{attempt.student?.fullName || t("Removed User")}</p>
-                           <Badge variant="outline" className="text-xs font-medium border-slate-200">{t(attempt.subject?.name || "Global")}</Badge>
+                           <p className="font-bold text-slate-800 dark:text-foreground">{attempt.student?.fullName || t("Removed User")}</p>
+                           <Badge variant="outline" className="text-xs font-medium border-slate-200 dark:border-border">{t(attempt.subject?.name || "Global")}</Badge>
                         </div>
-                        <p className="text-xs text-slate-500 font-medium">{dayjs(attempt.createdAt).fromNow()}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">{dayjs(attempt.createdAt).fromNow()}</p>
                       </div>
                       <div className="text-right">
-                        <span className={`text-lg md:text-xl font-extrabold tabular-nums ${pct >= 50 ? "text-emerald-600" : "text-red-500"}`}>
+                        <span className={`text-lg md:text-xl font-extrabold tabular-nums ${pct >= 50 ? "text-emerald-700 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
                           {attempt.score}/{attempt.totalQuestions}
                         </span>
-                        <div className="w-16 h-1 bg-slate-100 rounded-full mt-1 ml-auto overflow-hidden">
+                        <div className="w-16 h-1 bg-slate-100 dark:bg-muted rounded-full mt-1 ml-auto overflow-hidden">
                            <div className={`h-full ${pct >= 50 ? "bg-emerald-500" : "bg-red-400"}`} style={{ width: `${pct}%` }} />
                         </div>
                       </div>
@@ -147,7 +147,7 @@ export default function AdminDashboard() {
               </div>
            </div>
 
-           <Card className="border-0 bg-emerald-50 text-emerald-900 rounded-2xl md:rounded-3xl p-4 md:p-8 space-y-2 md:space-y-4">
+           <Card className="border-0 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 rounded-2xl md:rounded-3xl p-4 md:p-8 space-y-2 md:space-y-4">
               <div className="flex items-center gap-3">
                  <div className="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center">
                     <TrendingUp className="w-5 h-5" />

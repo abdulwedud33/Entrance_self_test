@@ -38,25 +38,25 @@ export default function InstructorDashboard() {
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 md:gap-6">
-        <Card className="border-0 shadow-lg shadow-emerald-500/5 bg-emerald-50/50">
+        <Card className="border-0 shadow-lg shadow-emerald-500/5 bg-emerald-50/50 dark:bg-emerald-950/40">
           <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 p-4 pb-2 md:p-6 md:pb-2">
-            <CardTitle className="text-sm font-bold text-emerald-800">{t("Total Questions")}</CardTitle>
-            <BookOpen className="w-4 h-4 shrink-0 text-emerald-600" />
+            <CardTitle className="text-sm font-bold text-emerald-800 dark:text-emerald-200">{t("Total Questions")}</CardTitle>
+            <BookOpen className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
           </CardHeader>
           <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
-            <div className="text-2xl md:text-3xl font-extrabold text-emerald-700">{stats.questionCount}</div>
-            <p className="text-xs text-emerald-800 mt-1">{t("In your subjects")}</p>
+            <div className="text-2xl md:text-3xl font-extrabold text-emerald-700 dark:text-emerald-400">{stats.questionCount}</div>
+            <p className="text-xs text-emerald-800 dark:text-emerald-200 mt-1">{t("In your subjects")}</p>
           </CardContent>
         </Card>
 
-        <Card className="border-0 shadow-lg shadow-blue-500/5 bg-blue-50/50">
+        <Card className="border-0 shadow-lg shadow-blue-500/5 bg-blue-50/50 dark:bg-blue-950/40">
           <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 p-4 pb-2 md:p-6 md:pb-2">
-            <CardTitle className="text-sm font-bold text-blue-600">{t("Total Attempts")}</CardTitle>
-            <TrendingUp className="w-4 h-4 shrink-0 text-blue-600" />
+            <CardTitle className="text-sm font-bold text-blue-600 dark:text-blue-400">{t("Total Attempts")}</CardTitle>
+            <TrendingUp className="w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400" />
           </CardHeader>
           <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
-            <div className="text-2xl md:text-3xl font-extrabold text-blue-700">{stats.attemptCount}</div>
-            <p className="text-xs text-blue-800 mt-1">{t("Student completions")}</p>
+            <div className="text-2xl md:text-3xl font-extrabold text-blue-700 dark:text-blue-400">{stats.attemptCount}</div>
+            <p className="text-xs text-blue-800 dark:text-blue-200 mt-1">{t("Student completions")}</p>
           </CardContent>
         </Card>
 
@@ -89,13 +89,13 @@ export default function InstructorDashboard() {
                 {recentResults.map((r) => (
                   <tr key={r.id}>
                     <td>
-                      <div className="font-bold text-slate-700">{r.student?.fullName}</div>
+                      <div className="font-bold text-slate-700 dark:text-slate-200">{r.student?.fullName}</div>
                       <div className="text-xs text-muted-foreground font-mono">{r.student?.studentId}</div>
                     </td>
                     <td><span className="font-extrabold text-lg">{r.score}/{r.totalQuestions}</span> <span className="text-xs text-muted-foreground">{percent(r.score, r.totalQuestions)}%</span></td>
                     <td>
                       {percent(r.score, r.totalQuestions) >= 50
-                        ? <Badge className="bg-emerald-700 hover:bg-emerald-700">{t("Passed")}</Badge>
+                        ? <Badge className="bg-emerald-700 text-white hover:bg-emerald-700">{t("Passed")}</Badge>
                         : <Badge variant="destructive">{t("Failed")}</Badge>}
                     </td>
                     <td className="text-muted-foreground">{new Date(r.startTime).toLocaleDateString(dateLocale)}</td>

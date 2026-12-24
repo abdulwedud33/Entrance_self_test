@@ -42,10 +42,10 @@ export function PercentBar({ value }: { value: number }) {
 function LevelBadge({ pct, answered }: { pct: number; answered: number }) {
   const { t } = useI18n();
   const [label, style] =
-    answered < MIN_ANSWERS ? ["Too few answers", "bg-slate-100 text-slate-600"]
-    : pct >= STRONG_PERCENT ? ["Strong", "bg-emerald-100 text-emerald-800"]
-    : pct < PASS_PERCENT ? ["Weak", "bg-red-100 text-red-800"]
-    : ["Developing", "bg-blue-100 text-blue-800"];
+    answered < MIN_ANSWERS ? ["Too few answers", "bg-slate-100 dark:bg-muted text-slate-600 dark:text-slate-300"]
+    : pct >= STRONG_PERCENT ? ["Strong", "bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200"]
+    : pct < PASS_PERCENT ? ["Weak", "bg-red-100 dark:bg-red-900/50 text-red-800 dark:text-red-200"]
+    : ["Developing", "bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200"];
   return <Badge variant="outline" className={cn("border-transparent", style)}>{t(label)}</Badge>;
 }
 

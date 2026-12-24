@@ -107,14 +107,14 @@ export default function ProfilePage() {
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-background">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-dvh bg-slate-50/60 p-4 pt-[max(1rem,env(safe-area-inset-top))] md:p-8">
+    <div className="min-h-dvh bg-slate-50/60 dark:bg-background p-4 pt-[max(1rem,env(safe-area-inset-top))] md:p-8">
       <div className="max-w-3xl mx-auto space-y-4 md:space-y-6">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
@@ -141,7 +141,7 @@ export default function ProfilePage() {
         </div>
 
         {user.mustChangePassword && (
-          <p role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
+          <p role="alert" className="rounded-2xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-4 text-sm font-semibold text-amber-900 dark:text-amber-200">
             {t("Please set a new password before you continue.")}
           </p>
         )}
@@ -149,7 +149,7 @@ export default function ProfilePage() {
         <Card className="border-0 shadow-sm rounded-2xl">
           <CardHeader className="p-4 md:p-6">
             <CardTitle className="text-lg flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-emerald-600" /> {t("Account Overview")}
+              <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" /> {t("Account Overview")}
             </CardTitle>
             <CardDescription>
               {t("You are signed in as")} <span className="font-semibold">{user.username}</span> ({t(user.role)}).

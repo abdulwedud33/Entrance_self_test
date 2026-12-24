@@ -11,6 +11,7 @@ import { useToast } from "@/components/ui/toaster";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { AccountStatus } from "@/components/account-actions";
 import { StudentPerformanceDetail } from "@/components/student-performance";
+import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 
 function formatDateIn(locale: string, value: string) {
@@ -29,6 +30,7 @@ export default function StudentDetailPage() {
   const params = useParams();
   const router = useRouter();
   const { toast } = useToast();
+  const { confirm } = useConfirm();
 
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -54,7 +56,7 @@ export default function StudentDetailPage() {
 
   const handleDelete = async () => {
     if (!profile) return;
-    if (!confirm(t("Delete student \"{name}\"? This action cannot be undone.", { name: profile.student.fullName }))) return;
+    if (!(await confirm({ message: t("Delete student \"{name}\"? This action cannot be undone.", { name: profile.student.fullName }), action: "Delete", danger: true }))) return;
 
     setDeleting(true);
     try {
@@ -133,7 +135,7 @@ export default function StudentDetailPage() {
                 </div>
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">{t("Username")}</p>
-                  <p className="font-semibold text-slate-700">
+                  <p className="font-semibold text-slate-700 dark:text-slate-200">
                     {profile.student.user?.username ?? t("Not available")}
                   </p>
                 </div>
@@ -150,7 +152,7 @@ export default function StudentDetailPage() {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {profile.subjects.map((subject) => (
-                    <Badge key={subject.id} variant="outline" className="border-slate-200 bg-slate-50 text-slate-700">
+                    <Badge key={subject.id} variant="outline" className="border-slate-200 dark:border-border bg-slate-50 dark:bg-muted/40 text-slate-700 dark:text-slate-200">
                       {t(subject.name)}
                     </Badge>
                   ))}
@@ -162,7 +164,7 @@ export default function StudentDetailPage() {
       <StudentPerformanceDetail studentId={profile.student.id} base="/admin" />
 
       <div className="no-print border-t pt-5">
-        <Button variant="outline" className="border-red-300 text-red-700 hover:bg-red-50 hover:text-red-800 max-sm:w-full" onClick={handleDelete} disabled={deleting}>
+        <Button variant="outline" className="border-red-300 dark:border-red-800 text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-800 dark:hover:text-red-200 max-sm:w-full" onClick={handleDelete} disabled={deleting}>
           <Trash2 className="w-4 h-4 mr-2" /> {deleting ? t("Deleting…") : t("Delete Student")}
         </Button>
       </div>

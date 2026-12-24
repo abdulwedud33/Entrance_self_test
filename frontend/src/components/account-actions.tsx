@@ -7,20 +7,22 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toaster";
 import { KeyRound, UserCheck, UserX } from "lucide-react";
+import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 
 export function AccountStatus({ account }: { account?: Account }) {
   const { t } = useI18n();
   if (!account) return null;
   return account.isActive
-    ? <Badge variant="outline" className="border-transparent bg-emerald-100 text-emerald-800">{t("Active")}</Badge>
-    : <Badge variant="outline" className="border-transparent bg-slate-200 text-slate-700">{t("Inactive")}</Badge>;
+    ? <Badge variant="outline" className="border-transparent bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200">{t("Active")}</Badge>
+    : <Badge variant="outline" className="border-transparent bg-slate-200 dark:bg-muted text-slate-700 dark:text-slate-200">{t("Inactive")}</Badge>;
 }
 
 /** Reset password and activate/deactivate, for any kind of account. */
 export function AccountActions({ account, name, onChanged }: { account?: Account; name: string; onChanged: () => void }) {
   const { t } = useI18n();
   const { toast } = useToast();
+  const { confirm } = useConfirm();
   const [password, setPassword] = useState<string | null>(null);
   if (!account) return null;
 
@@ -33,13 +35,13 @@ export function AccountActions({ account, name, onChanged }: { account?: Account
     }
   };
 
-  const reset = () => {
-    if (!confirm(t("Create a new temporary password for {name}?", { name }))) return;
+  const reset = async () => {
+    if (!(await confirm({ message: t("Create a new temporary password for {name}?", { name }), action: "Reset password" }))) return;
     void run(async () => setPassword((await adminApi.resetPassword(account.id)).temporaryPassword));
   };
 
-  const toggle = () => {
-    if (account.isActive && !confirm(t("Deactivate {name}? They will be signed out and cannot sign in again until you activate the account.", { name }))) return;
+  const toggle = async () => {
+    if (account.isActive && !(await confirm({ message: t("Deactivate {name}? They will be signed out and cannot sign in again until you activate the account.", { name }), action: "Deactivate", danger: true }))) return;
     void run(async () => { await adminApi.setAccountActive(account.id, !account.isActive); });
   };
 

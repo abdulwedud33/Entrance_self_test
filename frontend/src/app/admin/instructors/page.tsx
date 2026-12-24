@@ -15,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SearchInput } from "@/components/filter-bar";
 import { AccountActions, AccountStatus } from "@/components/account-actions";
 import { useSubjectLabel } from "@/components/question-form";
+import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 
 const STREAMS: { value: Stream; label: string; description: string; tone: string }[] = [
@@ -40,6 +41,7 @@ const nameOf = (instructor: Instructor) => instructor.user?.fullName ?? instruct
 export default function InstructorsPage() {
   const { t } = useI18n();
   const { toast } = useToast();
+  const { confirm } = useConfirm();
   const [instructorsByStream, setInstructorsByStream] = useState<Record<Stream, Instructor[]>>({
     NATURAL_SCIENCE: [],
     SOCIAL_SCIENCE: [],
@@ -114,7 +116,7 @@ export default function InstructorsPage() {
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (!confirm(t("Delete instructor \"{name}\"?", { name }))) return;
+    if (!(await confirm({ message: t("Delete instructor \"{name}\"?", { name }), action: "Delete", danger: true }))) return;
     try {
       await adminApi.deleteInstructor(id);
       toast({ title: "Deleted", description: "Instructor removed successfully" });
@@ -151,30 +153,30 @@ export default function InstructorsPage() {
     ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-6">
         {visibleInstructors.map((instructor) => (
-          <Card key={instructor.id} className="border-0 shadow-sm hover:shadow-md transition-shadow overflow-hidden rounded-2xl md:rounded-3xl bg-white">
+          <Card key={instructor.id} className="border-0 shadow-sm hover:shadow-md transition-shadow overflow-hidden rounded-2xl md:rounded-3xl bg-white dark:bg-card">
             <CardContent className="p-4 md:p-8">
               <div className="flex justify-between items-start max-md:flex-col max-md:items-stretch max-md:gap-2">
                 <div className="flex-1 max-md:flex max-md:gap-3 md:space-y-4">
                   <div className={`w-10 h-10 md:w-14 md:h-14 shrink-0 rounded-xl md:rounded-2xl flex items-center justify-center text-white font-extrabold text-lg md:text-xl ${
-                    instructor.stream === "NATURAL_SCIENCE" ? "bg-emerald-700" : "bg-blue-600"
+                    instructor.stream === "NATURAL_SCIENCE" ? "bg-emerald-700 text-white" : "bg-blue-600 text-white"
                   }`}>
                     {nameOf(instructor)[0]?.toUpperCase() || "I"}
                   </div>
                   <div>
-                    <h3 className="text-lg md:text-xl font-bold tracking-tight text-slate-800">{nameOf(instructor)}</h3>
+                    <h3 className="text-lg md:text-xl font-bold tracking-tight text-slate-800 dark:text-foreground">{nameOf(instructor)}</h3>
                     <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">@{instructor.user?.username} <AccountStatus account={instructor.user} /></p>
                     <div className="flex flex-wrap md:flex-col gap-2 mt-2">
                       {instructor.subjects.map((s) => (
-                        <div key={s.id} className="flex items-center gap-2 text-xs font-bold text-slate-600 bg-slate-100 w-fit px-3 py-1 rounded-full">
+                        <div key={s.id} className="flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-muted w-fit px-3 py-1 rounded-full">
                           <BookOpen className="w-3 h-3" /> {t(s.name)}
                         </div>
                       ))}
                       {instructor.stream === "NATURAL_SCIENCE" ? (
-                        <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 bg-emerald-50 w-fit px-3 py-1 rounded-full">
+                        <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-950/40 w-fit px-3 py-1 rounded-full">
                           <FlaskConical className="w-3 h-3" /> {t("Natural Science")}
                         </div>
                       ) : (
-                        <div className="flex items-center gap-2 text-xs font-bold text-blue-800 bg-blue-50 w-fit px-3 py-1 rounded-full">
+                        <div className="flex items-center gap-2 text-xs font-bold text-blue-800 dark:text-blue-200 bg-blue-50 dark:bg-blue-950/40 w-fit px-3 py-1 rounded-full">
                           <Globe className="w-3 h-3" /> {t("Social Science")}
                         </div>
                       )}
@@ -189,7 +191,7 @@ export default function InstructorsPage() {
                     size="icon"
                     title={t("Delete")}
                     aria-label={t("Delete")}
-                    className="text-red-500 hover:bg-red-50"
+                    className="text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40"
                     onClick={() => handleDelete(instructor.id, nameOf(instructor))}
                   >
                     <Trash2 className="w-4 h-4" />
@@ -304,7 +306,7 @@ export default function InstructorsPage() {
       <SearchInput value={search} onChange={setSearch} placeholder="Search name or subject…" className="md:max-w-sm" />
 
       <Tabs value={activeStream} onValueChange={(value) => setActiveStream(value as Stream)} className="space-y-5">
-        <TabsList className="w-full justify-start bg-slate-100/80 p-1 rounded-2xl">
+        <TabsList className="w-full justify-start bg-slate-100/80 dark:bg-muted p-1 rounded-2xl">
           {STREAMS.map((stream) => (
             <TabsTrigger key={stream.value} value={stream.value} className="gap-2 rounded-xl px-2 md:px-4 py-2 max-md:flex-1 leading-tight">
               {t(stream.label)} ({tabCounts[stream.value]})
@@ -314,12 +316,12 @@ export default function InstructorsPage() {
 
         {STREAMS.map((stream) => (
           <TabsContent key={stream.value} value={stream.value} className="space-y-4">
-            <Card className="max-md:hidden border-0 shadow-sm rounded-[1.75rem] overflow-hidden bg-white">
+            <Card className="max-md:hidden border-0 shadow-sm rounded-[1.75rem] overflow-hidden bg-white dark:bg-card">
               <div className={`h-2 bg-gradient-to-r ${stream.tone}`} />
               <CardContent className="p-6">
                 <div className="flex items-start justify-between gap-4 flex-wrap">
                   <div>
-                    <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
+                    <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-foreground flex items-center gap-2">
                       {stream.value === "NATURAL_SCIENCE" ? <FlaskConical className="w-5 h-5 text-emerald-500" /> : <Globe className="w-5 h-5 text-blue-500" />}
                       {t(stream.label)} {t("Instructors")}
                     </h2>

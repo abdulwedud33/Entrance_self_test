@@ -46,8 +46,8 @@ export default function SystemPage() {
             {data.checks.map((check) => (
               <li key={check.name} className="flex items-start gap-3 py-3 text-sm">
                 {check.ok
-                  ? <CheckCircle className="w-5 h-5 shrink-0 text-emerald-600" aria-label={t("OK")} />
-                  : <AlertTriangle className="w-5 h-5 shrink-0 text-amber-600" aria-label={t("Needs attention")} />}
+                  ? <CheckCircle className="w-5 h-5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-label={t("OK")} />
+                  : <AlertTriangle className="w-5 h-5 shrink-0 text-amber-600 dark:text-amber-400" aria-label={t("Needs attention")} />}
                 <div>
                   <p className="font-medium">{t(check.name)}</p>
                   {check.detail && <p className="text-muted-foreground">{check.detail}</p>}

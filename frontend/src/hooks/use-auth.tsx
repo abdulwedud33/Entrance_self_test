@@ -23,6 +23,10 @@ interface User {
   } | null;
 }
 
+/** The first page for this user. */
+export const homeOf = (user: User) =>
+  user.mustChangePassword ? "/profile" : { ADMIN: "/admin", INSTRUCTOR: "/instructor", STUDENT: "/student" }[user.role];
+
 interface AuthContextType {
   user: User | null;
   loading: boolean;
@@ -59,16 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (username: string, password: string) => {
     const data = await authApi.login(username, password) as { user: User };
     setUser(data.user);
-    
-    if (data.user.mustChangePassword) {
-      router.push("/profile");
-    } else if (data.user.role === "ADMIN") {
-      router.push("/admin");
-    } else if (data.user.role === "INSTRUCTOR") {
-      router.push("/instructor");
-    } else {
-      router.push("/student");
-    }
+    router.push(homeOf(data.user));
   };
 
   const logout = async () => {

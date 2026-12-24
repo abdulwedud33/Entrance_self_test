@@ -12,11 +12,13 @@ import { Bookmark, Pencil, Plus, Trash2, FlaskConical, Globe } from "lucide-reac
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { SearchInput } from "@/components/filter-bar";
+import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 
 export default function SubjectsPage() {
   const { t } = useI18n();
   const { toast } = useToast();
+  const { confirm, askText } = useConfirm();
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -63,7 +65,7 @@ export default function SubjectsPage() {
   };
 
   const handleRename = async (subject: Subject) => {
-    const name = prompt(t("New name for the subject"), subject.name)?.trim();
+    const name = (await askText({ message: t("New name for the subject"), action: "Rename", value: subject.name }))?.trim();
     if (!name || name === subject.name) return;
     try {
       await adminApi.renameSubject(subject.id, name);
@@ -75,7 +77,7 @@ export default function SubjectsPage() {
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (!confirm(t("Delete subject \"{name}\"?", { name }))) return;
+    if (!(await confirm({ message: t("Delete subject \"{name}\"?", { name }), action: "Delete", danger: true }))) return;
     try {
       await adminApi.deleteSubject(id);
       toast({ title: "Deleted", description: "Subject removed successfully" });
@@ -196,15 +198,15 @@ export default function SubjectsPage() {
                       <h3 className="text-base md:text-xl font-bold tracking-tight">{t(s.name)}</h3>
                       <div className="mt-1 md:mt-2 w-fit">
                         {s.type === "SHARED" ? (
-                          <Badge variant="secondary" className="bg-amber-50 text-amber-800 border-amber-100 flex gap-1 items-center px-3">
+                          <Badge variant="secondary" className="bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border-amber-100 dark:border-amber-800 flex gap-1 items-center px-3">
                             {t("Shared")}
                           </Badge>
                         ) : s.stream === "NATURAL_SCIENCE" ? (
-                          <Badge variant="secondary" className="bg-emerald-50 text-emerald-800 border-emerald-100 flex gap-1 items-center px-3">
+                          <Badge variant="secondary" className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border-emerald-100 dark:border-emerald-800 flex gap-1 items-center px-3">
                             <FlaskConical className="w-3 h-3" /> {t("Natural Science")}
                           </Badge>
                         ) : (
-                          <Badge variant="secondary" className="bg-blue-50 text-blue-800 border-blue-100 flex gap-1 items-center px-3">
+                          <Badge variant="secondary" className="bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-200 border-blue-100 dark:border-blue-800 flex gap-1 items-center px-3">
                             <Globe className="w-3 h-3" /> {t("Social Science")}
                           </Badge>
                         )}
@@ -218,7 +220,7 @@ export default function SubjectsPage() {
                       size="icon"
                       title={t("Delete")}
                       aria-label={t("Delete")}
-                      className="text-red-500 hover:bg-red-50"
+                      className="text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40"
                       onClick={() => handleDelete(s.id, s.name)}
                     >
                       <Trash2 className="w-4 h-4" />

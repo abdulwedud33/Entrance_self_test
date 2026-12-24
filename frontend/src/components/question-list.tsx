@@ -7,11 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FilterBar } from "@/components/filter-bar";
 import { NativeSelect } from "@/components/ui/native-select";
-import { MathText, QuestionImage } from "@/components/math-text";
+import { MathText } from "@/components/math-text";
+import { QuestionImage } from "@/components/question-image";
 import { DIFFICULTIES, OPTIONS, QuestionDialog } from "@/components/question-form";
 import { useToast } from "@/components/ui/toaster";
 import { Archive, ArchiveRestore, BookOpen, CheckCircle, Pencil, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 
 const PAGE = 30;
@@ -27,6 +29,7 @@ interface QuestionListProps {
 export function QuestionList({ questions, subjects, showSubject, onChanged }: QuestionListProps) {
   const { t } = useI18n();
   const { toast } = useToast();
+  const { confirm } = useConfirm();
   const [filter, setFilter] = useState({ text: "", subject: "", topic: "", year: "", difficulty: "", status: "" });
   const [shown, setShown] = useState(PAGE);
   const [editing, setEditing] = useState<Question | null>(null);
@@ -64,8 +67,8 @@ export function QuestionList({ questions, subjects, showSubject, onChanged }: Qu
     return q.isActive ? "Question retired. It will not appear in new exams." : "Question restored";
   });
 
-  const remove = (q: Question) => {
-    if (!confirm(t("Delete this question?"))) return;
+  const remove = async (q: Question) => {
+    if (!(await confirm({ message: t("Delete this question?"), action: "Delete", danger: true }))) return;
     void run(async () => {
       const { retired } = await adminApi.deleteQuestion(q.id);
       return retired ? "Students have already answered this question, so it was retired instead of deleted." : "Question removed";
@@ -85,7 +88,7 @@ export function QuestionList({ questions, subjects, showSubject, onChanged }: Qu
           </NativeSelect>
         )}
         {topics.length > 0 && (
-          <NativeSelect value={filter.topic} aria-label={t("Topic")} onChange={(e) => change({ topic: e.target.value })} className="max-w-52">
+          <NativeSelect value={filter.topic} aria-label={t("Topic")} onChange={(e) => change({ topic: e.target.value })} className="md:max-w-52">
             <option value="">{t("All topics")}</option>
             {topics.map((topic) => <option key={topic} value={topic}>{topic}</option>)}
           </NativeSelect>
@@ -131,7 +134,7 @@ export function QuestionList({ questions, subjects, showSubject, onChanged }: Qu
                 <Button variant="ghost" size="icon" title={t(q.isActive ? "Retire" : "Restore")} aria-label={t(q.isActive ? "Retire" : "Restore")} onClick={() => void toggle(q)}>
                   {q.isActive ? <Archive className="w-4 h-4" /> : <ArchiveRestore className="w-4 h-4" />}
                 </Button>
-                <Button variant="ghost" size="icon" title={t("Delete")} aria-label={t("Delete")} className="text-red-500 hover:bg-red-50 hover:text-red-600" onClick={() => remove(q)}><Trash2 className="w-4 h-4" /></Button>
+                <Button variant="ghost" size="icon" title={t("Delete")} aria-label={t("Delete")} className="text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600 dark:hover:text-red-400" onClick={() => remove(q)}><Trash2 className="w-4 h-4" /></Button>
               </div>
             </div>
             <p className="font-semibold leading-relaxed"><MathText text={q.questionText} /></p>
@@ -140,10 +143,10 @@ export function QuestionList({ questions, subjects, showSubject, onChanged }: Qu
               {OPTIONS.map((option) => {
                 const correct = q.correctAnswer === option;
                 return (
-                  <div key={option} className={cn("flex items-center gap-2 rounded-xl border px-3 py-2 text-sm", correct && "border-emerald-200 bg-emerald-50 text-emerald-800")}>
+                  <div key={option} className={cn("flex items-center gap-2 rounded-xl border px-3 py-2 text-sm", correct && "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200")}>
                     <span className="font-bold">{option}.</span>
                     <span className="min-w-0 flex-1 break-words"><MathText text={q[`option${option}`]} /></span>
-                    {correct && <CheckCircle className="w-4 h-4 text-emerald-600" aria-label={t("Correct")} />}
+                    {correct && <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-label={t("Correct")} />}
                   </div>
                 );
               })}

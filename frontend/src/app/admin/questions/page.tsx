@@ -110,14 +110,14 @@ export default function QuestionsPage() {
         <div className="grid gap-2.5 md:gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {subjectsOf(stream.value).map((s) => (
             <button key={s.id} onClick={() => setSubjectId(s.id)} className="text-left">
-              <Card className="border-0 shadow-sm hover:shadow-lg transition-shadow rounded-2xl bg-white">
+              <Card className="border-0 shadow-sm hover:shadow-lg transition-shadow rounded-2xl bg-white dark:bg-card">
                 <CardContent className="p-4 md:p-5 flex items-center md:items-start justify-between gap-3">
                   <div className="space-y-1 md:space-y-2">
                     <Badge variant="outline">{t(s.type === "SHARED" ? "Shared" : s.stream === "NATURAL_SCIENCE" ? "Natural" : "Social")}</Badge>
-                    <p className="text-base md:text-lg font-extrabold leading-tight text-slate-800">{t(s.name)}</p>
+                    <p className="text-base md:text-lg font-extrabold leading-tight text-slate-800 dark:text-foreground">{t(s.name)}</p>
                     <p className="text-sm text-muted-foreground">{countIn([s])} {t("questions")}</p>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-slate-500" />
+                  <ChevronRight className="w-5 h-5 text-slate-500 dark:text-slate-400" />
                 </CardContent>
               </Card>
             </button>
@@ -127,7 +127,7 @@ export default function QuestionsPage() {
         <div className="grid gap-3 md:gap-5 md:grid-cols-2">
           {STREAMS.map(({ value, title, description, accent, icon: Icon }) => (
             <button key={value} onClick={() => setStreamValue(value)} className="text-left">
-              <Card className="border-0 shadow-sm hover:shadow-xl transition-shadow rounded-2xl md:rounded-[1.75rem] overflow-hidden bg-white">
+              <Card className="border-0 shadow-sm hover:shadow-xl transition-shadow rounded-2xl md:rounded-[1.75rem] overflow-hidden bg-white dark:bg-card">
                 <div className={`h-2 bg-gradient-to-r ${accent}`} />
                 <CardContent className="p-4 md:p-7 flex items-start justify-between gap-3 md:gap-4 max-sm:flex-wrap">
                   <div className="flex items-center gap-3">

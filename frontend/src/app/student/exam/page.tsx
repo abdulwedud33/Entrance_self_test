@@ -19,14 +19,14 @@ const MODES: { value: ExamMode; title: string; details: string; icon: typeof Tar
     title: "Practice Mode",
     details: "See instant right or wrong feedback after each answer, including the correct answer when you miss one.",
     icon: Target,
-    style: "border-emerald-500 bg-emerald-50",
+    style: "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40",
   },
   {
     value: "EXAM",
     title: "Exam Mode",
     details: "No answers are revealed during the timed exam. Review your complete score and answers after submitting.",
     icon: ShieldCheck,
-    style: "border-blue-500 bg-blue-50",
+    style: "border-blue-500 bg-blue-50 dark:bg-blue-950/40",
   },
 ];
 const COUNTS = [10, 20, 30, 50];
@@ -114,11 +114,11 @@ export default function ExamPage() {
           : subjects.map((s) => (
             <button
               key={s.id} onClick={() => void choose(s)}
-              className="flex items-center gap-4 rounded-2xl border bg-white p-3.5 sm:p-5 text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex items-center gap-4 rounded-2xl border bg-card p-3.5 sm:p-5 text-left shadow-sm transition-all hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><BookOpen className="w-6 h-6" /></span>
-              <span>
-                <span className="block font-bold">{t(s.name)}</span>
+              <span className="min-w-0">
+                <span className="block font-bold break-words">{t(s.name)}</span>
                 <span className="block text-sm text-muted-foreground">{t("{n} question(s)", { n: s.questionCount })}</span>
               </span>
             </button>
@@ -133,20 +133,26 @@ export default function ExamPage() {
     <div className="mx-auto max-w-2xl space-y-4 md:space-y-6">
       <div className="flex items-center gap-2 md:gap-3">
         <Button variant="ghost" size="icon" className="max-md:-ml-2" aria-label={t("Back")} onClick={() => setSubject(null)}><ChevronLeft className="w-5 h-5" /></Button>
-        <h1 className="text-2xl font-extrabold tracking-tight">{t(subject.name)}</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight break-words">{t(subject.name)}</h1>
       </div>
 
       {!setup ? <div className="h-72 animate-pulse rounded-2xl bg-muted" /> : empty ? (
-        <p className="rounded-2xl border bg-white p-10 text-center text-muted-foreground">{t("No question banks available for this subject.")}</p>
+        <p className="rounded-2xl border bg-card p-10 text-center text-muted-foreground">{t("No question banks available for this subject.")}</p>
       ) : (
         <form onSubmit={handleStart} className="space-y-4 md:space-y-6">
           <fieldset>
             <legend className="mb-3 font-bold">{t("Choose your exam mode")}</legend>
             <div className="grid gap-2.5 sm:gap-4 sm:grid-cols-2">
               {MODES.map(({ value, title, details, icon: Icon, style }) => (
-                <label key={value} className={cn("cursor-pointer rounded-2xl border-2 bg-white p-3.5 sm:p-5 focus-within:ring-2 focus-within:ring-ring", mode === value && style)}>
+                <label
+                  key={value}
+                  className={cn(
+                    "cursor-pointer rounded-2xl border-2 bg-card p-3.5 sm:p-5 transition-all active:scale-[0.98] focus-within:ring-2 focus-within:ring-ring",
+                    mode === value && style
+                  )}
+                >
                   <input type="radio" name="mode" className="sr-only" checked={mode === value} onChange={() => { setMode(value); setYear(value === "EXAM" ? String(setup.years[0] ?? "") : ""); }} />
-                  <span className="flex items-center gap-2 font-bold"><Icon className="w-5 h-5" /> {t(title)}</span>
+                  <span className="flex items-center gap-2 font-bold"><Icon className="w-5 h-5 shrink-0" /> {t(title)}</span>
                   <span className="mt-1 sm:mt-2 block text-sm text-muted-foreground">{t(details)}</span>
                 </label>
               ))}
@@ -199,10 +205,10 @@ export default function ExamPage() {
             </CardContent>
           </Card>
 
-          <div className="max-md:sticky max-md:-bottom-4 max-md:-mx-4 max-md:border-t max-md:bg-white max-md:px-4 max-md:py-2.5">
-          <Button type="submit" size="lg" className="w-full rounded-xl text-base font-bold max-md:h-12" disabled={starting || (!practice && !year)}>
-            {starting ? <Loader2 className="w-5 h-5 animate-spin" /> : <>{t(practice ? "Start practice" : "Start exam")} <ArrowRight className="ml-2 w-5 h-5" /></>}
-          </Button>
+          <div className="max-md:sticky max-md:-bottom-4 max-md:-mx-4 max-md:border-t max-md:bg-card max-md:px-4 max-md:py-3 max-md:shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
+            <Button type="submit" size="lg" className="w-full rounded-xl text-base font-bold max-md:h-12" disabled={starting || (!practice && !year)}>
+              {starting ? <Loader2 className="w-5 h-5 animate-spin" /> : <>{t(practice ? "Start practice" : "Start exam")} <ArrowRight className="ml-2 w-5 h-5" /></>}
+            </Button>
           </div>
         </form>
       )}

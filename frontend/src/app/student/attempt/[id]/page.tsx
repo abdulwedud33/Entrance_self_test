@@ -8,13 +8,28 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toaster";
-import { MathText, QuestionImage } from "@/components/math-text";
+import { MathText } from "@/components/math-text";
+import { QuestionImage } from "@/components/question-image";
 import { OPTIONS } from "@/components/question-form";
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, CloudOff, LayoutGrid, Send, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, CloudOff, Flag, LayoutGrid, Send, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/hooks/use-i18n";
 
 const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+
+/** Questions marked "look at this again". Kept on this phone only; losing them does no harm. */
+const flagKey = (attemptId: string) => `flags:${attemptId}`;
+function readFlags(attemptId: string): string[] {
+  try { return JSON.parse(localStorage.getItem(flagKey(attemptId)) ?? "[]"); } catch { return []; }
+}
+function writeFlags(attemptId: string, flags: string[]) {
+  try {
+    if (flags.length) localStorage.setItem(flagKey(attemptId), JSON.stringify(flags));
+    else localStorage.removeItem(flagKey(attemptId));
+  } catch {} // Private browsing or a full phone
+}
+
+type Show = "all" | "blank" | "flagged";
 
 export default function AttemptPage() {
   const { t } = useI18n();
@@ -31,6 +46,10 @@ export default function AttemptPage() {
   const [confirming, setConfirming] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [listOpen, setListOpen] = useState(false);
+  /** True from the first failed save until everything is saved, also while trying again. */
+  const [offline, setOffline] = useState(false);
+  const [flags, setFlags] = useState<string[]>([]);
+  const [show, setShow] = useState<Show>("all");
 
   const topRef = useRef<HTMLDivElement>(null);
   const feedbackRef = useRef<HTMLDivElement>(null);
@@ -39,8 +58,12 @@ export default function AttemptPage() {
   const unsaved = useRef(new Map<string, string>());
   const saving = useRef(false);
   const submitted = useRef(false);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
-  const showResult = useCallback(() => router.replace(`/student/results/${id}`), [id, router]);
+  const showResult = useCallback(() => {
+    writeFlags(id, []);
+    router.replace(`/student/results/${id}`);
+  }, [id, router]);
 
   useEffect(() => {
     let live = true;
@@ -52,6 +75,7 @@ export default function AttemptPage() {
         // Continue at the first question without an answer.
         setCurrent(Math.max(0, s.questions.findIndex((q) => !s.answers[q.id])));
         setTimeLeft(s.secondsLeft);
+        setFlags(readFlags(id));
         setSession(s);
       })
       .catch((err) => {
@@ -109,9 +133,10 @@ export default function AttemptPage() {
         if (unsaved.current.get(questionId) === selected) unsaved.current.delete(questionId);
       }
       setSaveState("saved");
+      setOffline(false);
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) showResult(); // Submitted in another tab
-      else setSaveState("failed");
+      else { setSaveState("failed"); setOffline(true); }
     } finally {
       saving.current = false;
     }
@@ -122,6 +147,12 @@ export default function AttemptPage() {
     const retry = setTimeout(() => void flush(), 5000);
     return () => clearTimeout(retry);
   }, [saveState, flush]);
+
+  useEffect(() => {
+    const online = () => { if (unsaved.current.size > 0) void flush(); };
+    window.addEventListener("online", online);
+    return () => window.removeEventListener("online", online);
+  }, [flush]);
 
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => { if (unsaved.current.size > 0) e.preventDefault(); };
@@ -160,56 +191,125 @@ export default function AttemptPage() {
 
   const goTo = (index: number) => { setCurrent(index); setListOpen(false); };
 
-  const numbers = (
+  const flagged = flags.includes(q.id);
+  const toggleFlag = () => {
+    const next = flagged ? flags.filter((x) => x !== q.id) : [...flags, q.id];
+    setFlags(next);
+    writeFlags(id, next);
+  };
+
+  const done = session.questions.length - blank;
+  const counts: Record<Show, number> = { all: session.questions.length, blank, flagged: flags.length };
+  const listed = session.questions
+    .map((x, i) => ({ x, i }))
+    .filter(({ x }) => show === "all" || (show === "blank" ? !answers[x.id] : flags.includes(x.id)));
+
+  const questionList = (
     <>
-      {session.questions.map((x, i) => {
-        const answer = answers[x.id];
-        return (
+      <div role="group" aria-label={t("Show")} className="flex w-full flex-wrap gap-2">
+        {([["all", "All"], ["blank", "Not answered"], ["flagged", "Flagged"]] as [Show, string][]).map(([value, label]) => (
           <button
-            key={x.id} type="button" onClick={() => goTo(i)} aria-current={i === current ? "true" : undefined}
-            aria-label={`${t("Question {n}", { n: i + 1 })}: ${t(answer ? "Answered" : "Not answered")}`}
-            className={cn(
-              "h-11 md:h-9 md:w-9 rounded-lg border text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              answer && (!practice ? "border-primary bg-primary text-white" : answer === x.correctAnswer ? "border-emerald-700 bg-emerald-700 text-white" : "border-red-600 bg-red-600 text-white"),
-              i === current && "ring-2 ring-slate-900 ring-offset-2"
-            )}
+            key={value} type="button" aria-pressed={show === value} onClick={() => setShow(value)}
+            className={cn("tap rounded-full border px-3.5 py-1 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", show === value ? "border-foreground bg-foreground text-background" : "bg-card text-foreground")}
           >
-            {i + 1}
+            {t(label)} ({counts[value]})
           </button>
-        );
-      })}
+        ))}
+      </div>
+      <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-2.5 p-0.5 md:flex md:flex-wrap md:gap-2">
+        {listed.map(({ x, i }) => {
+          const answer = answers[x.id];
+          const marked = flags.includes(x.id);
+          return (
+            <button
+              key={x.id} type="button" onClick={() => goTo(i)} aria-current={i === current ? "true" : undefined}
+              aria-label={`${t("Question {n}", { n: i + 1 })}: ${t(answer ? "Answered" : "Not answered")}${marked ? `, ${t("Flagged")}` : ""}`}
+              className={cn(
+                "relative h-11 md:h-9 md:w-9 rounded-lg border text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                answer && (!practice ? "border-primary bg-primary text-primary-foreground" : answer === x.correctAnswer ? "border-emerald-700 bg-emerald-700 text-white" : "border-red-600 bg-red-600 text-white"),
+                i === current && "ring-2 ring-foreground ring-offset-2 ring-offset-background"
+              )}
+            >
+              {i + 1}
+              {marked && <span className="absolute -right-1.5 -top-1.5 rounded-full bg-amber-400 p-0.5 text-slate-900 ring-2 ring-card"><Flag className="h-3 w-3" fill="currentColor" aria-hidden /></span>}
+            </button>
+          );
+        })}
+        {listed.length === 0 && <p className="col-span-full py-2 text-sm text-muted-foreground">{t("No questions here.")}</p>}
+      </div>
+      <p className="text-xs text-muted-foreground">{t("Coloured numbers are answered. You can close this page and continue later while time remains.")}</p>
     </>
   );
 
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartRef.current = null;
+    // The full-screen picture is a React child of the card, but moving it around is not a swipe.
+    if (e.touches.length !== 1 || !e.currentTarget.contains(e.target as Node)) return;
+    const t0 = e.touches[0];
+    touchStartRef.current = { x: t0.clientX, y: t0.clientY };
+  };
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+    // Require a clear horizontal swipe so vertical scrolling is never hijacked.
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    if (dx < 0 && current < session.questions.length - 1) goTo(current + 1);
+    else if (dx > 0 && current > 0) goTo(current - 1);
+  };
+
   return (
     <div ref={topRef} className="mx-auto max-w-4xl space-y-4 pb-20 md:space-y-5 md:pb-0">
-      <div className="safe-top sticky top-0 max-md:-top-4 z-10 flex items-center gap-3 border-b bg-white px-4 py-2 shadow-sm max-md:-mx-4 max-md:-mt-4 md:rounded-2xl md:border md:px-5 md:py-3">
+      <div className="sticky top-0 max-md:-top-4 z-10 overflow-hidden border-b bg-card shadow-sm max-md:-mx-4 max-md:-mt-4 md:rounded-2xl md:border">
+      <div className="safe-top flex items-center gap-3 px-4 py-2 md:px-5 md:py-3">
         <Link href="/student" aria-label={t("Return to Home")} title={t("Return to Home")} className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-accent lg:hidden">
           <ArrowLeft className="w-5 h-5" />
         </Link>
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-bold">{session.title ?? t(session.subject?.name)}{session.year ? ` · ${session.year}` : ""}</h1>
           <p className="flex flex-wrap items-center gap-x-3 text-xs">
-            <span className={cn(practice ? "text-emerald-700" : "text-blue-700", saveState === "failed" && "max-md:hidden")}>
+            <span className={practice ? "text-emerald-700 dark:text-emerald-400" : "text-blue-700 dark:text-blue-400"}>
               <span className="md:hidden">{t(practice ? "Practice Mode" : "Exam Mode")}</span>
               <span className="hidden md:inline">{t(practice ? "Practice Mode • Instant feedback" : "Exam Mode • Feedback after submit")}</span>
             </span>
-            <span role="status" className={cn("flex items-center gap-1", saveState === "failed" ? "font-semibold text-red-600" : "text-muted-foreground")}>
-              {saveState === "saved" ? <Check className="w-3.5 h-3.5" /> : saveState === "failed" && <CloudOff className="w-3.5 h-3.5" />}
-              {t(saveState === "saved" ? "Saved" : saveState === "saving" ? "Saving…" : "Not saved yet - trying again")}
-            </span>
+            {!offline && (
+              <span role="status" className="flex items-center gap-1 text-muted-foreground">
+                {saveState === "saved" && <Check className="w-3.5 h-3.5" />}
+                {t(saveState === "saved" ? "Saved" : "Saving…")}
+              </span>
+            )}
           </p>
         </div>
-        <span role="timer" className={cn("shrink-0 rounded-xl px-3 md:px-4 py-1.5 text-lg md:text-xl font-bold tabular-nums", timeLeft < 60 ? "bg-red-600 text-white" : timeLeft < 300 ? "bg-amber-100 text-amber-900" : "bg-slate-900 text-white")}>
+        <span role="timer" className={cn("shrink-0 rounded-xl px-3 md:px-4 py-1.5 text-lg md:text-xl font-bold tabular-nums", timeLeft < 60 ? "bg-red-600 text-white" : timeLeft < 300 ? "bg-amber-100 text-amber-900 dark:bg-amber-900/60 dark:text-amber-100" : "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900")}>
           {clock(timeLeft)}
         </span>
       </div>
+      {offline && (
+        <div role="status" className="flex items-center justify-between gap-3 bg-red-50 dark:bg-red-950/50 py-1 pl-4 pr-2 text-sm font-semibold text-red-800 dark:text-red-200 md:px-5">
+          <span className="flex items-center gap-2"><CloudOff className="w-4 h-4 shrink-0" /> {t("Not saved yet - trying again")}</span>
+          <Button variant="outline" size="sm" className="shrink-0 rounded-full border-red-300 bg-card text-red-800 dark:border-red-700 dark:text-red-200" disabled={saveState === "saving"} onClick={() => void flush()}>{t("Retry")}</Button>
+        </div>
+      )}
+      <div role="progressbar" aria-label={t("Answered")} aria-valuemin={0} aria-valuemax={session.questions.length} aria-valuenow={done} className="h-1 bg-muted">
+        <div className="h-full bg-primary transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${(done / session.questions.length) * 100}%` }} />
+      </div>
+      </div>
 
-      <Card className="border-0 shadow-sm rounded-2xl">
+      <Card className="border-0 shadow-sm rounded-2xl" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
         <CardContent className="space-y-5 p-4 md:space-y-6 md:p-8">
           <div className="space-y-4">
-            <p className="text-sm font-semibold text-primary">{t("Question {n} of {total}", { n: current + 1, total: session.questions.length })}</p>
-            <h2 className="text-lg md:text-xl font-bold leading-relaxed"><MathText text={q.questionText} /></h2>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm font-semibold text-primary">{t("Question {n} of {total}", { n: current + 1, total: session.questions.length })}</p>
+              <button
+                type="button" aria-pressed={flagged} onClick={toggleFlag}
+                className={cn("tap -my-1.5 flex items-center gap-1.5 rounded-lg border px-3 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", flagged ? "border-amber-400 bg-amber-100 text-amber-950 dark:bg-amber-900/50 dark:text-amber-100" : "text-muted-foreground")}
+              >
+                <Flag className="h-4 w-4" fill={flagged ? "currentColor" : "none"} aria-hidden /> {t(flagged ? "Flagged" : "Flag for review")}
+              </button>
+            </div>
+            <h2 className="text-lg md:text-xl font-bold leading-relaxed overflow-x-auto"><MathText text={q.questionText} /></h2>
             <QuestionImage id={q.imageId} alt={t("Picture for the question")} />
           </div>
           <div role="radiogroup" aria-label={t("Options")} className="grid gap-2.5 md:gap-3">
@@ -220,22 +320,22 @@ export default function AttemptPage() {
                 <button
                   key={option} type="button" role="radio" aria-checked={selected} disabled={revealed} onClick={() => select(option)}
                   className={cn(
-                    "flex min-h-14 items-center gap-3 md:gap-4 rounded-xl border-2 p-3 md:p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    correct ? "border-emerald-500 bg-emerald-50"
-                    : revealed && selected ? "border-red-500 bg-red-50"
+                    "flex min-h-14 items-center gap-3 md:gap-4 rounded-xl border-2 p-3 md:p-4 text-left transition-all active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    correct ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40"
+                    : revealed && selected ? "border-red-500 bg-red-50 dark:bg-red-950/40"
                     : selected ? "border-primary bg-primary/10"
-                    : "border-slate-200 bg-white enabled:hover:border-primary/40"
+                    : "border-border bg-card enabled:hover:border-primary/40"
                   )}
                 >
-                  <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border font-bold", selected && !revealed && "border-primary bg-primary text-white")}>{option}</span>
-                  <span className="min-w-0 flex-1 break-words"><MathText text={q[`option${option}`]} /></span>
-                  {correct ? <Check className="w-5 h-5 text-emerald-600" /> : revealed && selected && <X className="w-5 h-5 text-red-600" />}
+                  <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border font-bold", selected && !revealed && "border-primary bg-primary text-primary-foreground")}>{option}</span>
+                  <span className="min-w-0 flex-1 break-words overflow-x-auto"><MathText text={q[`option${option}`]} /></span>
+                  {correct ? <Check className="w-5 h-5 text-emerald-600 dark:text-emerald-400" /> : revealed && selected && <X className="w-5 h-5 text-red-600 dark:text-red-400" />}
                 </button>
               );
             })}
           </div>
           {revealed && (
-            <div ref={feedbackRef} role="status" className={cn("scroll-mb-24 space-y-1 rounded-xl p-4 text-sm", chosen === q.correctAnswer ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900")}>
+            <div ref={feedbackRef} role="status" className={cn("scroll-mb-24 space-y-1 rounded-xl p-4 text-sm", chosen === q.correctAnswer ? "bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200" : "bg-red-50 text-red-900 dark:bg-red-950/40 dark:text-red-200")}>
               <p className="font-bold">
                 {chosen === q.correctAnswer ? t("Excellent Work!") : <>{t("Incorrect Option")} · {t("Correct Answer is")} {q.correctAnswer}</>}
               </p>
@@ -246,7 +346,7 @@ export default function AttemptPage() {
       </Card>
 
       {/* On phones this bar stays at the bottom edge and holds either Next or, on the last question, Submit. */}
-      <div className="flex items-center gap-2 md:gap-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:border-t max-md:bg-white max-md:px-4 max-md:pt-2.5 max-md:pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+      <div className="flex items-center gap-2 md:gap-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:border-t max-md:bg-card max-md:px-4 max-md:pt-2.5 max-md:pb-[max(0.625rem,env(safe-area-inset-bottom))]">
         <Button variant="outline" size="lg" className="rounded-xl max-md:h-12 max-md:w-12 max-md:px-0" onClick={() => goTo(current - 1)} disabled={current === 0}>
           <ChevronLeft className="w-5 h-5 md:mr-1" /> <span className="max-md:sr-only">{t("Previous")}</span>
         </Button>
@@ -256,25 +356,23 @@ export default function AttemptPage() {
         <Button size="lg" className={cn("flex-1 rounded-xl max-md:h-12", last && "max-md:hidden")} onClick={() => goTo(current + 1)} disabled={last}>
           {t("Next")} <ChevronRight className="ml-1 w-5 h-5" />
         </Button>
-        <Button size="lg" className={cn("rounded-xl max-md:h-12 max-md:flex-1", last ? "bg-orange-700 hover:bg-orange-800" : "bg-slate-700 hover:bg-slate-800 max-md:hidden")} onClick={() => setConfirming(true)}>
+        <Button size="lg" className={cn("rounded-xl max-md:h-12 max-md:flex-1", last ? "bg-orange-700 text-white hover:bg-orange-800" : "bg-slate-700 text-white hover:bg-slate-800 max-md:hidden")} onClick={() => setConfirming(true)}>
           {t("Submit")} <Send className="ml-2 w-4 h-4" />
         </Button>
       </div>
 
-      <nav aria-label={t("Questions")} className="hidden flex-wrap gap-2 rounded-2xl bg-white p-5 shadow-sm md:flex">
-        {numbers}
-        <p className="basis-full pt-1 text-xs text-muted-foreground">{t("Coloured numbers are answered. You can close this page and continue later while time remains.")}</p>
+      <nav aria-label={t("Questions")} className="hidden flex-wrap gap-2 rounded-2xl bg-card p-5 shadow-sm md:flex">
+        {questionList}
       </nav>
 
       <Dialog open={listOpen} onOpenChange={setListOpen}>
         <DialogContent className="md:hidden">
           <DialogHeader>
             <DialogTitle>{t("Questions")}</DialogTitle>
-            <DialogDescription>{t("{answered} of {total} answered", { answered: session.questions.length - blank, total: session.questions.length })}</DialogDescription>
+            <DialogDescription>{t("{answered} of {total} answered", { answered: done, total: session.questions.length })}</DialogDescription>
           </DialogHeader>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-2.5 p-0.5">{numbers}</div>
-          <p className="text-xs text-muted-foreground">{t("Coloured numbers are answered. You can close this page and continue later while time remains.")}</p>
-          <Button size="lg" className="h-12 rounded-xl bg-orange-700 hover:bg-orange-800" onClick={() => { setListOpen(false); setConfirming(true); }}>
+          {questionList}
+          <Button size="lg" className="h-12 rounded-xl bg-orange-700 text-white hover:bg-orange-800" onClick={() => { setListOpen(false); setConfirming(true); }}>
             {t("Submit")} <Send className="ml-2 w-4 h-4" />
           </Button>
         </DialogContent>
@@ -288,11 +386,12 @@ export default function AttemptPage() {
               {blank > 0
                 ? t("You have {n} unanswered question(s). They will be counted as wrong.", { n: blank })
                 : t("You have completed all questions. Once submitted, your score will be permanently archived.")}
+              {flags.length > 0 && ` ${t("You flagged {n} question(s) for review.", { n: flags.length })}`}
             </DialogDescription>
           </DialogHeader>
           <div className="flex gap-3">
             <Button variant="outline" className="flex-1" onClick={() => setConfirming(false)}>{t("Go back")}</Button>
-            <Button className="flex-1 bg-emerald-600 hover:bg-emerald-700" disabled={submitting} onClick={() => void submit()}>{t(submitting ? "Submitting…" : "Submit now")}</Button>
+            <Button className="flex-1 bg-emerald-700 text-white hover:bg-emerald-800" disabled={submitting} onClick={() => void submit()}>{t(submitting ? "Submitting…" : "Submit now")}</Button>
           </div>
         </DialogContent>
       </Dialog>
