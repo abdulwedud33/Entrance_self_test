@@ -104,9 +104,36 @@ button, a, label, select, input { touch-action: manipulation; -webkit-tap-highli
 }
 
 /* The sign-in picture; phones get a small copy of it. */
-.login-bg { background: linear-gradient(rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.45)), url("/images/login-large.jpg") center / cover no-repeat #1f2a37; }
+.login-bg { isolation: isolate; }
+html:has(.login-bg) { overscroll-behavior: none; }
+/* A layer of its own, so the picture stays still when the keyboard or address bar moves. */
+.login-bg::before { content: ""; position: fixed; inset: 0; height: 100vh; height: 100lvh; z-index: -1; background: linear-gradient(rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.45)), url("/images/login-large.jpg") center / cover no-repeat #1f2a37; }
 @media (max-width: 767px) {
-  .login-bg { background-image: linear-gradient(rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.45)), url("/images/login-small.jpg"); }
+  .login-bg::before { background-image: linear-gradient(rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.45)), url("/images/login-small.jpg"); }
+
+  /* While someone types, everything above the form folds away and the form slides up, clear of the keyboard. */
+  .login-fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out, visibility 260ms; }
+  .login-fold > * { min-height: 0; overflow: hidden; }
+  .login-space { flex: 1 0 0px; transition: flex-grow 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+  [data-error="true"] .login-title { display: none; }
+  [data-error="true"] .login-form { padding-top: 1rem; }
+  [data-typing="true"] .login-fold { grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
+  [data-typing="true"] .login-space:first-child { flex-grow: 0.001; }
+}
+/* Short phones: leave out what the page can do without, so it never needs scrolling. */
+@media (max-width: 767px) and (max-height: 620px) {
+  .login-title { display: none; }
+  .login-brand { margin-bottom: 0.5rem; }
+  .login-form { padding-top: 1rem; }
+  [data-error="true"] .login-logo { display: none; }
+}
+@media (max-width: 767px) and (max-height: 530px) {
+  .login-logo, .login-system, [data-error="true"] .login-brand, [data-error="true"] .login-note { display: none; }
+  .login-form { padding-bottom: 0.5rem !important; }
+  .login-form label { font-size: 0.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-fold, .login-space { transition: none !important; }
 }
 
 @media print {
