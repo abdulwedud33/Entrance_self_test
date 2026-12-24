@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { SiteFooter } from "@/components/contact-us";
 import { SCHOOL_NAME } from "@/lib/i18n/config";
 import { useEffect, useState } from "react";
@@ -136,7 +137,10 @@ export default function ProfilePage() {
                 </Button>
               </Link>
             )}
-            <LanguageSwitcher compact />
+            <div className="flex items-center gap-1.5">
+              <ThemeToggle />
+              <LanguageSwitcher compact />
+            </div>
           </div>
         </div>
 
