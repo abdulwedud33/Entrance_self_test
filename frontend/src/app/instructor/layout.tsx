@@ -4,12 +4,12 @@ import { LayoutDashboard, BookOpen, BarChart2, UserCog, Users, FileBarChart } fr
 import { AppShell, NavItem } from "@/components/app-shell";
 
 const nav: NavItem[] = [
-  { href: "/instructor", label: "Dashboard", icon: LayoutDashboard, exact: true, tab: "Home" },
-  { href: "/instructor/questions", label: "My Questions", icon: BookOpen, tab: "Questions" },
-  { href: "/instructor/results", label: "Subject Results", icon: BarChart2, tab: "Results" },
-  { href: "/instructor/students", label: "Students", icon: Users, tab: "Students" },
-  { href: "/instructor/reports", label: "Reports", icon: FileBarChart },
-  { href: "/profile", label: "Profile", icon: UserCog, exact: true },
+  { href: "/instructor", label: "Dashboard", icon: LayoutDashboard, exact: true, tab: "Home", group: "Overview" },
+  { href: "/instructor/questions", label: "My Questions", icon: BookOpen, tab: "Questions", group: "Teaching" },
+  { href: "/instructor/results", label: "Subject Results", icon: BarChart2, tab: "Results", group: "Teaching" },
+  { href: "/instructor/students", label: "Students", icon: Users, tab: "Students", group: "Teaching" },
+  { href: "/instructor/reports", label: "Reports", icon: FileBarChart, group: "Teaching" },
+  { href: "/profile", label: "Profile", icon: UserCog, exact: true, group: "Account" },
 ];
 
 export default function InstructorLayout({ children }: { children: React.ReactNode }) {

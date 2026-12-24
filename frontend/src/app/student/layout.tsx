@@ -5,13 +5,13 @@ import { LayoutDashboard, ClipboardList, Calendar, MessageSquare, Trophy, UserCo
 import { AppShell, NavItem } from "@/components/app-shell";
 
 const nav: NavItem[] = [
-  { href: "/student", label: "Dashboard", icon: LayoutDashboard, exact: true, tab: "Home" },
-  { href: "/student/exam", label: "Take Exam", icon: ClipboardList, tab: "Exam" },
-  { href: "/student/results", label: "My Results", icon: Trophy, tab: "Results" },
-  { href: "/student/progress", label: "My Progress", icon: TrendingUp, tab: "Progress" },
-  { href: "/student/events", label: "Events", icon: Calendar },
-  { href: "/student/feedback", label: "Feedback", icon: MessageSquare },
-  { href: "/profile", label: "Profile", icon: UserCog, exact: true },
+  { href: "/student", label: "Dashboard", icon: LayoutDashboard, exact: true, tab: "Home", group: "Learning" },
+  { href: "/student/exam", label: "Take Exam", icon: ClipboardList, tab: "Exam", group: "Learning" },
+  { href: "/student/results", label: "My Results", icon: Trophy, tab: "Results", group: "Learning" },
+  { href: "/student/progress", label: "My Progress", icon: TrendingUp, tab: "Progress", group: "Learning" },
+  { href: "/student/events", label: "Events", icon: Calendar, group: "School" },
+  { href: "/student/feedback", label: "Feedback", icon: MessageSquare, group: "School" },
+  { href: "/profile", label: "Profile", icon: UserCog, exact: true, group: "Account" },
 ];
 
 export default function StudentLayout({ children }: { children: React.ReactNode }) {

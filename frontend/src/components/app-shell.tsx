@@ -21,6 +21,8 @@ export interface NavItem {
   label: string;
   icon: LucideIcon;
   exact?: boolean;
+  /** Heading above this item in the sidebar. Items of one group stand together in the list. */
+  group: string;
   /** Short name in the bottom bar on phones. Items without it are listed under "More". */
   tab?: string;
 }
@@ -66,6 +68,7 @@ export function AppShell({
   const isActive = ({ href, exact }: NavItem) => (exact ? pathname === href : pathname.startsWith(href));
   const tabs = nav.filter((item) => item.tab);
   const rest = nav.filter((item) => !item.tab);
+  const groups = [...new Set(nav.map((item) => item.group))];
   const name = user.student?.fullName ?? user.fullName ?? user.username;
   const tabStyle = (active: boolean) => cn(
     "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-[11px] font-semibold leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
@@ -104,22 +107,27 @@ export function AppShell({
             <p className="text-xs font-semibold mt-1 text-primary">{t(portal)}</p>
           </div>
         </div>
-        <nav aria-label={t("Menu")} className="flex-1 p-4 space-y-1.5 overflow-y-auto">
-          {nav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={isActive(item) ? "page" : undefined}
-              className={cn(
-                "flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200",
-                isActive(item)
-                  ? cn("text-white shadow-md translate-x-1", activeStyle)
-                  : "text-muted-foreground hover:bg-secondary hover:text-foreground hover:translate-x-1"
-              )}
-            >
-              <item.icon className="w-4 h-4 shrink-0" />
-              {t(item.label)}
-            </Link>
+        <nav aria-label={t("Menu")} className="flex-1 p-4 space-y-4 overflow-y-auto">
+          {groups.map((group) => (
+            <div key={group} role="group" aria-label={t(group)} className="space-y-1">
+              <p aria-hidden className="px-4 pb-0.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{t(group)}</p>
+              {nav.filter((item) => item.group === group).map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive(item) ? "page" : undefined}
+                  className={cn(
+                    "flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200",
+                    isActive(item)
+                      ? cn("text-white shadow-md translate-x-1", activeStyle)
+                      : "text-muted-foreground hover:bg-secondary hover:text-foreground hover:translate-x-1"
+                  )}
+                >
+                  <item.icon className="w-4 h-4 shrink-0" />
+                  {t(item.label)}
+                </Link>
+              ))}
+            </div>
           ))}
         </nav>
         <div className="p-4 border-t bg-muted/20">{account}</div>
