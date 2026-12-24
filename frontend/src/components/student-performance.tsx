@@ -5,14 +5,15 @@ import Link from "next/link";
 import { StudentPerformance, StudentSummary, staffApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/misc";
 import { useToast } from "@/components/ui/toaster";
-import { Empty, PercentBar, RemarkList, Section, SubjectTable, SummaryCard, Table, TopicTable } from "@/components/analysis";
+import { FilterBar } from "@/components/filter-bar";
+import { Empty, PercentBar, RemarkList, ROW_LINK, Section, SubjectTable, SummaryCard, Table, TopicTable } from "@/components/analysis";
 import { SectionSelect, StreamSelect, useDebounced, useStaffFilters } from "@/components/results-browser";
-import { Printer, Search, TrendingUp } from "lucide-react";
+import { Printer, TrendingUp } from "lucide-react";
 import dayjs from "dayjs";
 import { percent } from "@/lib/utils";
+import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 
 /** All students with their accuracy and strongest and weakest subject. */
@@ -34,17 +35,16 @@ export function StudentPerformanceList({ base, showStream }: { base: string; sho
 
   return (
     <div className="space-y-6">
-      <h1 className="flex items-center gap-3 text-3xl font-extrabold tracking-tight"><TrendingUp className="w-8 h-8 text-primary" /> {t("Student performance")}</h1>
-      <div className="flex flex-wrap gap-2">
-        <div className="relative grow basis-56">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input value={filters.q} onChange={(e) => setFilters({ ...filters, q: e.target.value })} placeholder={t("Search student or ID…")} aria-label={t("Search student or ID…")} className="pl-9 rounded-xl" />
-        </div>
+      <h1 className="flex items-center gap-2 md:gap-3 text-2xl md:text-3xl font-extrabold tracking-tight"><TrendingUp className="w-6 h-6 md:w-8 md:h-8 shrink-0 text-primary" /> {t("Student performance")}</h1>
+      <FilterBar
+        search={{ value: filters.q, onChange: (q) => setFilters({ ...filters, q }), placeholder: "Search student or ID…" }}
+        active={[filters.section, filters.stream].filter(Boolean).length}
+      >
         {showStream && <StreamSelect value={filters.stream} onChange={(stream) => setFilters({ ...filters, stream })} />}
         <SectionSelect sections={sections} value={filters.section} onChange={(section) => setFilters({ ...filters, section })} />
-      </div>
+      </FilterBar>
       <Card className="border-0 shadow-sm rounded-2xl">
-        <CardContent className="p-5">
+        <CardContent className="p-4 md:p-5">
           {!students ? <p className="py-10 text-center text-muted-foreground animate-pulse">{t("Loading…")}</p>
           : students.length === 0 ? <p className="py-10 text-center text-muted-foreground">{t("No students found.")}</p> : (
             <Table head={["Student", "Section", "Attempts", "Correct answers", "Strongest subject", "Weakest subject", ""]}>
@@ -56,7 +56,7 @@ export function StudentPerformanceList({ base, showStream }: { base: string; sho
                   <td>{s.accuracy === null ? "—" : <PercentBar value={s.accuracy} />}</td>
                   <td>{s.strongest ? `${t(s.strongest.subject)} (${s.strongest.pct}%)` : "—"}</td>
                   <td>{s.weakest ? `${t(s.weakest.subject)} (${s.weakest.pct}%)` : "—"}</td>
-                  <td><Link className="font-semibold text-primary hover:underline" href={`${base}/students/${s.id}`}>{t("Details")}</Link></td>
+                  <td><Link className={ROW_LINK} href={`${base}/students/${s.id}`}>{t("Details")}</Link></td>
                 </tr>
               ))}
             </Table>
@@ -71,6 +71,7 @@ export function StudentPerformanceList({ base, showStream }: { base: string; sho
 export function StudentPerformanceDetail({ studentId, base, showHeader }: { studentId: string; base: string; showHeader?: boolean }) {
   const { t } = useI18n();
   const { toast } = useToast();
+  const { confirm } = useConfirm();
   const [data, setData] = useState<StudentPerformance | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -98,7 +99,7 @@ export function StudentPerformanceDetail({ studentId, base, showHeader }: { stud
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm(t("Delete this remark?"))) return;
+    if (!(await confirm({ message: t("Delete this remark?"), action: "Delete", danger: true }))) return;
     try {
       await staffApi.deleteRemark(id);
       await load();
@@ -115,7 +116,7 @@ export function StudentPerformanceDetail({ studentId, base, showHeader }: { stud
       <div className="flex flex-wrap items-center justify-between gap-3">
         {showHeader ? (
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight">{data.student.fullName}</h1>
+            <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">{data.student.fullName}</h1>
             <p className="text-sm text-muted-foreground">
               {[data.student.studentId, data.student.classSection, t(data.student.stream === "NATURAL_SCIENCE" ? "Natural Science" : "Social Science")].filter(Boolean).join(" · ")}
             </p>
@@ -147,7 +148,7 @@ export function StudentPerformanceDetail({ studentId, base, showHeader }: { stud
                 <td>{a.scheduledExam?.title ?? t(a.mode === "PRACTICE" ? "Practice Mode" : "Exam Mode")}</td>
                 <td className="tabular-nums whitespace-nowrap">{a.score}/{a.totalQuestions} ({percent(a.score, a.totalQuestions)}%)</td>
                 <td className="whitespace-nowrap">{dayjs(a.startTime).format("MMM D, YYYY")}</td>
-                <td className="no-print"><Link className="font-semibold text-primary hover:underline" href={`${base}/results/${a.id}`}>{t("Review")}</Link></td>
+                <td className="no-print"><Link className={ROW_LINK} href={`${base}/results/${a.id}`}>{t("Review")}</Link></td>
               </tr>
             ))}
           </Table>

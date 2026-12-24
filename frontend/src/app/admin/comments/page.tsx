@@ -7,12 +7,15 @@ import { useToast } from "@/components/ui/toaster";
 import { MessageSquare, Trash2 } from "lucide-react";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
+import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 dayjs.extend(relativeTime);
 
 export default function CommentsPage() {
   const { t } = useI18n();
   const { toast } = useToast();
+  const { confirm } = useConfirm();
   const [comments, setComments] = useState<Comment[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -23,7 +26,7 @@ export default function CommentsPage() {
   }, []);
 
   const handleDelete = async (id: string) => {
-    if (!confirm(t("Delete this feedback?"))) return;
+    if (!(await confirm({ message: t("Delete this feedback?"), action: "Delete", danger: true }))) return;
     try {
       await adminApi.deleteComment(id);
       setComments((prev) => prev.filter((c) => c.id !== id));
@@ -34,7 +37,7 @@ export default function CommentsPage() {
   };
 
   return (
-    <div className="space-y-6 ml-6 mt-5">
+    <div className="space-y-5 md:space-y-6">
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <MessageSquare className="w-6 h-6" /> {t("Student Feedback")}
@@ -55,8 +58,8 @@ export default function CommentsPage() {
         <div className="space-y-3">
           {comments.map((c) => (
             <Card key={c.id} className="border-0 shadow-sm">
-              <CardContent className="p-5 flex gap-4">
-                <div className="w-10 h-10 rounded-full bg-violet-100 flex items-center justify-center text-violet-700 font-bold flex-shrink-0">
+              <CardContent className="p-4 md:p-5 flex gap-3 md:gap-4">
+                <div className="max-sm:hidden w-10 h-10 rounded-full bg-violet-100 dark:bg-violet-900/50 flex items-center justify-center text-violet-700 dark:text-violet-400 font-bold flex-shrink-0">
                   {c.student?.fullName?.[0] ?? "?"}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -69,9 +72,9 @@ export default function CommentsPage() {
                   </div>
                   <p className="text-sm mt-2 text-foreground/80 leading-relaxed">{c.message}</p>
                 </div>
-                <button onClick={() => handleDelete(c.id)} className="text-red-400 hover:text-red-600 flex-shrink-0">
+                <Button variant="ghost" size="icon" aria-label={t("Delete")} title={t("Delete")} onClick={() => handleDelete(c.id)} className="-mr-2 -mt-2 shrink-0 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-700 dark:hover:text-red-400">
                   <Trash2 className="w-4 h-4" />
-                </button>
+                </Button>
               </CardContent>
             </Card>
           ))}

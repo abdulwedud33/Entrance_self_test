@@ -72,12 +72,12 @@ export function TabsTrigger({ value, children, className = "", disabled }: TabsT
       disabled={disabled}
       onClick={() => ctx.onChange(value)}
       className={`
-        relative px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200
+        tap relative px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200
         focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
         disabled:opacity-40 disabled:cursor-not-allowed
         ${isActive
-          ? "bg-white text-indigo-700 shadow-sm"
-          : "text-muted-foreground hover:text-foreground hover:bg-white/50"
+          ? "bg-white dark:bg-card text-indigo-700 dark:text-indigo-400 shadow-sm"
+          : "text-muted-foreground hover:text-foreground hover:bg-white/50 dark:hover:bg-card/50"
         }
         ${className}
       `}

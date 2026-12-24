@@ -147,7 +147,7 @@ Run `npm run db:seed` only when the production database should receive the initi
 ### 2. Frontend deployment on Vercel
 
 1. In Vercel, choose **Add New Project**, import the GitHub repository, and select `frontend` as the root directory.
-2. Set the production environment variable `NEXT_PUBLIC_API_URL` to `https://<render-service>.onrender.com/api`.
+2. Set the production environment variable `NEXT_PUBLIC_API_URL` to `https://<render-service>.onrender.com/api`. The browser only calls `/api` on the site itself; `next.config.ts` forwards those requests to this address, so the sign-in cookie also works on iPhones.
 3. Use `npm run build` as the build command. The output directory is `.next` and should be left as Vercel's default for Next.js.
 4. Use Node.js 20.x or newer. Redeploy after changing environment variables.
 

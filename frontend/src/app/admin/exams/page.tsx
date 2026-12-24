@@ -13,6 +13,7 @@ import { useToast } from "@/components/ui/toaster";
 import { useSubjectLabel } from "@/components/question-form";
 import { CalendarClock, Pencil, Plus, Trash2 } from "lucide-react";
 import dayjs from "dayjs";
+import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 
 // The date fields work in the administrator's own time; the API uses UTC.
@@ -24,14 +25,15 @@ const newForm = () => {
 
 const stateOf = (exam: ScheduledExam) => {
   const now = dayjs();
-  if (now.isBefore(exam.opensAt)) return { label: "Upcoming", style: "bg-blue-100 text-blue-800" };
-  if (now.isBefore(exam.closesAt)) return { label: "Open", style: "bg-emerald-100 text-emerald-800" };
-  return { label: "Closed", style: "bg-slate-200 text-slate-700" };
+  if (now.isBefore(exam.opensAt)) return { label: "Upcoming", style: "bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200" };
+  if (now.isBefore(exam.closesAt)) return { label: "Open", style: "bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200" };
+  return { label: "Closed", style: "bg-slate-200 dark:bg-muted text-slate-700 dark:text-slate-200" };
 };
 
 export default function ExamsPage() {
   const { t } = useI18n();
   const { toast } = useToast();
+  const { confirm } = useConfirm();
   const subjectLabel = useSubjectLabel();
   const [exams, setExams] = useState<ScheduledExam[] | null>(null);
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -82,7 +84,7 @@ export default function ExamsPage() {
   };
 
   const handleDelete = async (exam: ScheduledExam) => {
-    if (!confirm(t("Delete the exam “{title}”?", { title: exam.title }))) return;
+    if (!(await confirm({ message: t("Delete the exam “{title}”?", { title: exam.title }), action: "Delete", danger: true }))) return;
     try {
       await adminApi.deleteExam(exam.id);
       await load();
@@ -101,13 +103,13 @@ export default function ExamsPage() {
   );
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-5 md:space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-3 text-3xl font-extrabold tracking-tight"><CalendarClock className="w-8 h-8 text-primary" /> {t("Scheduled Exams")}</h1>
+          <h1 className="flex items-center gap-2 md:gap-3 text-2xl md:text-3xl font-extrabold tracking-tight"><CalendarClock className="w-6 h-6 md:w-8 md:h-8 shrink-0 text-primary" /> {t("Scheduled Exams")}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{t("Each student gets random questions and can take the exam once, between the opening and closing times.")}</p>
         </div>
-        <Button className="gap-2 rounded-xl" onClick={() => edit(null)}><Plus className="w-4 h-4" /> {t("Schedule an exam")}</Button>
+        <Button className="gap-2 rounded-xl max-sm:w-full" onClick={() => edit(null)}><Plus className="w-4 h-4" /> {t("Schedule an exam")}</Button>
       </div>
 
       {!exams ? <div className="h-40 animate-pulse rounded-2xl bg-muted" />
@@ -116,7 +118,7 @@ export default function ExamsPage() {
         const state = stateOf(exam);
         return (
           <Card key={exam.id} className="border-0 shadow-sm rounded-2xl">
-            <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
+            <CardContent className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 p-4 md:p-5">
               <div className="space-y-1">
                 <p className="flex flex-wrap items-center gap-2 text-lg font-bold">{exam.title} <Badge variant="outline" className={`border-transparent ${state.style}`}>{t(state.label)}</Badge></p>
                 <p className="text-sm text-muted-foreground">
@@ -125,10 +127,10 @@ export default function ExamsPage() {
                 <p className="text-sm">{dayjs(exam.opensAt).format("MMM D, YYYY HH:mm")} – {dayjs(exam.closesAt).format("MMM D, YYYY HH:mm")}</p>
                 <p className="text-xs text-muted-foreground">{t("{n} student(s) started", { n: exam.attemptCount })}</p>
               </div>
-              <div className="flex gap-1">
+              <div className="flex gap-1 max-sm:ml-auto">
                 <Button variant="ghost" size="icon" title={t("Edit")} aria-label={t("Edit")} onClick={() => edit(exam)}><Pencil className="w-4 h-4" /></Button>
                 {exam.attemptCount === 0 && (
-                  <Button variant="ghost" size="icon" title={t("Delete")} aria-label={t("Delete")} className="text-red-500 hover:bg-red-50 hover:text-red-600" onClick={() => void handleDelete(exam)}><Trash2 className="w-4 h-4" /></Button>
+                  <Button variant="ghost" size="icon" title={t("Delete")} aria-label={t("Delete")} className="text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600 dark:hover:text-red-400" onClick={() => void handleDelete(exam)}><Trash2 className="w-4 h-4" /></Button>
                 )}
               </div>
             </CardContent>
@@ -139,7 +141,7 @@ export default function ExamsPage() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold">{t(editing ? "Edit exam" : "Schedule an exam")}</DialogTitle>
+            <DialogTitle className="text-xl md:text-2xl font-bold">{t(editing ? "Edit exam" : "Schedule an exam")}</DialogTitle>
             <DialogDescription>
               {t(locked ? "Students have already started this exam. Only its title and dates can be changed." : "Students of the subject's stream see the exam on their home page.")}
             </DialogDescription>
@@ -153,7 +155,7 @@ export default function ExamsPage() {
                 {subjects.map((s) => <option key={s.id} value={s.id}>{subjectLabel(s)}</option>)}
               </NativeSelect>
             </div>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-3 gap-3 sm:gap-4 [&_input]:max-sm:px-2">
               {field("questionCount", "Questions", { type: "number", min: 1, max: 200, disabled: locked })}
               {field("durationMins", "Minutes", { type: "number", min: 1, max: 360, disabled: locked })}
               {field("totalMarks", "Total marks", { type: "number", min: 1, max: 1000, disabled: locked })}

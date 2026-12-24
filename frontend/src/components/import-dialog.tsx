@@ -49,7 +49,7 @@ export function ImportDialog({ title, template, templateName, hint, onImport, on
         <Button variant="outline" className="gap-2 rounded-xl"><Upload className="w-4 h-4" /> {t("Import CSV")}</Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader><DialogTitle className="text-2xl font-bold">{t(title)}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle className="text-xl md:text-2xl font-bold">{t(title)}</DialogTitle></DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <p className="text-sm text-muted-foreground">{t("Upload a CSV file whose first row is")}</p>
           <code className="block rounded-lg bg-muted p-3 text-xs break-all">{template.split("\n")[0]}</code>

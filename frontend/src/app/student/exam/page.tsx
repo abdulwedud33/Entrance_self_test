@@ -19,14 +19,14 @@ const MODES: { value: ExamMode; title: string; details: string; icon: typeof Tar
     title: "Practice Mode",
     details: "See instant right or wrong feedback after each answer, including the correct answer when you miss one.",
     icon: Target,
-    style: "border-emerald-500 bg-emerald-50",
+    style: "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40",
   },
   {
     value: "EXAM",
     title: "Exam Mode",
     details: "No answers are revealed during the timed exam. Review your complete score and answers after submitting.",
     icon: ShieldCheck,
-    style: "border-blue-500 bg-blue-50",
+    style: "border-blue-500 bg-blue-50 dark:bg-blue-950/40",
   },
 ];
 const COUNTS = [10, 20, 30, 50];
@@ -103,22 +103,22 @@ export default function ExamPage() {
 
   if (!subject) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4 md:space-y-6">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">{t("Choose Your Subject")}</h1>
+          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">{t("Choose Your Subject")}</h1>
           <p className="mt-1 text-muted-foreground">{t("Select the subject from your stream to begin the examination process.")}</p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
           {!subjects ? Array.from({ length: 6 }, (_, i) => <div key={i} className="h-32 animate-pulse rounded-2xl bg-muted" />)
           : subjects.length === 0 ? <p className="col-span-full py-16 text-center text-muted-foreground">{t("No subjects available for your stream yet.")}</p>
           : subjects.map((s) => (
             <button
               key={s.id} onClick={() => void choose(s)}
-              className="flex items-center gap-4 rounded-2xl border bg-white p-5 text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex items-center gap-4 rounded-2xl border bg-card p-3.5 sm:p-5 text-left shadow-sm transition-all hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><BookOpen className="w-6 h-6" /></span>
-              <span>
-                <span className="block font-bold">{t(s.name)}</span>
+              <span className="min-w-0">
+                <span className="block font-bold break-words">{t(s.name)}</span>
                 <span className="block text-sm text-muted-foreground">{t("{n} question(s)", { n: s.questionCount })}</span>
               </span>
             </button>
@@ -130,32 +130,38 @@ export default function ExamPage() {
 
   const empty = setup?.questionCount === 0;
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" aria-label={t("Back")} onClick={() => setSubject(null)}><ChevronLeft className="w-5 h-5" /></Button>
-        <h1 className="text-2xl font-extrabold tracking-tight">{t(subject.name)}</h1>
+    <div className="mx-auto max-w-2xl space-y-4 md:space-y-6">
+      <div className="flex items-center gap-2 md:gap-3">
+        <Button variant="ghost" size="icon" className="max-md:-ml-2" aria-label={t("Back")} onClick={() => setSubject(null)}><ChevronLeft className="w-5 h-5" /></Button>
+        <h1 className="text-2xl font-extrabold tracking-tight break-words">{t(subject.name)}</h1>
       </div>
 
       {!setup ? <div className="h-72 animate-pulse rounded-2xl bg-muted" /> : empty ? (
-        <p className="rounded-2xl border bg-white p-10 text-center text-muted-foreground">{t("No question banks available for this subject.")}</p>
+        <p className="rounded-2xl border bg-card p-10 text-center text-muted-foreground">{t("No question banks available for this subject.")}</p>
       ) : (
-        <form onSubmit={handleStart} className="space-y-6">
+        <form onSubmit={handleStart} className="space-y-4 md:space-y-6">
           <fieldset>
             <legend className="mb-3 font-bold">{t("Choose your exam mode")}</legend>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-2.5 sm:gap-4 sm:grid-cols-2">
               {MODES.map(({ value, title, details, icon: Icon, style }) => (
-                <label key={value} className={cn("cursor-pointer rounded-2xl border-2 bg-white p-5 focus-within:ring-2 focus-within:ring-ring", mode === value && style)}>
+                <label
+                  key={value}
+                  className={cn(
+                    "cursor-pointer rounded-2xl border-2 bg-card p-3.5 sm:p-5 transition-all active:scale-[0.98] focus-within:ring-2 focus-within:ring-ring",
+                    mode === value && style
+                  )}
+                >
                   <input type="radio" name="mode" className="sr-only" checked={mode === value} onChange={() => { setMode(value); setYear(value === "EXAM" ? String(setup.years[0] ?? "") : ""); }} />
-                  <span className="flex items-center gap-2 font-bold"><Icon className="w-5 h-5" /> {t(title)}</span>
-                  <span className="mt-2 block text-sm text-muted-foreground">{t(details)}</span>
+                  <span className="flex items-center gap-2 font-bold"><Icon className="w-5 h-5 shrink-0" /> {t(title)}</span>
+                  <span className="mt-1 sm:mt-2 block text-sm text-muted-foreground">{t(details)}</span>
                 </label>
               ))}
             </div>
           </fieldset>
 
           <Card className="border-0 shadow-sm rounded-2xl">
-            <CardContent className="grid gap-5 p-6 sm:grid-cols-2">
-              <div className="space-y-2">
+            <CardContent className="grid grid-cols-2 gap-4 p-4 md:gap-5 md:p-6">
+              <div className="flex flex-col justify-end gap-2">
                 <Label htmlFor="year">{t("Year")}</Label>
                 <NativeSelect id="year" className="w-full" value={year} onChange={(e) => setYear(e.target.value)} required={!practice}>
                   {practice && <option value="">{t("All years")}</option>}
@@ -164,25 +170,25 @@ export default function ExamPage() {
               </div>
               {practice ? (
                 <>
-                  <div className="space-y-2">
-                    <Label htmlFor="topic">{t("Topic")}</Label>
-                    <NativeSelect id="topic" className="w-full" value={topic} onChange={(e) => setTopic(e.target.value)}>
-                      <option value="">{t("All topics")}</option>
-                      {setup.topics.map((name) => <option key={name} value={name}>{name}</option>)}
-                    </NativeSelect>
-                  </div>
-                  <div className="space-y-2">
+                  <div className="flex flex-col justify-end gap-2">
                     <Label htmlFor="count">{t("Number of questions")}</Label>
                     <NativeSelect id="count" className="w-full" value={count} onChange={(e) => setCount(e.target.value)}>
                       {COUNTS.map((n) => <option key={n} value={n}>{n}</option>)}
                       <option value="">{t("All")}</option>
                     </NativeSelect>
                   </div>
-                  <label className="flex items-center gap-3 self-end pb-2 text-sm">
-                    <input type="checkbox" className="h-4 w-4 accent-emerald-600" checked={unseenFirst} onChange={(e) => setUnseenFirst(e.target.checked)} />
+                  <div className="space-y-2 max-sm:col-span-2">
+                    <Label htmlFor="topic">{t("Topic")}</Label>
+                    <NativeSelect id="topic" className="w-full" value={topic} onChange={(e) => setTopic(e.target.value)}>
+                      <option value="">{t("All topics")}</option>
+                      {setup.topics.map((name) => <option key={name} value={name}>{name}</option>)}
+                    </NativeSelect>
+                  </div>
+                  <label className="tap flex items-center gap-3 self-end md:pb-2 text-sm max-sm:col-span-2">
+                    <input type="checkbox" className="h-5 w-5 shrink-0 accent-emerald-600" checked={unseenFirst} onChange={(e) => setUnseenFirst(e.target.checked)} />
                     {t("Give me questions I have not answered before first")}
                   </label>
-                  <p className="text-sm text-muted-foreground sm:col-span-2">{t("The time limit is 1.5 minutes per question. Your answers are saved and counted in My Progress.")}</p>
+                  <p className="text-sm text-muted-foreground col-span-2">{t("The time limit is 1.5 minutes per question. Your answers are saved and counted in My Progress.")}</p>
                 </>
               ) : (
                 <p className="self-end pb-2 text-sm text-muted-foreground">
@@ -190,18 +196,20 @@ export default function ExamPage() {
                 </p>
               )}
               {needsPassword && (
-                <div className="space-y-2 sm:col-span-2">
+                <div className="space-y-2 col-span-2">
                   <Label htmlFor="exam-password">{t("Exam password")}</Label>
-                  <Input id="exam-password" type="password" autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                  <Input id="exam-password" className="max-md:scroll-mb-28" type="password" autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} required />
                   <p className="text-xs text-muted-foreground">{t("Obtain the exam password from your administrator before starting.")}</p>
                 </div>
               )}
             </CardContent>
           </Card>
 
-          <Button type="submit" size="lg" className="w-full rounded-xl text-base font-bold" disabled={starting || (!practice && !year)}>
-            {starting ? <Loader2 className="w-5 h-5 animate-spin" /> : <>{t(practice ? "Start practice" : "Start exam")} <ArrowRight className="ml-2 w-5 h-5" /></>}
-          </Button>
+          <div className="max-md:sticky max-md:-bottom-4 max-md:-mx-4 max-md:border-t max-md:bg-card max-md:px-4 max-md:py-3 max-md:shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
+            <Button type="submit" size="lg" className="w-full rounded-xl text-base font-bold max-md:h-12" disabled={starting || (!practice && !year)}>
+              {starting ? <Loader2 className="w-5 h-5 animate-spin" /> : <>{t(practice ? "Start practice" : "Start exam")} <ArrowRight className="ml-2 w-5 h-5" /></>}
+            </Button>
+          </div>
         </form>
       )}
     </div>

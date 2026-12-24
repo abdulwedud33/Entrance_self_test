@@ -38,16 +38,16 @@ export default function SystemPage() {
   };
 
   return (
-    <div className="space-y-6 p-6">
-      <h1 className="flex items-center gap-3 text-3xl font-extrabold tracking-tight"><Server className="w-8 h-8 text-primary" /> {t("System")}</h1>
+    <div className="space-y-5 md:space-y-6">
+      <h1 className="flex items-center gap-2 md:gap-3 text-2xl md:text-3xl font-extrabold tracking-tight"><Server className="w-6 h-6 md:w-8 md:h-8 shrink-0 text-primary" /> {t("System")}</h1>
       <Section title="System check">
         {error ? <p className="text-destructive">{t(error)}</p> : !data ? <p className="animate-pulse text-muted-foreground">{t("Loading…")}</p> : (
           <ul className="divide-y">
             {data.checks.map((check) => (
               <li key={check.name} className="flex items-start gap-3 py-3 text-sm">
                 {check.ok
-                  ? <CheckCircle className="w-5 h-5 shrink-0 text-emerald-600" aria-label={t("OK")} />
-                  : <AlertTriangle className="w-5 h-5 shrink-0 text-amber-600" aria-label={t("Needs attention")} />}
+                  ? <CheckCircle className="w-5 h-5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-label={t("OK")} />
+                  : <AlertTriangle className="w-5 h-5 shrink-0 text-amber-600 dark:text-amber-400" aria-label={t("Needs attention")} />}
                 <div>
                   <p className="font-medium">{t(check.name)}</p>
                   {check.detail && <p className="text-muted-foreground">{check.detail}</p>}

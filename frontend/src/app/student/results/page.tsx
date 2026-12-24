@@ -75,7 +75,13 @@ export default function MyResultsPage() {
         t,
         dateLocale ?? "en-US"
       );
-      
+
+      // Phone browsers cannot show a PDF inside a page, so it is saved straight away.
+      if (navigator.pdfViewerEnabled === false || window.matchMedia("(max-width: 767px)").matches) {
+        saveReport(blob);
+        return;
+      }
+
       // Store the blob and create a preview URL
       setPdfBlob(blob);
       const url = URL.createObjectURL(blob);
@@ -95,30 +101,28 @@ export default function MyResultsPage() {
     }
   };
 
-  /**
-   * Confirms the download and saves the PDF file
-   */
-  const handleConfirmDownload = () => {
-    if (!pdfBlob || !user?.student) return;
+  const saveReport = (blob: Blob) => {
+    if (!user?.student) return;
 
     const date = new Date().toISOString().split("T")[0];
     const firstName = user.student.fullName.trim().split(/\s+/)[0] || "Student";
     const safeFirstName = firstName.replace(/[^a-zA-Z0-9_-]/g, "");
     const filename = `${safeFirstName}_Dalocha_Grade12EntranceExam_Results_${date}.pdf`;
     
-    downloadPDFBlob(pdfBlob, filename);
-    
-    setPreviewOpen(false);
-    setPdfBlob(null);
-    if (previewURL) {
-      URL.revokeObjectURL(previewURL);
-      setPreviewURL(null);
-    }
-    
+    downloadPDFBlob(blob, filename);
     toast({
       title: "Success",
       description: "Your premium results report has been downloaded!",
     });
+  };
+
+  /**
+   * Confirms the download and saves the PDF file
+   */
+  const handleConfirmDownload = () => {
+    if (!pdfBlob) return;
+    saveReport(pdfBlob);
+    handleCancelPreview();
   };
 
   /**
@@ -145,8 +149,8 @@ export default function MyResultsPage() {
   }
 
   return (
-    <div className="space-y-6 ml-4">
-      <div className="flex items-center justify-between gap-4">
+    <div className="space-y-5 md:space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 md:gap-4">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
             <Trophy className="w-6 h-6" /> {t("My Results")}
@@ -158,7 +162,7 @@ export default function MyResultsPage() {
         <Button
           onClick={handleDownloadReport}
           disabled={results.length === 0 || generatingPDF}
-          className="gap-2 px-6 py-2 rounded-xl shadow-lg shadow-primary/20 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold transition-all"
+          className="gap-2 px-6 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold max-sm:w-full"
         >
           <Download className="w-4 h-4" />
           {generatingPDF ? t("Generating...") : t("Download Report")}
@@ -167,7 +171,7 @@ export default function MyResultsPage() {
 
       {/* PDF Preview Modal */}
       <Dialog open={previewOpen} onOpenChange={handleCancelPreview}>
-        <DialogContent className="max-w-4xl h-[90vh] flex flex-col">
+        <DialogContent className="sm:max-w-4xl h-[90vh] flex flex-col">
           <DialogHeader className="flex flex-row items-center justify-between border-b pb-4">
             <DialogTitle className="text-2xl font-bold">{t("Preview Your Report")}</DialogTitle>
             <Button
@@ -181,7 +185,7 @@ export default function MyResultsPage() {
           </DialogHeader>
 
           {/* PDF Preview Container */}
-          <div className="flex-1 overflow-hidden bg-gray-100 rounded-lg">
+          <div className="flex-1 overflow-hidden bg-gray-100 dark:bg-muted rounded-lg">
             {previewURL ? (
               <iframe
                 src={previewURL}
@@ -213,7 +217,7 @@ export default function MyResultsPage() {
               </Button>
               <Button
                 onClick={handleConfirmDownload}
-                className="gap-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold rounded-lg"
+                className="gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg"
               >
                 <Download className="w-4 h-4" />
                 {t("Confirm Download")}
@@ -225,22 +229,22 @@ export default function MyResultsPage() {
 
       {/* Summary stats */}
       {results.length > 0 && (
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-2 md:gap-3">
           <Card className="border-0 shadow-sm">
-            <CardContent className="p-4 text-center">
+            <CardContent className="p-3 md:p-4 text-center">
               <p className="text-2xl font-bold">{results.length}</p>
               <p className="text-xs text-muted-foreground mt-0.5">{t("Attempts")}</p>
             </CardContent>
           </Card>
           <Card className="border-0 shadow-sm">
-            <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold text-green-600">{passCount}</p>
+            <CardContent className="p-3 md:p-4 text-center">
+              <p className="text-2xl font-bold text-green-600 dark:text-green-400">{passCount}</p>
               <p className="text-xs text-muted-foreground mt-0.5">{t("Passed")}</p>
             </CardContent>
           </Card>
           <Card className="border-0 shadow-sm">
-            <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold text-indigo-600">{best}%</p>
+            <CardContent className="p-3 md:p-4 text-center">
+              <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{best}%</p>
               <p className="text-xs text-muted-foreground mt-0.5">{t("Best Score")}</p>
             </CardContent>
           </Card>
@@ -249,14 +253,14 @@ export default function MyResultsPage() {
 
       {results.length === 0 ? (
         <Card className="border-0 shadow-sm">
-          <CardContent className="p-14 text-center">
+          <CardContent className="p-8 md:p-14 text-center">
             <div className="w-14 h-14 rounded-full bg-secondary flex items-center justify-center mx-auto mb-4">
               <Trophy className="w-7 h-7 text-muted-foreground opacity-40" />
             </div>
             <p className="font-medium">{t("No exam attempts yet")}</p>
             <p className="text-muted-foreground text-sm mt-2 max-w-md mx-auto">
               {t("You haven't taken any exams yet. Please go to")}{" "}
-              <a href="/student/exam" className="text-indigo-600 underline font-medium">
+              <a href="/student/exam" className="text-indigo-600 dark:text-indigo-400 underline font-medium">
                 {t("Take Exam")}
               </a>{" "}
               {t("section, select a subject and year, and complete at least one exam to generate your results report.")}
@@ -274,28 +278,28 @@ export default function MyResultsPage() {
 
             return (
               <Card key={r.id} className="border-0 shadow-sm hover:shadow-md transition-shadow">
-                <CardContent className="p-5">
-                  <div className="flex items-center gap-4">
+                <CardContent className="p-4 md:p-5">
+                  <div className="flex items-center gap-3 md:gap-4">
                     {/* Icon */}
-                    <div className={`w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 ${passed ? "bg-green-100" : "bg-red-100"}`}>
+                    <div className={`w-11 h-11 rounded-full hidden sm:flex items-center justify-center flex-shrink-0 ${passed ? "bg-green-100 dark:bg-green-900/50" : "bg-red-100 dark:bg-red-900/50"}`}>
                       {passed
-                        ? <Trophy className="w-5 h-5 text-green-600" />
+                        ? <Trophy className="w-5 h-5 text-green-600 dark:text-green-400" />
                         : <XCircle className="w-5 h-5 text-red-500" />
                       }
                     </div>
 
                     {/* Info */}
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <p className="font-semibold text-sm">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <p className="font-semibold">
                           {r.scheduledExam?.title ?? t(r.subject?.name ?? "Unknown Subject")}{r.year ? ` · ${r.year}` : ""}
                         </p>
-                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${passed ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600"}`}>
+                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${passed ? "bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400" : "bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400"}`}>
                           {passed ? t("Passed") : t("Failed")}
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-3 mt-1 text-xs text-muted-foreground">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-muted-foreground">
                         <span>{t("Attempt #{n}", { n: results.length - idx })}</span>
                         <span>{t(r.scheduledExam ? "Scheduled exam" : r.mode === "PRACTICE" ? "Practice Mode" : "Exam Mode")}</span>
                         <span className="flex items-center gap-1">
@@ -324,11 +328,11 @@ export default function MyResultsPage() {
 
                     {/* Score badge */}
                     <div className="text-right flex-shrink-0">
-                      <p className={`text-xl font-bold ${passed ? "text-green-600" : "text-red-500"}`}>
+                      <p className={`text-xl font-bold ${passed ? "text-green-600 dark:text-green-400" : "text-red-500"}`}>
                         {r.score}
                         <span className="text-sm text-muted-foreground font-normal">/{r.totalQuestions}</span>
                       </p>
-                      <Link href={`/student/results/${r.id}`} className="text-sm font-semibold text-indigo-600 hover:underline">{t("Review")}</Link>
+                      <Link href={`/student/results/${r.id}`} className="tap inline-flex items-center justify-end min-w-11 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">{t("Review")}</Link>
                     </div>
                   </div>
                 </CardContent>
@@ -340,7 +344,7 @@ export default function MyResultsPage() {
 
       {results.length > 0 && (
         <div className="text-center">
-          <a href="/student/exam" className="text-sm text-indigo-600 hover:underline">
+          <a href="/student/exam" className="tap inline-flex items-center px-3 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
             {t("Take another attempt →")}
           </a>
         </div>

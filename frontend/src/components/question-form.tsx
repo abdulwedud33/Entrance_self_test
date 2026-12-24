@@ -8,7 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/misc";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { MathText, QuestionImage } from "@/components/math-text";
+import { MathText } from "@/components/math-text";
+import { QuestionImage } from "@/components/question-image";
 import { ImportDialog } from "@/components/import-dialog";
 import { useToast } from "@/components/ui/toaster";
 import { Plus } from "lucide-react";
@@ -128,7 +129,7 @@ export function QuestionDialog({ open, onOpenChange, subjects, question, default
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold">{question ? t("Edit Question") : t("Add Question")}</DialogTitle>
+          <DialogTitle className="text-xl md:text-2xl font-bold">{question ? t("Edit Question") : t("Add Question")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-5 mt-2">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -162,7 +163,7 @@ export function QuestionDialog({ open, onOpenChange, subjects, question, default
             {SYMBOLS.map((symbol) => (
               <button
                 key={symbol} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => insertSymbol(symbol)}
-                className="min-w-8 rounded-md border bg-muted px-2 py-1 text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="tap min-w-8 max-lg:min-w-11 rounded-md border bg-muted px-2 py-1 text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {symbol}
               </button>
@@ -192,7 +193,7 @@ export function QuestionDialog({ open, onOpenChange, subjects, question, default
             {OPTIONS.map((option) => (
               <div key={option} className="flex items-center gap-3">
                 <input
-                  type="radio" name="correct" className="h-5 w-5 accent-emerald-600" checked={form.correctAnswer === option}
+                  type="radio" name="correct" className="h-6 w-6 shrink-0 md:h-5 md:w-5 accent-emerald-600" checked={form.correctAnswer === option}
                   onChange={() => set({ correctAnswer: option })} aria-label={t("Option {option} is correct", { option })}
                 />
                 <span className="font-bold w-4">{option}</span>
@@ -219,7 +220,7 @@ export function QuestionDialog({ open, onOpenChange, subjects, question, default
             </div>
           )}
 
-          <div className="flex gap-3">
+          <div className="flex gap-3 max-sm:sticky max-sm:-bottom-5 max-sm:-mx-5 max-sm:border-t max-sm:bg-background max-sm:px-5 max-sm:py-3">
             <Button type="button" variant="ghost" className="flex-1" onClick={() => onOpenChange(false)}>{t("Cancel")}</Button>
             <Button type="submit" className="flex-1" disabled={saving || uploading}>{saving ? t("Saving…") : t("Save Question")}</Button>
           </div>
@@ -234,7 +235,7 @@ export function QuestionTools({ subjects, subjectId, onSaved }: { subjects: Subj
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2 max-sm:w-full [&>button]:max-sm:flex-1">
       <ImportDialog
         title="Import questions from CSV"
         template={TEMPLATE}

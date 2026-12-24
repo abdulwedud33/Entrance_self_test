@@ -27,7 +27,7 @@ export default function InstructorQuestionsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="flex items-center gap-3 text-3xl font-extrabold tracking-tight"><BookOpen className="w-8 h-8 text-primary" /> {t("My Questions")}</h1>
+        <h1 className="flex items-center gap-2 md:gap-3 text-2xl md:text-3xl font-extrabold tracking-tight"><BookOpen className="w-6 h-6 md:w-8 md:h-8 shrink-0 text-primary" /> {t("My Questions")}</h1>
         {data && <QuestionTools subjects={data.subjects} subjectId={data.subjects.length === 1 ? data.subjects[0].id : undefined} onSaved={load} />}
       </div>
       {data

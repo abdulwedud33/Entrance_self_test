@@ -107,28 +107,28 @@ export default function ProfilePage() {
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-background">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50/60 p-4 md:p-8">
-      <div className="max-w-3xl mx-auto space-y-6">
+    <div className="min-h-dvh bg-slate-50/60 dark:bg-background p-4 pt-[max(1rem,env(safe-area-inset-top))] md:p-8">
+      <div className="max-w-3xl mx-auto space-y-4 md:space-y-6">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
             <div className="flex items-center gap-2 mb-4 font-bold text-sm">
               <Logo className="w-8 h-8" /> {t(SCHOOL_NAME)}
             </div>
-            <h1 className="text-3xl font-extrabold tracking-tight flex items-center gap-2">
+            <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight flex items-center gap-2">
               <UserCog className="w-7 h-7 text-primary" /> {t("Profile Settings")}
             </h1>
             <p className="text-muted-foreground text-sm mt-1">
               {t("Manage your account username and password securely.")}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 max-sm:w-full">
             {!user.mustChangePassword && (
               <Link href={getDashboardPath()}>
                 <Button variant="outline" className="gap-2">
@@ -141,15 +141,15 @@ export default function ProfilePage() {
         </div>
 
         {user.mustChangePassword && (
-          <p role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
+          <p role="alert" className="rounded-2xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-4 text-sm font-semibold text-amber-900 dark:text-amber-200">
             {t("Please set a new password before you continue.")}
           </p>
         )}
 
         <Card className="border-0 shadow-sm rounded-2xl">
-          <CardHeader>
+          <CardHeader className="p-4 md:p-6">
             <CardTitle className="text-lg flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-emerald-600" /> {t("Account Overview")}
+              <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" /> {t("Account Overview")}
             </CardTitle>
             <CardDescription>
               {t("You are signed in as")} <span className="font-semibold">{user.username}</span> ({t(user.role)}).
@@ -158,13 +158,13 @@ export default function ProfilePage() {
         </Card>
 
         {!user.mustChangePassword && <Card className="border-0 shadow-sm rounded-2xl">
-          <CardHeader>
-            <CardTitle>{t("Change Username")}</CardTitle>
+          <CardHeader className="p-4 md:p-6">
+            <CardTitle className="text-lg">{t("Change Username")}</CardTitle>
             <CardDescription>
               {t("Usernames must be unique. If already taken, you will see an error.")}
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
             <form onSubmit={handleUsernameUpdate} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="currentUsername">{t("Current Username")}</Label>
@@ -180,7 +180,7 @@ export default function ProfilePage() {
                   required
                 />
               </div>
-              <Button type="submit" disabled={usernameLoading} className="min-w-40">
+              <Button type="submit" disabled={usernameLoading} className="min-w-40 max-sm:w-full">
                 {usernameLoading ? t("Updating...") : t("Update Username")}
               </Button>
             </form>
@@ -188,15 +188,15 @@ export default function ProfilePage() {
         </Card>}
 
         <Card className="border-0 shadow-sm rounded-2xl">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+          <CardHeader className="p-4 md:p-6">
+            <CardTitle className="flex items-center gap-2 text-lg">
               <KeyRound className="w-5 h-5" /> {t("Change Password")}
             </CardTitle>
             <CardDescription>
               {t("Password must be at least 6 characters and match the confirmation field.")}
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
             <form onSubmit={handlePasswordUpdate} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="currentPassword">{t("Current password")}</Label>
@@ -232,7 +232,7 @@ export default function ProfilePage() {
                   required
                 />
               </div>
-              <Button type="submit" disabled={passwordLoading} className="min-w-40">
+              <Button type="submit" disabled={passwordLoading} className="min-w-40 max-sm:w-full">
                 {passwordLoading ? t("Updating...") : t("Update Password")}
               </Button>
             </form>

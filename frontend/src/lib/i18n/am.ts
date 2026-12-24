@@ -109,7 +109,7 @@ export const am: Record<string, string> = {
   "Mathematics, Economics, Geography, History, English, Aptitude": "ሒሳብ፣ ኢኮኖሚክስ፣ ጂኦግራፊ፣ ታሪክ፣ እንግሊዝኛ፣ አፕቲትዩድ",
   // Student dashboard
   "Welcome back, {name}!": "እንኳን ደህና ተመለሱ፣ {name}!",
-  "📋 Exam Instructions": "📋 የፈተና መመሪያዎች",
+  "Exam Instructions": "የፈተና መመሪያዎች",
   "Obtain the exam password from your administrator before starting.": "ከመጀመርዎ በፊት የፈተናውን የይለፍ ቃል ከአስተዳዳሪው ይቀበሉ።",
   "Results are shown immediately after submission with correct answers.": "ውጤቱ ከትክክለኛ መልሶች ጋር ፈተናውን እንዳስገቡ ወዲያውኑ ይታያል።",
   "Quick Access": "ፈጣን መዳረሻ",
@@ -670,7 +670,6 @@ export const am: Record<string, string> = {
   "Open until {date}": "እስከ {date} ክፍት",
   "Opens {date}": "በ{date} ይከፈታል",
   "See result": "ውጤት ይመልከቱ",
-  "You have not practised this subject yet.": "ይህን ትምህርት እስካሁን አልተለማመዱም።",
   "Continue where you stopped": "ካቆሙበት ይቀጥሉ",
   "Exam schedule": "የፈተና መርሐ-ግብር",
   "Latest remarks": "የቅርብ ጊዜ አስተያየቶች",
@@ -764,4 +763,30 @@ export const am: Record<string, string> = {
   "Exam passwords differ from the sample ones": "የፈተና የይለፍ ቃሎች ከናሙናዎቹ የተለዩ ናቸው",
   "Every subject has active questions": "እያንዳንዱ ትምህርት ንቁ ጥያቄዎች አሉት",
   "The file is too large": "ፋይሉ በጣም ትልቅ ነው",
+
+  // Scheduled exams, analysis, question tools, accounts and system
+  "Home": "መነሻ",
+  "More": "ተጨማሪ",
+  "Menu": "ማውጫ",
+  "Close": "ዝጋ",
+  "Filters": "ማጣሪያዎች",
+  "Not practised yet": "ገና አልተለማመዱም",
+
+  // Scheduled exams, analysis, question tools, accounts and system
+  "Show password": "የይለፍ ቃሉን አሳይ",
+  "Hide password": "የይለፍ ቃሉን ደብቅ",
+  "Open full screen": "በሙሉ ስክሪን ክፈት",
+  "Make larger": "አሳድግ",
+  "Make smaller": "አሳንስ",
+  "Tap the picture to make it larger or smaller.": "ሥዕሉን ለማሳደግ ወይም ለማሳነስ ይንኩት።",
+  "Add to Home Screen": "ወደ መነሻ ስክሪን ጨምር",
+  "To open this like an app, tap Share in Safari, then “Add to Home Screen”.": "እንደ መተግበሪያ ለመክፈት በSafari ውስጥ Share የሚለውን ይንኩ፣ ከዚያ “Add to Home Screen” የሚለውን ይምረጡ።",
+  "Flag for review": "ለክለሳ ምልክት አድርግ",
+  "Flagged": "ምልክት የተደረገበት",
+  "You flagged {n} question(s) for review.": "{n} ጥያቄ(ዎች) ላይ ለክለሳ ምልክት አድርገዋል።",
+  "No questions here.": "እዚህ ምንም ጥያቄ የለም።",
+  "Retry": "እንደገና ሞክር",
+  "Show": "አሳይ",
+  "Dark mode": "ጨለማ ሁነታ",
+  "Light mode": "ብርሃን ሁነታ",
 };

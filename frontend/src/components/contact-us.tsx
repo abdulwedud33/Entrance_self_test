@@ -11,17 +11,17 @@ export function ContactUs({ className }: { className?: string }) {
     <p className={cn("flex flex-wrap items-center justify-center gap-x-1.5 text-xs", className)}>
       <Mail className="w-3.5 h-3.5" aria-hidden />
       <span>{t("Contact us")}:</span>
-      <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold underline underline-offset-2 break-all">
+      <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold tap inline-flex items-center underline underline-offset-2 break-all">
         {CONTACT_EMAIL}
       </a>
     </p>
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({ className }: { className?: string }) {
   const { t } = useI18n();
   return (
-    <footer className="shrink-0 mt-10 border-t px-4 py-5 text-center text-xs text-muted-foreground space-y-1.5">
+    <footer className={cn("shrink-0 mt-8 lg:mt-10 border-t px-4 py-4 lg:py-5 text-center text-xs text-muted-foreground space-y-1.5", className)}>
       <p>
         <strong>{t(SCHOOL_NAME)}</strong> · {t(SYSTEM_NAME)}
       </p>

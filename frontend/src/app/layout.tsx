@@ -1,15 +1,22 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Noto_Sans_Ethiopic } from "next/font/google";
 import { cookies } from "next/headers";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "@/hooks/use-auth";
+import { ConfirmProvider } from "@/hooks/use-confirm";
+import { InstallListener } from "@/components/install-app";
 import { I18nProvider } from "@/hooks/use-i18n";
+import { ThemeProvider } from "@/hooks/use-theme";
 import { LANG_COOKIE, parseLang, SCHOOL_NAME, SYSTEM_NAME } from "@/lib/i18n/config";
 import { translate } from "@/lib/i18n/translate";
 
 const inter = Inter({ subsets: ["latin"] });
 const ethiopic = Noto_Sans_Ethiopic({ subsets: ["ethiopic"], preload: false });
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
+
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("theme");if(t==="dark"){document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#0a0f1c");}}catch(e){}})();`;
 
 async function getLang() {
   return parseLang((await cookies()).get(LANG_COOKIE)?.value);
@@ -20,7 +27,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `${translate(lang, SCHOOL_NAME)} | ${translate(lang, SYSTEM_NAME)}`,
     description: translate(lang, "Prepare for your Grade 12 entrance exam with our comprehensive self-test system"),
-    icons: { icon: "/images/logo.svg" },
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: "default",
+      title: "Dalocha",
+    },
+    icons: {
+      icon: "/images/logo.svg",
+      apple: "/images/icon-180.png",
+    },
   };
 }
 
@@ -28,13 +43,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lang = await getLang();
   return (
     <html lang={lang} suppressHydrationWarning>
+      <head>
+        {/* Not in the metadata: Next streams that into the body, where Chrome ignores a manifest. */}
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body style={{ fontFamily: `${inter.style.fontFamily}, ${ethiopic.style.fontFamily}, sans-serif` }}>
-        <I18nProvider initialLang={lang}>
-          <AuthProvider>
-            {children}
+        <ThemeProvider>
+          <I18nProvider initialLang={lang}>
+            <ConfirmProvider>
+              <AuthProvider>{children}</AuthProvider>
+            </ConfirmProvider>
             <Toaster />
-          </AuthProvider>
-        </I18nProvider>
+            <InstallListener />
+          </I18nProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

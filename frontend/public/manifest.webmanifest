@@ -1,0 +1,30 @@
+{
+  "id": "/",
+  "name": "Dalocha Secondary and Preparatory School | Grade 12 Exam Preparation",
+  "short_name": "Dalocha",
+  "description": "Prepare for your Grade 12 entrance exam with practice tests and timed mock exams.",
+  "start_url": "/login",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

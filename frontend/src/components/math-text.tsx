@@ -1,11 +1,9 @@
 import { Fragment, ReactNode } from "react";
-import { imageUrl } from "@/lib/api";
-import { cn } from "@/lib/utils";
 
 /** x^2, x^{n+1} and H_2O, a_{n}. A blank such as "She ___ to school" is left alone. */
 const NOTATION = /\^\{([^{}]{1,30})\}|\^(-?\d{1,3}|[a-zA-Z])(?![a-zA-Z0-9])|_\{([^{}]{1,30})\}|_(\d{1,3})(?!\d)/g;
 
-/** Question text with superscripts, subscripts and line breaks. */
+/** Question text with superscripts, subscripts, line breaks, and safe overflow wrapping. */
 export function MathText({ text }: { text?: string | null }) {
   if (!text) return null;
   const parts: ReactNode[] = [];
@@ -18,14 +16,8 @@ export function MathText({ text }: { text?: string | null }) {
   }
   parts.push(text.slice(last));
   return (
-    <span className="whitespace-pre-line">
+    <span className="max-w-full whitespace-pre-line overflow-x-auto [overflow-wrap:anywhere]">
       {parts.map((part, i) => <Fragment key={i}>{part}</Fragment>)}
     </span>
   );
-}
-
-export function QuestionImage({ id, alt, className }: { id?: string | null; alt: string; className?: string }) {
-  if (!id) return null;
-  // eslint-disable-next-line @next/next/no-img-element -- needs the session cookie, so it cannot go through the optimiser
-  return <img src={imageUrl(id)} alt={alt} className={cn("max-h-80 max-w-full rounded-xl border bg-white", className)} />;
 }

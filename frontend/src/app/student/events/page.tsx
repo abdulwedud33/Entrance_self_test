@@ -41,7 +41,7 @@ export default function StudentEventsPage() {
   }
 
   return (
-    <div className="space-y-6 ml-4">
+    <div className="space-y-5 md:space-y-6">
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <Calendar className="w-6 h-6" /> {t("Events & Announcements")}
@@ -53,7 +53,7 @@ export default function StudentEventsPage() {
 
       {events.length === 0 ? (
         <Card className="border-0 shadow-sm">
-          <CardContent className="p-14 text-center">
+          <CardContent className="p-8 md:p-14 text-center">
             <div className="w-14 h-14 rounded-full bg-secondary flex items-center justify-center mx-auto mb-4">
               <Calendar className="w-7 h-7 text-muted-foreground opacity-40" />
             </div>
@@ -98,7 +98,7 @@ function EventCard({ event, upcoming }: { event: Event; upcoming?: boolean }) {
 
   return (
     <Card className={`border-0 shadow-sm transition-shadow hover:shadow-md ${upcoming ? "" : "opacity-70"}`}>
-      <CardContent className="p-5 flex gap-4">
+      <CardContent className="p-4 md:p-5 flex gap-3 md:gap-4">
         {/* Date block */}
         <div className={`w-14 h-14 rounded-xl flex flex-col items-center justify-center flex-shrink-0 ${upcoming ? "bg-indigo-600 text-white" : "bg-secondary text-muted-foreground"}`}>
           <span className="text-xl font-bold leading-none">{dayjs(event.date).format("D")}</span>
@@ -115,7 +115,7 @@ function EventCard({ event, upcoming }: { event: Event; upcoming?: boolean }) {
               </span>
             )}
             {isToday && upcoming && (
-              <span className="text-xs font-medium text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full flex-shrink-0">
+              <span className="text-xs font-medium text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-950/40 px-2 py-0.5 rounded-full flex-shrink-0">
                 {t("Today")}
               </span>
             )}
@@ -125,7 +125,7 @@ function EventCard({ event, upcoming }: { event: Event; upcoming?: boolean }) {
             <Clock className="w-3.5 h-3.5" />
             <span>{dayjs(event.date).format("h:mm A")}</span>
             {upcoming && (
-              <span className="text-indigo-600 ml-1">· {dayjs(event.date).fromNow()}</span>
+              <span className="text-indigo-600 dark:text-indigo-400 ml-1">· {dayjs(event.date).fromNow()}</span>
             )}
           </div>
         </div>

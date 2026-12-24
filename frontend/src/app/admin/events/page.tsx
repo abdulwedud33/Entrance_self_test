@@ -10,11 +10,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { useToast } from "@/components/ui/toaster";
 import { Calendar, Plus, Trash2 } from "lucide-react";
 import dayjs from "dayjs";
+import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 
 export default function EventsPage() {
   const { t } = useI18n();
   const { toast } = useToast();
+  const { confirm } = useConfirm();
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -50,7 +52,7 @@ export default function EventsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm(t("Delete this event?"))) return;
+    if (!(await confirm({ message: t("Delete this event?"), action: "Delete", danger: true }))) return;
     try {
       await adminApi.deleteEvent(id);
       setEvents((prev) => prev.filter((e) => e.id !== id));
@@ -64,7 +66,7 @@ export default function EventsPage() {
   const past = events.filter((e) => !dayjs(e.date).isAfter(dayjs()));
 
   return (
-    <div className="space-y-6 ml-6 mt-6">
+    <div className="space-y-5 md:space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
@@ -75,7 +77,7 @@ export default function EventsPage() {
 
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button className="gap-2 mr-6"><Plus className="w-4 h-4" /> {t("Add Event")}</Button>
+            <Button className="gap-2 rounded-xl max-sm:w-full"><Plus className="w-4 h-4" /> {t("Add Event")}</Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-md">
             <DialogHeader><DialogTitle>{t("Create New Event")}</DialogTitle></DialogHeader>
@@ -138,9 +140,10 @@ export default function EventsPage() {
 }
 
 function EventCard({ event, onDelete, past }: { event: Event; onDelete: (id: string) => void; past?: boolean }) {
+  const { t } = useI18n();
   return (
     <Card className="border-0 shadow-sm">
-      <CardContent className="p-5 flex items-start gap-4">
+      <CardContent className="p-4 md:p-5 flex items-start gap-3 md:gap-4">
         <div className={`w-12 h-12 rounded-xl flex flex-col items-center justify-center text-xs font-bold flex-shrink-0 ${past ? "bg-secondary text-muted-foreground" : "bg-primary/10 text-primary"}`}>
           <span className="text-lg leading-none">{dayjs(event.date).format("D")}</span>
           <span>{dayjs(event.date).format("MMM")}</span>
@@ -150,9 +153,9 @@ function EventCard({ event, onDelete, past }: { event: Event; onDelete: (id: str
           <p className="text-sm text-muted-foreground mt-0.5 line-clamp-2">{event.description}</p>
           <p className="text-xs text-muted-foreground mt-1.5">{dayjs(event.date).format("MMMM D, YYYY · h:mm A")}</p>
         </div>
-        <button onClick={() => onDelete(event.id)} className="text-red-400 hover:text-red-600 transition-colors flex-shrink-0">
+        <Button variant="ghost" size="icon" aria-label={t("Delete")} title={t("Delete")} onClick={() => onDelete(event.id)} className="-mr-2 -mt-2 shrink-0 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-700 dark:hover:text-red-400">
           <Trash2 className="w-4 h-4" />
-        </button>
+        </Button>
       </CardContent>
     </Card>
   );

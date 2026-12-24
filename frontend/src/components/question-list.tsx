@@ -5,13 +5,15 @@ import { adminApi, Question, Subject } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { FilterBar } from "@/components/filter-bar";
 import { NativeSelect } from "@/components/ui/native-select";
-import { MathText, QuestionImage } from "@/components/math-text";
+import { MathText } from "@/components/math-text";
+import { QuestionImage } from "@/components/question-image";
 import { DIFFICULTIES, OPTIONS, QuestionDialog } from "@/components/question-form";
 import { useToast } from "@/components/ui/toaster";
-import { Archive, ArchiveRestore, BookOpen, CheckCircle, Pencil, Search, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, BookOpen, CheckCircle, Pencil, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 
 const PAGE = 30;
@@ -27,6 +29,7 @@ interface QuestionListProps {
 export function QuestionList({ questions, subjects, showSubject, onChanged }: QuestionListProps) {
   const { t } = useI18n();
   const { toast } = useToast();
+  const { confirm } = useConfirm();
   const [filter, setFilter] = useState({ text: "", subject: "", topic: "", year: "", difficulty: "", status: "" });
   const [shown, setShown] = useState(PAGE);
   const [editing, setEditing] = useState<Question | null>(null);
@@ -64,8 +67,8 @@ export function QuestionList({ questions, subjects, showSubject, onChanged }: Qu
     return q.isActive ? "Question retired. It will not appear in new exams." : "Question restored";
   });
 
-  const remove = (q: Question) => {
-    if (!confirm(t("Delete this question?"))) return;
+  const remove = async (q: Question) => {
+    if (!(await confirm({ message: t("Delete this question?"), action: "Delete", danger: true }))) return;
     void run(async () => {
       const { retired } = await adminApi.deleteQuestion(q.id);
       return retired ? "Students have already answered this question, so it was retired instead of deleted." : "Question removed";
@@ -74,11 +77,10 @@ export function QuestionList({ questions, subjects, showSubject, onChanged }: Qu
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
-        <div className="relative grow basis-56">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input value={filter.text} onChange={(e) => change({ text: e.target.value })} placeholder={t("Search text or topic")} aria-label={t("Search text or topic")} className="pl-9 rounded-xl" />
-        </div>
+      <FilterBar
+        search={{ value: filter.text, onChange: (text) => change({ text }), placeholder: "Search text or topic" }}
+        active={[filter.subject, filter.topic, filter.year, filter.difficulty, filter.status].filter(Boolean).length}
+      >
         {showSubject && subjects.length > 1 && (
           <NativeSelect value={filter.subject} aria-label={t("Subject")} onChange={(e) => change({ subject: e.target.value })}>
             <option value="">{t("All subjects")}</option>
@@ -86,7 +88,7 @@ export function QuestionList({ questions, subjects, showSubject, onChanged }: Qu
           </NativeSelect>
         )}
         {topics.length > 0 && (
-          <NativeSelect value={filter.topic} aria-label={t("Topic")} onChange={(e) => change({ topic: e.target.value })} className="max-w-52">
+          <NativeSelect value={filter.topic} aria-label={t("Topic")} onChange={(e) => change({ topic: e.target.value })} className="md:max-w-52">
             <option value="">{t("All topics")}</option>
             {topics.map((topic) => <option key={topic} value={topic}>{topic}</option>)}
           </NativeSelect>
@@ -105,21 +107,21 @@ export function QuestionList({ questions, subjects, showSubject, onChanged }: Qu
           <option value="active">{t("Active")}</option>
           <option value="retired">{t("Retired")}</option>
         </NativeSelect>
-      </div>
+      </FilterBar>
 
       <p className="text-sm text-muted-foreground">{t("{n} question(s)", { n: visible.length })}</p>
 
       {visible.length === 0 ? (
         <Card className="border-0 shadow-sm">
-          <CardContent className="p-14 text-center text-muted-foreground">
+          <CardContent className="p-8 md:p-14 text-center text-muted-foreground">
             <BookOpen className="w-10 h-10 mx-auto mb-3 opacity-30" />
             {t("No questions found for the selected criteria")}
           </CardContent>
         </Card>
       ) : visible.slice(0, shown).map((q) => (
         <Card key={q.id} className={cn("border-0 shadow-sm rounded-2xl", !q.isActive && "opacity-60")}>
-          <CardContent className="p-5 space-y-3">
-            <div className="flex items-start justify-between gap-3">
+          <CardContent className="p-4 md:p-5 space-y-3">
+            <div className="flex items-start justify-between gap-x-3 gap-y-1 max-sm:flex-wrap">
               <div className="flex flex-wrap gap-1.5">
                 {!q.isActive && <Badge variant="destructive">{t("Retired")}</Badge>}
                 {showSubject && <Badge variant="outline">{t(q.subject?.name)}</Badge>}
@@ -127,12 +129,12 @@ export function QuestionList({ questions, subjects, showSubject, onChanged }: Qu
                 {q.topic && <Badge variant="outline">{q.topic}</Badge>}
                 <Badge variant="outline">{t(DIFFICULTIES.find((d) => d.value === q.difficulty)?.label)}</Badge>
               </div>
-              <div className="flex shrink-0 gap-1">
+              <div className="flex shrink-0 gap-1 max-sm:ml-auto max-sm:-my-1">
                 <Button variant="ghost" size="icon" title={t("Edit")} aria-label={t("Edit")} onClick={() => { setEditing(q); setDialogOpen(true); }}><Pencil className="w-4 h-4" /></Button>
                 <Button variant="ghost" size="icon" title={t(q.isActive ? "Retire" : "Restore")} aria-label={t(q.isActive ? "Retire" : "Restore")} onClick={() => void toggle(q)}>
                   {q.isActive ? <Archive className="w-4 h-4" /> : <ArchiveRestore className="w-4 h-4" />}
                 </Button>
-                <Button variant="ghost" size="icon" title={t("Delete")} aria-label={t("Delete")} className="text-red-500 hover:bg-red-50 hover:text-red-600" onClick={() => remove(q)}><Trash2 className="w-4 h-4" /></Button>
+                <Button variant="ghost" size="icon" title={t("Delete")} aria-label={t("Delete")} className="text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600 dark:hover:text-red-400" onClick={() => remove(q)}><Trash2 className="w-4 h-4" /></Button>
               </div>
             </div>
             <p className="font-semibold leading-relaxed"><MathText text={q.questionText} /></p>
@@ -141,10 +143,10 @@ export function QuestionList({ questions, subjects, showSubject, onChanged }: Qu
               {OPTIONS.map((option) => {
                 const correct = q.correctAnswer === option;
                 return (
-                  <div key={option} className={cn("flex items-center gap-2 rounded-xl border px-3 py-2 text-sm", correct && "border-emerald-200 bg-emerald-50 text-emerald-800")}>
+                  <div key={option} className={cn("flex items-center gap-2 rounded-xl border px-3 py-2 text-sm", correct && "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200")}>
                     <span className="font-bold">{option}.</span>
-                    <span className="flex-1"><MathText text={q[`option${option}`]} /></span>
-                    {correct && <CheckCircle className="w-4 h-4 text-emerald-600" aria-label={t("Correct")} />}
+                    <span className="min-w-0 flex-1 break-words"><MathText text={q[`option${option}`]} /></span>
+                    {correct && <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-label={t("Correct")} />}
                   </div>
                 );
               })}
