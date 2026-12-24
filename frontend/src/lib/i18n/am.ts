@@ -1,6 +1,14 @@
 /** Amharic translations, keyed by the English text shown in the UI. */
 export const am: Record<string, string> = {
   // School and system
+  "Overview": "አጠቃላይ እይታ",
+  "Academics": "ትምህርት",
+  "Assessments": "ፈተናዎች",
+  "Analytics": "ትንተና",
+  "Learning": "መማር",
+  "School": "ትምህርት ቤት",
+  "Teaching": "ማስተማር",
+  "Account": "መለያ",
   "Dalocha Secondary and Preparatory School": "ዳሎቻ ሁለተኛ ደረጃ እና መሰናዶ ትምህርት ቤት",
   "Grade 12 Exam Preparation": "የ12ኛ ክፍል ፈተና ዝግጅት",
   "Prepare for your Grade 12 entrance exam with our comprehensive self-test system": "በተሟላው ራስን መፈተኛ ሲስተማችን ለ12ኛ ክፍል መግቢያ ፈተና ይዘጋጁ",
