@@ -120,6 +120,20 @@ html:has(.login-bg) { overscroll-behavior: none; }
   [data-typing="true"] .login-fold { grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
   [data-typing="true"] .login-space:first-child { flex-grow: 0.001; }
 }
+/* Clear glass over the picture, the same in light and dark mode. Solid where a browser cannot blur. */
+.login-glass {
+  background: rgb(15 23 42 / 0.85);
+  box-shadow: 0 24px 60px -12px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .login-glass {
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03) 45%), rgb(15 23 42 / 0.42);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+  }
+}
+/* Saved passwords: keep the glass look instead of the browser's own colours. */
+.login-glass input:autofill { -webkit-text-fill-color: #fff; caret-color: #fff; transition: background-color 99999s; }
 /* Short phones: leave out what the page can do without, so it never needs scrolling. */
 @media (max-width: 767px) and (max-height: 620px) {
   .login-title { display: none; }
