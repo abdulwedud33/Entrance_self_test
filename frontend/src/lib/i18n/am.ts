@@ -245,7 +245,6 @@ export const am: Record<string, string> = {
   "Failed to update password": "የይለፍ ቃል ማዘመን አልተሳካም",
   "Profile Settings": "የመገለጫ ቅንብሮች",
   "Manage your account username and password securely.": "የመለያዎን የተጠቃሚ ስም እና የይለፍ ቃል ደህንነቱ በተጠበቀ መንገድ ያስተዳድሩ።",
-  "Back to Dashboard": "ወደ ዳሽቦርድ ተመለስ",
   "Account Overview": "የመለያ አጠቃላይ እይታ",
   "You are signed in as": "የገቡበት መለያ፦",
   "Change Username": "የተጠቃሚ ስም ቀይር",
