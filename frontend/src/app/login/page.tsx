@@ -12,7 +12,6 @@ import { Lock, User, AlertCircle } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { ContactUs } from "@/components/contact-us";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { SCHOOL_NAME, SYSTEM_NAME } from "@/lib/i18n/config";
 import { useI18n } from "@/hooks/use-i18n";
 
@@ -71,15 +70,14 @@ export default function LoginPage() {
     <div
       data-typing={typing}
       data-error={!!error}
-      className="login-bg relative min-h-svh flex flex-col items-center md:justify-center px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] md:py-4"
+      className="login-bg relative [color-scheme:dark] min-h-svh flex flex-col items-center md:justify-center px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] md:py-4"
     >
       <div className="login-space" />
       <div className="relative w-full max-w-md">
         <div className="login-fold max-md:-mt-2">
           <div className="max-md:pt-2">
-            <div className="flex items-center justify-center gap-2 mb-3 md:mb-6">
+            <div className="flex justify-center mb-3 md:mb-6">
               <LanguageSwitcher />
-              <ThemeToggle className="relative lg:h-[50px] lg:w-[50px] max-lg:h-[34px] max-lg:min-h-0 max-lg:w-[34px] max-lg:min-w-0 max-lg:after:absolute max-lg:after:-inset-1 border border-white/30 bg-black/40 text-white backdrop-blur-md hover:bg-white/20 hover:text-white" />
             </div>
 
             {/* Header branding */}
@@ -91,17 +89,17 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <Card className="border border-white/25 shadow-2xl bg-white/95 text-slate-900 dark:bg-slate-900/80 dark:text-white">
+        <Card className="login-glass rounded-2xl border border-white/30 text-white">
           <CardHeader className="login-title space-y-1 px-5 pt-4 pb-3 md:p-6 md:pb-4">
             <CardTitle className="text-xl text-center">{t("Sign In")}</CardTitle>
-            <CardDescription className="text-center text-slate-600 dark:text-white/85 max-md:hidden">
+            <CardDescription className="text-center text-white/90 max-md:hidden">
               {t("Enter your credentials to access your account")}
             </CardDescription>
           </CardHeader>
           <CardContent className="login-form p-5 pt-0 max-md:pb-3 md:p-6 md:pt-0">
             <form onSubmit={handleSubmit} className="space-y-3 md:space-y-4">
               {error && (
-                <div className="flex items-center gap-2 px-3 py-2 md:p-3 rounded-lg bg-red-50 text-red-700 text-sm border border-red-200 dark:bg-red-600/30 dark:text-red-100 dark:border-red-400/40">
+                <div className="flex items-center gap-2 px-3 py-2 md:p-3 rounded-lg bg-red-950/70 text-red-100 text-sm border border-red-300/50">
                   <AlertCircle className="w-4 h-4 flex-shrink-0" />
                   {t(error)}
                 </div>
@@ -110,13 +108,13 @@ export default function LoginPage() {
               <div className="space-y-1.5 md:space-y-2">
                 <Label htmlFor="username">{t("Username")}</Label>
                 <div className="relative">
-                  <User className="pointer-events-none z-10 absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 dark:text-white/70" />
+                  <User className="pointer-events-none z-10 absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/80" />
                   <Input
                     id="username"
                     placeholder={t("Enter your username")}
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="pl-9 bg-white border-slate-300 text-slate-900 placeholder:text-slate-500 dark:bg-slate-950/60 dark:border-white/30 dark:text-white dark:placeholder:text-white/70"
+                    className="pl-9 bg-black/30 border-white/35 text-white placeholder:text-white/80 focus-visible:border-white focus-visible:ring-1 focus-visible:ring-white focus-visible:ring-offset-0"
                     required
                     enterKeyHint="next"
                     onKeyDown={(e) => {
@@ -136,14 +134,14 @@ export default function LoginPage() {
               <div className="space-y-1.5 md:space-y-2">
                 <Label htmlFor="password">{t("Password")}</Label>
                 <div className="relative">
-                  <Lock className="pointer-events-none z-10 absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 dark:text-white/70" />
+                  <Lock className="pointer-events-none z-10 absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/80" />
                   <Input
                     id="password"
                     type="password"
                     placeholder={t("Enter your password")}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pl-9 bg-white border-slate-300 text-slate-900 placeholder:text-slate-500 dark:bg-slate-950/60 dark:border-white/30 dark:text-white dark:placeholder:text-white/70"
+                    className="pl-9 bg-black/30 border-white/35 text-white placeholder:text-white/80 focus-visible:border-white focus-visible:ring-1 focus-visible:ring-white focus-visible:ring-offset-0"
                     required
                     enterKeyHint="go"
                     {...typingProps}
@@ -152,16 +150,16 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.99]" disabled={loading}>
+              <Button type="submit" className="w-full bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-white focus-visible:ring-offset-0 active:scale-[0.99]" disabled={loading}>
                 {loading ? t("Signing in...") : t("Sign In")}
               </Button>
             </form>
 
-            <div className="mt-4 pt-3 md:mt-5 md:pt-4 border-t border-slate-200 dark:border-white/20 text-center">
-              <p className="login-note text-xs text-slate-600 dark:text-white/90">
+            <div className="mt-4 pt-3 md:mt-5 md:pt-4 border-t border-white/25 text-center">
+              <p className="login-note text-xs text-white/90">
                 {t("Forgot your password? Ask your teacher or the administrator to reset it.")}
               </p>
-              <ContactUs className="mt-0.5 md:mt-2 max-[359px]:[&>span]:sr-only text-slate-600 dark:text-white/90" />
+              <ContactUs className="mt-0.5 md:mt-2 max-[359px]:[&>span]:sr-only text-white/90" />
             </div>
           </CardContent>
         </Card>
