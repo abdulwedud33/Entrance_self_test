@@ -21,10 +21,12 @@ export default function ResultPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap gap-2">
         <Link href="/student/results"><Button variant="ghost" className="gap-2"><ArrowLeft className="w-4 h-4" /> {t("My Results")}</Button></Link>
-        <Link href="/student/progress" className="ml-auto"><Button variant="outline" className="gap-2"><TrendingUp className="w-4 h-4" /> {t("See my progress")}</Button></Link>
+        <div className="flex gap-2 max-sm:w-full sm:ml-auto [&>a]:max-sm:flex-1 [&_button]:max-sm:h-full [&_button]:max-sm:w-full [&_button]:max-sm:whitespace-normal">
+        <Link href="/student/progress"><Button variant="outline" className="gap-2"><TrendingUp className="w-4 h-4" /> {t("See my progress")}</Button></Link>
         {review?.subject && (
           <Link href={`/student/exam?subject=${review.subject.id}`}><Button className="gap-2"><RotateCcw className="w-4 h-4" /> {t("Practise this subject again")}</Button></Link>
         )}
+        </div>
       </div>
       {error ? <p className="text-destructive">{t(error)}</p>
       : review ? <AttemptReviewView review={review} forStudent />

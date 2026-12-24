@@ -64,32 +64,32 @@ export default function StudentDashboard() {
   const s = user?.student;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 md:space-y-8">
       {/* Welcome banner */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-7 text-white">
+      <div className="relative overflow-hidden bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-5 md:p-7 text-white">
         {/* Decorative circles */}
         <div className="absolute -right-8 -top-8 w-40 h-40 rounded-full bg-white/10" />
         <div className="absolute -right-4 top-16 w-24 h-24 rounded-full bg-white/5" />
 
         <div className="relative">
-          <div className="flex items-center gap-2 text-indigo-200 text-sm mb-2">
+          <div className="hidden lg:flex items-center gap-2 text-indigo-100 text-sm mb-2">
             <Logo className="w-6 h-6" />
             <span>{t(SCHOOL_NAME)}</span>
           </div>
-          <h1 className="text-2xl font-bold">
+          <h1 className="text-xl md:text-2xl font-bold">
             {t("Welcome back, {name}!", { name: s?.fullName ?? user?.username ?? "" })}
           </h1>
-          <p className="text-indigo-200 text-sm mt-1">
+          <p className="text-indigo-100 text-sm mt-1">
             {dayjs().format("dddd, MMMM D, YYYY")}
           </p>
 
-          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <div className="mt-3 md:mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
             <div>
-              <span className="text-indigo-300">{t("Student ID")}</span>
+              <span className="text-indigo-100">{t("Student ID")}</span>
               <p className="font-semibold font-mono">{s?.studentId ?? "—"}</p>
             </div>
             <div>
-              <span className="text-indigo-300">{t("Gender")}</span>
+              <span className="text-indigo-100">{t("Gender")}</span>
               <p className="font-semibold">{t(s?.gender ?? "—")}</p>
             </div>
           </div>
@@ -101,8 +101,8 @@ export default function StudentDashboard() {
       {/* Tips card */}
       <Card className="border border-blue-100 bg-blue-50/50 shadow-none">
         <CardContent className="p-4 text-sm text-blue-800">
-          <p className="font-semibold mb-1">{t("📋 Exam Instructions")}</p>
-          <ul className="space-y-1 text-blue-700 text-xs list-disc list-inside">
+          <p className="mb-1.5 flex items-center gap-2 font-semibold"><ClipboardList className="w-4 h-4" aria-hidden /> {t("Exam Instructions")}</p>
+          <ul className="space-y-1.5 text-blue-800 text-sm list-disc pl-5">
             <li>{t("Obtain the exam password from your administrator before starting.")}</li>
             <li>{t("Once started, the timer cannot be paused. Your answers are saved, so you can continue after a power or internet cut while time remains.")}</li>
             <li>{t("You may repeat practice and past papers as often as you like. A scheduled exam can be taken only once.")}</li>
@@ -111,8 +111,8 @@ export default function StudentDashboard() {
         </CardContent>
       </Card>
 
-      {/* Quick links grid */}
-      <div>
+      {/* Phones and tablets have the same links in the bottom bar */}
+      <div className="hidden lg:block">
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">{t("Quick Access")}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {quickLinks.map(({ href, label, desc, icon: Icon, color, bg, border }) => (

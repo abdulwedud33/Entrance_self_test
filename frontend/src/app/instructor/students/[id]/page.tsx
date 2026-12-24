@@ -11,7 +11,7 @@ export default function InstructorStudentPage() {
   const { id } = useParams<{ id: string }>();
   return (
     <div className="space-y-4">
-      <Link href="/instructor/students" className="no-print inline-flex items-center gap-2 text-sm text-primary hover:underline">
+      <Link href="/instructor/students" className="no-print tap inline-flex items-center gap-2 text-sm text-primary hover:underline">
         <ArrowLeft className="w-4 h-4" /> {t("Back to students")}
       </Link>
       <StudentPerformanceDetail studentId={id} base="/instructor" showHeader />

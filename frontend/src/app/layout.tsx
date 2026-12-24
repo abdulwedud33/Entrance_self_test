@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Noto_Sans_Ethiopic } from "next/font/google";
 import { cookies } from "next/headers";
 import "./globals.css";
@@ -10,6 +10,8 @@ import { translate } from "@/lib/i18n/translate";
 
 const inter = Inter({ subsets: ["latin"] });
 const ethiopic = Noto_Sans_Ethiopic({ subsets: ["ethiopic"], preload: false });
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
 
 async function getLang() {
   return parseLang((await cookies()).get(LANG_COOKIE)?.value);

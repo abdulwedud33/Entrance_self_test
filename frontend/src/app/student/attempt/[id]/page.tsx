@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ApiError, examApi, ExamSession } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useToast } from "@/components/ui/toaster";
 import { MathText, QuestionImage } from "@/components/math-text";
 import { OPTIONS } from "@/components/question-form";
-import { Check, ChevronLeft, ChevronRight, CloudOff, Send, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, CloudOff, LayoutGrid, Send, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/hooks/use-i18n";
 
@@ -29,6 +30,10 @@ export default function AttemptPage() {
   const [saveState, setSaveState] = useState<"saved" | "saving" | "failed">("saved");
   const [confirming, setConfirming] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
+
+  const topRef = useRef<HTMLDivElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
 
   const answersRef = useRef<Record<string, string>>({});
   const unsaved = useRef(new Map<string, string>());
@@ -124,6 +129,9 @@ export default function AttemptPage() {
     return () => window.removeEventListener("beforeunload", warn);
   }, []);
 
+  // A new question starts at its first line, not where the last one was scrolled to.
+  useEffect(() => { topRef.current?.closest("main")?.scrollTo({ top: 0, behavior: "instant" }); }, [current]);
+
   if (error) {
     return (
       <div className="py-20 text-center space-y-4">
@@ -147,36 +155,64 @@ export default function AttemptPage() {
     setAnswers(answersRef.current);
     unsaved.current.set(q.id, option);
     void flush();
+    if (practice) requestAnimationFrame(() => feedbackRef.current?.scrollIntoView({ block: "nearest" }));
   };
 
+  const goTo = (index: number) => { setCurrent(index); setListOpen(false); };
+
+  const numbers = (
+    <>
+      {session.questions.map((x, i) => {
+        const answer = answers[x.id];
+        return (
+          <button
+            key={x.id} type="button" onClick={() => goTo(i)} aria-current={i === current ? "true" : undefined}
+            aria-label={`${t("Question {n}", { n: i + 1 })}: ${t(answer ? "Answered" : "Not answered")}`}
+            className={cn(
+              "h-11 md:h-9 md:w-9 rounded-lg border text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              answer && (!practice ? "border-primary bg-primary text-white" : answer === x.correctAnswer ? "border-emerald-700 bg-emerald-700 text-white" : "border-red-600 bg-red-600 text-white"),
+              i === current && "ring-2 ring-slate-900 ring-offset-2"
+            )}
+          >
+            {i + 1}
+          </button>
+        );
+      })}
+    </>
+  );
+
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
-      <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-white px-5 py-3 shadow-sm">
-        <div>
-          <h1 className="font-bold">{session.title ?? t(session.subject?.name)}{session.year ? ` · ${session.year}` : ""}</h1>
-          <p className={cn("text-xs", practice ? "text-emerald-700" : "text-blue-700")}>
-            {t(practice ? "Practice Mode • Instant feedback" : "Exam Mode • Feedback after submit")}
+    <div ref={topRef} className="mx-auto max-w-4xl space-y-4 pb-20 md:space-y-5 md:pb-0">
+      <div className="safe-top sticky top-0 max-md:-top-4 z-10 flex items-center gap-3 border-b bg-white px-4 py-2 shadow-sm max-md:-mx-4 max-md:-mt-4 md:rounded-2xl md:border md:px-5 md:py-3">
+        <Link href="/student" aria-label={t("Return to Home")} title={t("Return to Home")} className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-accent lg:hidden">
+          <ArrowLeft className="w-5 h-5" />
+        </Link>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate font-bold">{session.title ?? t(session.subject?.name)}{session.year ? ` · ${session.year}` : ""}</h1>
+          <p className="flex flex-wrap items-center gap-x-3 text-xs">
+            <span className={cn(practice ? "text-emerald-700" : "text-blue-700", saveState === "failed" && "max-md:hidden")}>
+              <span className="md:hidden">{t(practice ? "Practice Mode" : "Exam Mode")}</span>
+              <span className="hidden md:inline">{t(practice ? "Practice Mode • Instant feedback" : "Exam Mode • Feedback after submit")}</span>
+            </span>
+            <span role="status" className={cn("flex items-center gap-1", saveState === "failed" ? "font-semibold text-red-600" : "text-muted-foreground")}>
+              {saveState === "saved" ? <Check className="w-3.5 h-3.5" /> : saveState === "failed" && <CloudOff className="w-3.5 h-3.5" />}
+              {t(saveState === "saved" ? "Saved" : saveState === "saving" ? "Saving…" : "Not saved yet - trying again")}
+            </span>
           </p>
         </div>
-        <div className="flex items-center gap-4">
-          <span role="status" className={cn("flex items-center gap-1 text-xs", saveState === "failed" ? "font-semibold text-red-600" : "text-muted-foreground")}>
-            {saveState === "saved" ? <Check className="w-3.5 h-3.5" /> : saveState === "failed" && <CloudOff className="w-3.5 h-3.5" />}
-            {t(saveState === "saved" ? "Saved" : saveState === "saving" ? "Saving…" : "Not saved yet - trying again")}
-          </span>
-          <span role="timer" className={cn("rounded-xl px-4 py-1.5 text-xl font-bold tabular-nums", timeLeft < 60 ? "bg-red-600 text-white" : timeLeft < 300 ? "bg-amber-100 text-amber-900" : "bg-slate-900 text-white")}>
-            {clock(timeLeft)}
-          </span>
-        </div>
+        <span role="timer" className={cn("shrink-0 rounded-xl px-3 md:px-4 py-1.5 text-lg md:text-xl font-bold tabular-nums", timeLeft < 60 ? "bg-red-600 text-white" : timeLeft < 300 ? "bg-amber-100 text-amber-900" : "bg-slate-900 text-white")}>
+          {clock(timeLeft)}
+        </span>
       </div>
 
       <Card className="border-0 shadow-sm rounded-2xl">
-        <CardContent className="space-y-6 p-6 md:p-8">
+        <CardContent className="space-y-5 p-4 md:space-y-6 md:p-8">
           <div className="space-y-4">
             <p className="text-sm font-semibold text-primary">{t("Question {n} of {total}", { n: current + 1, total: session.questions.length })}</p>
-            <h2 className="text-xl font-bold leading-relaxed"><MathText text={q.questionText} /></h2>
+            <h2 className="text-lg md:text-xl font-bold leading-relaxed"><MathText text={q.questionText} /></h2>
             <QuestionImage id={q.imageId} alt={t("Picture for the question")} />
           </div>
-          <div role="radiogroup" aria-label={t("Options")} className="grid gap-3">
+          <div role="radiogroup" aria-label={t("Options")} className="grid gap-2.5 md:gap-3">
             {OPTIONS.map((option) => {
               const selected = chosen === option;
               const correct = revealed && q.correctAnswer === option;
@@ -184,7 +220,7 @@ export default function AttemptPage() {
                 <button
                   key={option} type="button" role="radio" aria-checked={selected} disabled={revealed} onClick={() => select(option)}
                   className={cn(
-                    "flex items-center gap-4 rounded-xl border-2 p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "flex min-h-14 items-center gap-3 md:gap-4 rounded-xl border-2 p-3 md:p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     correct ? "border-emerald-500 bg-emerald-50"
                     : revealed && selected ? "border-red-500 bg-red-50"
                     : selected ? "border-primary bg-primary/10"
@@ -192,14 +228,14 @@ export default function AttemptPage() {
                   )}
                 >
                   <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border font-bold", selected && !revealed && "border-primary bg-primary text-white")}>{option}</span>
-                  <span className="flex-1"><MathText text={q[`option${option}`]} /></span>
+                  <span className="min-w-0 flex-1 break-words"><MathText text={q[`option${option}`]} /></span>
                   {correct ? <Check className="w-5 h-5 text-emerald-600" /> : revealed && selected && <X className="w-5 h-5 text-red-600" />}
                 </button>
               );
             })}
           </div>
           {revealed && (
-            <div role="status" className={cn("space-y-1 rounded-xl p-4 text-sm", chosen === q.correctAnswer ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900")}>
+            <div ref={feedbackRef} role="status" className={cn("scroll-mb-24 space-y-1 rounded-xl p-4 text-sm", chosen === q.correctAnswer ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900")}>
               <p className="font-bold">
                 {chosen === q.correctAnswer ? t("Excellent Work!") : <>{t("Incorrect Option")} · {t("Correct Answer is")} {q.correctAnswer}</>}
               </p>
@@ -209,37 +245,40 @@ export default function AttemptPage() {
         </CardContent>
       </Card>
 
-      <div className="flex items-center gap-3">
-        <Button variant="outline" size="lg" className="rounded-xl" onClick={() => setCurrent(current - 1)} disabled={current === 0}>
-          <ChevronLeft className="mr-1 w-5 h-5" /> {t("Previous")}
+      {/* On phones this bar stays at the bottom edge and holds either Next or, on the last question, Submit. */}
+      <div className="flex items-center gap-2 md:gap-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:border-t max-md:bg-white max-md:px-4 max-md:pt-2.5 max-md:pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+        <Button variant="outline" size="lg" className="rounded-xl max-md:h-12 max-md:w-12 max-md:px-0" onClick={() => goTo(current - 1)} disabled={current === 0}>
+          <ChevronLeft className="w-5 h-5 md:mr-1" /> <span className="max-md:sr-only">{t("Previous")}</span>
         </Button>
-        <Button size="lg" className="flex-1 rounded-xl" onClick={() => setCurrent(current + 1)} disabled={last}>
+        <Button variant="outline" size="lg" className="h-12 gap-2 rounded-xl px-4 tabular-nums md:hidden" aria-haspopup="dialog" aria-label={t("Questions")} onClick={() => setListOpen(true)}>
+          <LayoutGrid className="w-4 h-4" /> {current + 1}/{session.questions.length}
+        </Button>
+        <Button size="lg" className={cn("flex-1 rounded-xl max-md:h-12", last && "max-md:hidden")} onClick={() => goTo(current + 1)} disabled={last}>
           {t("Next")} <ChevronRight className="ml-1 w-5 h-5" />
         </Button>
-        <Button size="lg" className={cn("rounded-xl", last ? "bg-orange-600 hover:bg-orange-700" : "bg-slate-700 hover:bg-slate-800")} onClick={() => setConfirming(true)}>
+        <Button size="lg" className={cn("rounded-xl max-md:h-12 max-md:flex-1", last ? "bg-orange-700 hover:bg-orange-800" : "bg-slate-700 hover:bg-slate-800 max-md:hidden")} onClick={() => setConfirming(true)}>
           {t("Submit")} <Send className="ml-2 w-4 h-4" />
         </Button>
       </div>
 
-      <nav aria-label={t("Questions")} className="flex flex-wrap gap-2 rounded-2xl bg-white p-5 shadow-sm">
-        {session.questions.map((x, i) => {
-          const answer = answers[x.id];
-          return (
-            <button
-              key={x.id} type="button" onClick={() => setCurrent(i)} aria-current={i === current ? "true" : undefined}
-              aria-label={`${t("Question {n}", { n: i + 1 })}: ${t(answer ? "Answered" : "Not answered")}`}
-              className={cn(
-                "h-9 w-9 rounded-lg border text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                answer && (!practice ? "border-primary bg-primary text-white" : answer === x.correctAnswer ? "border-emerald-600 bg-emerald-600 text-white" : "border-red-600 bg-red-600 text-white"),
-                i === current && "ring-2 ring-slate-900 ring-offset-2"
-              )}
-            >
-              {i + 1}
-            </button>
-          );
-        })}
+      <nav aria-label={t("Questions")} className="hidden flex-wrap gap-2 rounded-2xl bg-white p-5 shadow-sm md:flex">
+        {numbers}
         <p className="basis-full pt-1 text-xs text-muted-foreground">{t("Coloured numbers are answered. You can close this page and continue later while time remains.")}</p>
       </nav>
+
+      <Dialog open={listOpen} onOpenChange={setListOpen}>
+        <DialogContent className="md:hidden">
+          <DialogHeader>
+            <DialogTitle>{t("Questions")}</DialogTitle>
+            <DialogDescription>{t("{answered} of {total} answered", { answered: session.questions.length - blank, total: session.questions.length })}</DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-2.5 p-0.5">{numbers}</div>
+          <p className="text-xs text-muted-foreground">{t("Coloured numbers are answered. You can close this page and continue later while time remains.")}</p>
+          <Button size="lg" className="h-12 rounded-xl bg-orange-700 hover:bg-orange-800" onClick={() => { setListOpen(false); setConfirming(true); }}>
+            {t("Submit")} <Send className="ml-2 w-4 h-4" />
+          </Button>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent>

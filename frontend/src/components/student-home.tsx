@@ -63,7 +63,7 @@ export function StudentHomeSections() {
                     {t("{answered} of {total} answered", { answered: a.answered, total: a.totalQuestions })} · {t("Ends at {time}", { time: dayjs(a.endsAt).format("HH:mm") })}
                   </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-2 max-sm:ml-auto">
                   {a.mode === "PRACTICE" && <Button variant="ghost" size="sm" onClick={() => void discard(a.id)}>{t("Delete")}</Button>}
                   <Link href={`/student/attempt/${a.id}`}><Button size="sm">{t("Continue")}</Button></Link>
                 </div>
@@ -111,12 +111,14 @@ export function StudentHomeSections() {
 
       {home.subjects.length > 0 && (
         <Section title="Practise by subject">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="max-sm:divide-y sm:grid sm:gap-3 sm:grid-cols-2">
             {home.subjects.map((s) => (
-              <Link key={s.id} href={`/student/exam?subject=${s.id}`} className="rounded-xl border p-4 transition-shadow hover:shadow-md">
-                <p className="font-semibold">{t(s.name)}</p>
-                <p className="mb-2 text-xs text-muted-foreground">{t("{n} question(s)", { n: s.questionCount })}</p>
-                {s.pct === null ? <p className="text-xs text-muted-foreground">{t("You have not practised this subject yet.")}</p> : <PercentBar value={s.pct} />}
+              <Link key={s.id} href={`/student/exam?subject=${s.id}`} className="transition-shadow max-sm:flex max-sm:min-h-14 max-sm:items-center max-sm:justify-between max-sm:gap-3 max-sm:py-2.5 sm:rounded-xl sm:border sm:p-4 sm:hover:shadow-md">
+                <span className="min-w-0">
+                  <span className="block font-semibold">{t(s.name)}</span>
+                  <span className="block sm:mb-2 text-xs text-muted-foreground">{t("{n} question(s)", { n: s.questionCount })}</span>
+                </span>
+                {s.pct === null ? <p className="text-xs text-muted-foreground max-sm:max-w-32 max-sm:text-right">{t("Not practised yet")}</p> : <PercentBar value={s.pct} />}
               </Link>
             ))}
           </div>

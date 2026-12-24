@@ -46,7 +46,7 @@ export default function FeedbackPage() {
     return (
       <div className="max-w-lg mx-auto pt-10">
         <Card className="border-0 shadow-md">
-          <CardContent className="p-10 text-center">
+          <CardContent className="p-6 md:p-10 text-center">
             <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
               <CheckCircle2 className="w-8 h-8 text-green-600" />
             </div>
@@ -68,7 +68,7 @@ export default function FeedbackPage() {
   }
 
   return (
-    <div className="max-w-lg space-y-6">
+    <div className="max-w-lg space-y-5 md:space-y-6">
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <MessageSquare className="w-6 h-6" /> {t("Submit Feedback")}
@@ -79,11 +79,11 @@ export default function FeedbackPage() {
       </div>
 
       <Card className="border-0 shadow-sm">
-        <CardHeader className="pb-3">
+        <CardHeader className="p-4 pb-3 md:p-6 md:pb-3">
           <CardTitle className="text-base">{t("Your Feedback")}</CardTitle>
           <CardDescription>{t("All feedback is reviewed by the administration team.")}</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Quick prompts */}
             <div>
@@ -96,7 +96,7 @@ export default function FeedbackPage() {
                     key={prompt}
                     type="button"
                     onClick={() => setMessage(t(prompt))}
-                    className="text-xs px-3 py-1.5 rounded-full border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors"
+                    className="tap text-left text-xs px-3.5 py-1.5 rounded-full border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors"
                   >
                     {t(prompt)}
                   </button>
@@ -105,7 +105,7 @@ export default function FeedbackPage() {
             </div>
 
             {/* Textarea */}
-            <div className="relative">
+            <div>
               <textarea
                 className="w-full border rounded-xl px-4 py-3 text-sm bg-background resize-none focus:outline-none focus:ring-2 focus:ring-ring min-h-[140px]"
                 placeholder={t("Write your feedback here… Be specific so we can improve.")}
@@ -115,7 +115,7 @@ export default function FeedbackPage() {
                 minLength={5}
                 maxLength={1000}
               />
-              <span className="absolute bottom-3 right-3 text-xs text-muted-foreground">
+              <span className="block text-right text-xs text-muted-foreground">
                 {message.length}/1000
               </span>
             </div>

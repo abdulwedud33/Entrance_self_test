@@ -51,8 +51,8 @@ export default function AdminsPage() {
   );
 
   return (
-    <div className="space-y-6 p-6">
-      <h1 className="flex items-center gap-3 text-3xl font-extrabold tracking-tight"><ShieldCheck className="w-8 h-8 text-primary" /> {t("Administrators")}</h1>
+    <div className="space-y-5 md:space-y-6">
+      <h1 className="flex items-center gap-2 md:gap-3 text-2xl md:text-3xl font-extrabold tracking-tight"><ShieldCheck className="w-6 h-6 md:w-8 md:h-8 shrink-0 text-primary" /> {t("Administrators")}</h1>
       <Section title="Administrators" hint="Administrators can see and change everything in the system.">
         <Table head={["Full Name", "Username", "Status", ""]}>
           {admins.map((a) => (

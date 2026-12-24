@@ -9,10 +9,12 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toaster";
-import { UserPlus, Trash2, Search, Users, FlaskConical, Globe, Eye, Pencil } from "lucide-react";
+import { UserPlus, Trash2, Users, FlaskConical, Globe, Eye, Pencil } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Table } from "@/components/analysis";
+import { SearchInput } from "@/components/filter-bar";
 import { AccountActions, AccountStatus } from "@/components/account-actions";
 import { ImportDialog } from "@/components/import-dialog";
 import { useI18n } from "@/hooks/use-i18n";
@@ -143,89 +145,71 @@ export default function StudentsPage() {
     const visibleStudents = filteredStudents(stream);
 
     return visibleStudents.length === 0 ? (
-      <div className="p-20 text-center">
+      <div className="py-12 md:p-20 text-center">
         <Users className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
         <p className="text-muted-foreground font-medium">{t("No students found in this stream.")}</p>
       </div>
     ) : (
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left text-muted-foreground border-b bg-muted/30">
-              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px]">{t("Full Name")}</th>
-              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px]">{t("Student ID")}</th>
-              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px]">{t("Gender")}</th>
-              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px]">{t("Section")}</th>
-              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px]">{t("Status")}</th>
-              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[10px] w-16 text-right">{t("Actions")}</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {visibleStudents.map((student) => (
-              <tr key={student.id} className="hover:bg-muted/30 transition-colors group">
-                <td className="px-6 py-4">
-                  <div className="flex items-center gap-4">
-                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold flex-shrink-0 shadow-sm ${
-                      student.stream === "NATURAL_SCIENCE" ? "bg-emerald-500" : "bg-blue-500"
-                    }`}>
-                      {student.fullName[0]}
-                    </div>
-                    <div>
-                      <div className="font-bold text-base">{student.fullName}</div>
-                      <div className="text-xs text-muted-foreground">@{student.user?.username}</div>
-                    </div>
-                  </div>
-                </td>
-                <td className="px-6 py-4">
-                  <Badge variant="outline" className="font-mono text-[10px] py-0 px-2 rounded-sm border-muted-foreground/20">
-                    {student.studentId}
-                  </Badge>
-                </td>
-                <td className="px-6 py-4">
-                  <span className="text-muted-foreground font-medium">{t(student.gender)}</span>
-                </td>
-                <td className="px-6 py-4">{student.classSection ?? "—"}</td>
-                <td className="px-6 py-4"><AccountStatus account={student.user} /></td>
-                <td className="px-6 py-4 text-right flex items-center justify-end gap-1">
-                  <Link href={`/admin/students/${student.id}`}>
-                    <Button variant="outline" size="sm" className="rounded-full h-8 px-3 text-xs">
-                      <Eye className="w-3.5 h-3.5 mr-1" /> {t("View")}
-                    </Button>
-                  </Link>
-                  <Button variant="ghost" size="icon" title={t("Edit")} aria-label={t("Edit")} onClick={() => openEditDialog(student)}><Pencil className="w-4 h-4" /></Button>
-                  <AccountActions account={student.user} name={student.fullName} onChanged={fetchData} />
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    title={t("Delete")}
-                    aria-label={t("Delete")}
-                    onClick={() => handleDelete(student.id, student.fullName)}
-                    className="text-muted-foreground hover:text-red-500 hover:bg-red-50 h-8 w-8"
-                  >
-                    <Trash2 className="w-4 h-4" />
+      <Table head={["Full Name", "Student ID", "Gender", "Section", "Status", "Actions"]}>
+        {visibleStudents.map((student) => (
+          <tr key={student.id}>
+            <td>
+              <div className="flex items-center gap-3 md:gap-4">
+                <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold flex-shrink-0 ${
+                  student.stream === "NATURAL_SCIENCE" ? "bg-emerald-700" : "bg-blue-600"
+                }`}>
+                  {student.fullName[0]}
+                </div>
+                <div className="min-w-0">
+                  <div className="font-bold text-base leading-tight">{student.fullName}</div>
+                  <div className="text-xs text-muted-foreground">@{student.user?.username}</div>
+                </div>
+              </div>
+            </td>
+            <td className="font-mono text-xs">{student.studentId}</td>
+            <td>{t(student.gender)}</td>
+            <td>{student.classSection ?? "—"}</td>
+            <td><AccountStatus account={student.user} /></td>
+            <td className="max-md:col-span-2">
+              <div className="flex max-md:flex-wrap items-center gap-1">
+                <Link href={`/admin/students/${student.id}`} className="max-md:mr-auto">
+                  <Button variant="outline" size="sm" className="rounded-full px-4 text-xs">
+                    <Eye className="w-3.5 h-3.5 mr-1" /> {t("View")}
                   </Button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                </Link>
+                <Button variant="ghost" size="icon" title={t("Edit")} aria-label={t("Edit")} onClick={() => openEditDialog(student)}><Pencil className="w-4 h-4" /></Button>
+                <AccountActions account={student.user} name={student.fullName} onChanged={fetchData} />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  title={t("Delete")}
+                  aria-label={t("Delete")}
+                  onClick={() => handleDelete(student.id, student.fullName)}
+                  className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              </div>
+            </td>
+          </tr>
+        ))}
+      </Table>
     );
   };
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-5 md:space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold flex items-center gap-2 tracking-tight">
-            <Users className="w-8 h-8 text-primary" /> {t("Students")}
+          <h1 className="text-2xl md:text-3xl font-extrabold flex items-center gap-2 tracking-tight">
+            <Users className="w-6 h-6 md:w-8 md:h-8 shrink-0 text-primary" /> {t("Students")}
           </h1>
           <p className="text-muted-foreground text-sm mt-2">
             {tabCounts.NATURAL_SCIENCE + tabCounts.SOCIAL_SCIENCE} {t("registered students across all streams")}
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 max-sm:w-full [&>button]:max-sm:flex-1">
           <ImportDialog
             title="Import students from CSV"
             template={TEMPLATE}
@@ -234,14 +218,14 @@ export default function StudentsPage() {
             onImport={adminApi.importStudents}
             onDone={fetchData}
           />
-          <Button className="gap-2 px-6 rounded-xl shadow-lg shadow-primary/20" onClick={openAddDialog}>
+          <Button className="gap-2 px-4 md:px-6 rounded-xl" onClick={openAddDialog}>
             <UserPlus className="w-4 h-4" /> {t("Add Student")}
           </Button>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogContent className="sm:max-w-xl">
             <DialogHeader>
-              <DialogTitle className="text-2xl font-bold">{t(editing ? "Edit student" : "Add New Student")}</DialogTitle>
+              <DialogTitle className="text-xl md:text-2xl font-bold">{t(editing ? "Edit student" : "Add New Student")}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSave} className="space-y-5 mt-4">
               <div className="grid grid-cols-2 gap-4">
@@ -314,15 +298,12 @@ export default function StudentsPage() {
         </Dialog>
       </div>
 
-      <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input placeholder={t("Search name or ID…")} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 bg-background/50 backdrop-blur-sm rounded-xl" />
-      </div>
+      <SearchInput value={search} onChange={setSearch} placeholder="Search name or ID…" className="md:max-w-sm" />
 
       <Tabs value={activeStream} onValueChange={(value) => setActiveStream(value as Stream)} className="space-y-5">
         <TabsList className="w-full justify-start bg-slate-100/80 p-1 rounded-2xl">
           {STREAMS.map((stream) => (
-            <TabsTrigger key={stream.value} value={stream.value} className="gap-2 rounded-xl px-4 py-2">
+            <TabsTrigger key={stream.value} value={stream.value} className="gap-2 rounded-xl px-2 md:px-4 py-2 max-md:flex-1 leading-tight">
               {t(stream.label)} ({tabCounts[stream.value]})
             </TabsTrigger>
           ))}
@@ -330,7 +311,7 @@ export default function StudentsPage() {
 
         {STREAMS.map((stream) => (
           <TabsContent key={stream.value} value={stream.value} className="space-y-4">
-            <Card className="border-0 shadow-sm rounded-[1.75rem] overflow-hidden bg-white">
+            <Card className="max-md:hidden border-0 shadow-sm rounded-[1.75rem] overflow-hidden bg-white">
               <div className={`h-2 bg-gradient-to-r ${stream.tone}`} />
               <CardContent className="p-6">
                 <div className="flex items-start justify-between gap-4 flex-wrap">
@@ -350,10 +331,10 @@ export default function StudentsPage() {
               </CardContent>
             </Card>
 
-            <Card className="border shadow-none overflow-hidden rounded-[1.75rem]">
-              <CardContent className="p-0">
+            <Card className="border shadow-none rounded-2xl">
+              <CardContent className="p-4 md:p-6">
                 {loading ? (
-                  <div className="p-20 text-center text-muted-foreground animate-pulse">{t("Loading student records…")}</div>
+                  <div className="py-12 md:p-20 text-center text-muted-foreground animate-pulse">{t("Loading student records…")}</div>
                 ) : (
                   renderStudentsTable(stream.value)
                 )}

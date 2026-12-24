@@ -8,9 +8,10 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toaster";
-import { Bookmark, Pencil, Plus, Trash2, Search, FlaskConical, Globe } from "lucide-react";
+import { Bookmark, Pencil, Plus, Trash2, FlaskConical, Globe } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { SearchInput } from "@/components/filter-bar";
 import { useI18n } from "@/hooks/use-i18n";
 
 export default function SubjectsPage() {
@@ -91,24 +92,24 @@ export default function SubjectsPage() {
   );
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-5 md:space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold flex items-center gap-2 tracking-tight">
-            <Bookmark className="w-8 h-8 text-primary" /> {t("Subjects")}
+          <h1 className="text-2xl md:text-3xl font-extrabold flex items-center gap-2 tracking-tight">
+            <Bookmark className="w-6 h-6 md:w-8 md:h-8 shrink-0 text-primary" /> {t("Subjects")}
           </h1>
           <p className="text-muted-foreground text-sm mt-2">{t("Manage curriculum subjects for each stream")}</p>
         </div>
 
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button className="gap-2 px-6 shadow-lg shadow-primary/20">
+            <Button className="gap-2 px-6 rounded-xl max-sm:w-full">
               <Plus className="w-4 h-4" /> {t("Add Subject")}
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle className="text-2xl font-bold">{t("New Subject")}</DialogTitle>
+              <DialogTitle className="text-xl md:text-2xl font-bold">{t("New Subject")}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleCreate} className="space-y-5 mt-4">
               <div className="space-y-2">
@@ -170,20 +171,12 @@ export default function SubjectsPage() {
         </Dialog>
       </div>
 
-      <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input 
-          placeholder={t("Filter by name or stream…")} 
-          value={search} 
-          onChange={(e) => setSearch(e.target.value)} 
-          className="pl-9 bg-background/50 backdrop-blur-sm rounded-xl" 
-        />
-      </div>
+      <SearchInput value={search} onChange={setSearch} placeholder="Filter by name or stream…" className="md:max-w-sm" />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 md:gap-6">
         {loading ? (
           Array(6).fill(0).map((_, i) => (
-            <div key={i} className="h-32 bg-muted/50 animate-pulse rounded-2xl" />
+            <div key={i} className="h-20 md:h-32 bg-muted/50 animate-pulse rounded-2xl" />
           ))
         ) : filtered.length === 0 ? (
           <div className="col-span-full py-20 text-center">
@@ -193,32 +186,32 @@ export default function SubjectsPage() {
         ) : (
           filtered.map((s) => (
             <Card key={s.id} className="border-0 shadow-sm hover:shadow-md transition-all duration-300 group overflow-hidden rounded-2xl">
-              <CardContent className="p-6">
-                <div className="flex justify-between items-start">
+              <CardContent className="p-3 pl-4 md:p-6">
+                <div className="flex justify-between items-center md:items-start">
                   <div className="space-y-3">
-                    <div className="p-3 rounded-xl bg-primary/5 text-primary w-fit group-hover:scale-110 transition-transform duration-300">
+                    <div className="max-md:hidden p-3 rounded-xl bg-primary/5 text-primary w-fit group-hover:scale-110 transition-transform duration-300">
                       <Bookmark className="w-6 h-6" />
                     </div>
                     <div>
-                      <h3 className="text-xl font-bold tracking-tight">{t(s.name)}</h3>
-                      <div className="mt-2">
+                      <h3 className="text-base md:text-xl font-bold tracking-tight">{t(s.name)}</h3>
+                      <div className="mt-1 md:mt-2 w-fit">
                         {s.type === "SHARED" ? (
-                          <Badge variant="secondary" className="bg-amber-50 text-amber-700 border-amber-100 flex gap-1 items-center px-3">
+                          <Badge variant="secondary" className="bg-amber-50 text-amber-800 border-amber-100 flex gap-1 items-center px-3">
                             {t("Shared")}
                           </Badge>
                         ) : s.stream === "NATURAL_SCIENCE" ? (
-                          <Badge variant="secondary" className="bg-emerald-50 text-emerald-600 border- emerald-100 flex gap-1 items-center px-3">
+                          <Badge variant="secondary" className="bg-emerald-50 text-emerald-800 border-emerald-100 flex gap-1 items-center px-3">
                             <FlaskConical className="w-3 h-3" /> {t("Natural Science")}
                           </Badge>
                         ) : (
-                          <Badge variant="secondary" className="bg-blue-50 text-blue-600 border-blue-100 flex gap-1 items-center px-3">
+                          <Badge variant="secondary" className="bg-blue-50 text-blue-800 border-blue-100 flex gap-1 items-center px-3">
                             <Globe className="w-3 h-3" /> {t("Social Science")}
                           </Badge>
                         )}
                       </div>
                     </div>
                   </div>
-                  <div className="flex">
+                  <div className="flex shrink-0">
                     <Button variant="ghost" size="icon" title={t("Rename")} aria-label={t("Rename")} onClick={() => void handleRename(s)}><Pencil className="w-4 h-4" /></Button>
                     <Button
                       variant="ghost"

@@ -30,9 +30,9 @@ export function AttemptReviewView({ review, forStudent }: { review: AttemptRevie
     <div className="space-y-5">
       <Card className="border-0 shadow-sm rounded-2xl overflow-hidden">
         <div className={cn("h-1.5", review.passed ? "bg-emerald-500" : "bg-red-500")} />
-        <CardContent className="p-6 flex flex-wrap items-center gap-x-10 gap-y-5">
+        <CardContent className="p-4 md:p-6 flex flex-wrap items-center gap-x-10 gap-y-4 md:gap-y-5">
           <div>
-            <p className={cn("text-5xl font-extrabold tabular-nums", review.passed ? "text-emerald-600" : "text-red-600")}>{review.percentage}%</p>
+            <p className={cn("text-4xl md:text-5xl font-extrabold tabular-nums", review.passed ? "text-emerald-600" : "text-red-600")}>{review.percentage}%</p>
             {review.marks !== null && (
               <p className="mt-1 text-sm font-semibold">{t("{marks} of {total} marks", { marks: review.marks, total: review.totalMarks ?? 0 })}</p>
             )}
@@ -53,7 +53,7 @@ export function AttemptReviewView({ review, forStudent }: { review: AttemptRevie
               <p className="text-sm text-muted-foreground">{t("Time used: {m} min {s} s", { m: Math.floor(seconds / 60), s: seconds % 60 })}</p>
             )}
           </div>
-          <dl className="flex gap-6 text-center">
+          <dl className="flex gap-6 text-center max-sm:w-full max-sm:justify-around max-sm:border-t max-sm:pt-3">
             {figures.map((f) => (
               <div key={f.label} className="flex flex-col-reverse">
                 <dt className="text-xs text-muted-foreground">{t(f.label)}</dt>
@@ -85,7 +85,7 @@ export function AttemptReviewView({ review, forStudent }: { review: AttemptRevie
       )}
       {review.questions.map((q, index) => (
         <Card key={q.id} className="border-0 shadow-sm rounded-2xl">
-          <CardContent className="p-5 space-y-3">
+          <CardContent className="p-4 md:p-5 space-y-3">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="mr-1 font-bold text-muted-foreground">{index + 1}.</span>
               <Badge variant="outline" className={cn("border-transparent", q.isCorrect ? "bg-emerald-100 text-emerald-800" : q.selected ? "bg-red-100 text-red-800" : "bg-slate-100 text-slate-600")}>
@@ -102,11 +102,11 @@ export function AttemptReviewView({ review, forStudent }: { review: AttemptRevie
                 const correct = q.correct === option;
                 const chosen = q.selected === option;
                 return (
-                  <li key={option} className={cn("flex items-center gap-3 rounded-xl border px-4 py-2.5 text-sm", correct ? "border-emerald-300 bg-emerald-50" : chosen && "border-red-300 bg-red-50")}>
+                  <li key={option} className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border px-3 md:px-4 py-2.5 text-sm", correct ? "border-emerald-300 bg-emerald-50" : chosen && "border-red-300 bg-red-50")}>
                     <span className="font-bold">{option}.</span>
-                    <span className="flex-1"><MathText text={q[`option${option}`]} /></span>
+                    <span className="min-w-0 flex-1 break-words"><MathText text={q[`option${option}`]} /></span>
                     {(correct || chosen) && (
-                      <span className={cn("flex shrink-0 items-center gap-1 text-xs font-semibold", correct ? "text-emerald-700" : "text-red-700")}>
+                      <span className={cn("flex shrink-0 items-center gap-1 text-xs font-semibold max-sm:basis-full max-sm:pl-6", correct ? "text-emerald-700" : "text-red-700")}>
                         {correct ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}
                         {[chosen && (forStudent ? t("your answer") : t("student's answer")), correct && t("correct answer")].filter(Boolean).join(" · ")}
                       </span>

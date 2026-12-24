@@ -21,11 +21,11 @@ export function StaffAttempt({ base }: { base: string }) {
 
   return (
     <div className="max-w-4xl space-y-5">
-      <Button variant="ghost" className="gap-2" onClick={() => router.back()}><ArrowLeft className="w-4 h-4" /> {t("Back")}</Button>
+      <Button variant="ghost" className="gap-2 max-md:-ml-3" onClick={() => router.back()}><ArrowLeft className="w-4 h-4" /> {t("Back")}</Button>
       {error ? <p className="text-destructive">{t(error)}</p> : !review ? <p className="animate-pulse text-muted-foreground">{t("Loading…")}</p> : (
         <>
           <p>
-            <Link href={`${base}/students/${review.student.id}`} className="text-lg font-bold text-primary hover:underline">{review.student.fullName}</Link>
+            <Link href={`${base}/students/${review.student.id}`} className="tap inline-flex items-center text-lg font-bold text-primary hover:underline">{review.student.fullName}</Link>
             <span className="ml-2 text-sm text-muted-foreground">{[review.student.studentId, review.student.classSection].filter(Boolean).join(" · ")}</span>
           </p>
           <AttemptReviewView review={review} />
