@@ -1,4 +1,6 @@
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+// Same address as the site (next.config.ts forwards it to the backend): iPhones block
+// the sign-in cookie when it comes from another domain.
+const BASE_URL = "/api";
 
 interface FetchOptions extends Omit<RequestInit, "body"> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
