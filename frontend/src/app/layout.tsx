@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "@/hooks/use-auth";
+import { PortalFrame } from "@/components/portal-frame";
 import { ConfirmProvider } from "@/hooks/use-confirm";
 import { InstallListener } from "@/components/install-app";
 import { I18nProvider } from "@/hooks/use-i18n";
@@ -52,7 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <ThemeProvider>
           <I18nProvider initialLang={lang}>
             <ConfirmProvider>
-              <AuthProvider>{children}</AuthProvider>
+              <AuthProvider><PortalFrame>{children}</PortalFrame></AuthProvider>
             </ConfirmProvider>
             <Toaster />
             <InstallListener />

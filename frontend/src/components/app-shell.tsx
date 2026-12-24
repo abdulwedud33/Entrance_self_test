@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { LogOut, LucideIcon, Menu } from "lucide-react";
@@ -27,7 +27,7 @@ export interface NavItem {
   tab?: string;
 }
 
-interface AppShellProps {
+export interface AppShellProps {
   role: "STUDENT" | "INSTRUCTOR" | "ADMIN";
   /** Name of the portal, under the school name. */
   portal: string;
@@ -56,6 +56,10 @@ export function AppShell({
   useEffect(() => {
     if (!loading && user?.role !== role) router.push("/login");
   }, [user, loading, router, role]);
+
+  // The page scrolls inside <main>, which stays when the page changes.
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => { mainRef.current?.scrollTo(0, 0); }, [pathname]);
 
   if (loading || !user) {
     return (
@@ -143,7 +147,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className={cn("flex-1 min-h-0 overflow-auto flex flex-col", mainClassName)}>
+        <main ref={mainRef} className={cn("flex-1 min-h-0 overflow-auto flex flex-col", mainClassName)}>
           <div className={cn("w-full mx-auto grow shrink-0", contentClassName)}>{children}</div>
           <SiteFooter className={focus ? "max-md:hidden" : undefined} />
         </main>
