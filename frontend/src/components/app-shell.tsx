@@ -83,17 +83,14 @@ export function AppShell({
           <p className="text-xs text-muted-foreground">{t(roleLabel)}</p>
         </div>
       </div>
-      <div className="space-y-1">
-        <ThemeToggle />
-        <Button
-          variant="ghost"
-          className="w-full justify-start gap-3 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-700 dark:hover:text-red-300 rounded-xl font-bold text-xs"
-          onClick={logout}
-        >
-          <LogOut className="w-4 h-4" />
-          {t("SIGN OUT")}
-        </Button>
-      </div>
+      <Button
+        variant="ghost"
+        className="w-full justify-start gap-3 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-700 dark:hover:text-red-300 rounded-xl font-bold text-xs"
+        onClick={logout}
+      >
+        <LogOut className="w-4 h-4" />
+        {t("SIGN OUT")}
+      </Button>
     </>
   );
 
@@ -129,11 +126,11 @@ export function AppShell({
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0 h-dvh overflow-hidden">
-        <header className={cn("safe-top shrink-0 bg-card border-b px-4 lg:px-8 py-1.5 lg:py-2 flex items-center gap-2.5 z-10", focus && "max-md:hidden")}>
-          <Logo className="w-8 h-8 lg:hidden" />
-          <span className="min-w-0 line-clamp-2 text-[13px] font-bold leading-tight tracking-tight lg:hidden">{t(SCHOOL_NAME)}</span>
-          <div className="ml-auto flex items-center gap-1.5">
-            <ThemeToggle compact className="max-lg:hidden" />
+        <header className={cn("safe-top shrink-0 bg-card border-b px-4 lg:px-8 py-0.5 lg:py-2 flex items-center gap-2 lg:gap-2.5 z-10", focus && "max-md:hidden")}>
+          <Logo className="w-7 h-7 lg:hidden" />
+          <span className="min-w-0 line-clamp-3 text-[10px] sm:text-xs font-bold leading-tight tracking-tight lg:hidden">{t(SCHOOL_NAME)}</span>
+          <div className="ml-auto flex shrink-0 items-center gap-0.5 lg:gap-1.5">
+            <ThemeToggle />
             <LanguageSwitcher compact />
           </div>
         </header>
