@@ -9,10 +9,11 @@ import { Event, ExamAttempt, examApi, Progress, studentApi, StudentHome } from "
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toaster";
 import { PercentBar, RemarkList, ROW_LINK, Section, StatStrip } from "@/components/analysis";
-import { BOXES, DashboardLoading, LastResults, NextBox, RingCard, WeakTopics } from "@/components/dashboard";
+import { BOXES, LastResults, NextBox, RingCard, WeakTopics } from "@/components/dashboard";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 import { percent } from "@/lib/utils";
+import { StudentHomeBones } from "@/components/skeletons";
 dayjs.extend(relativeTime);
 
 const PASS_PERCENT = 50;
@@ -68,7 +69,7 @@ export function StudentHomeSections() {
     }
   };
 
-  if (!home || !progress) return <DashboardLoading />;
+  if (!home || !progress) return <StudentHomeBones />;
 
   const examFacts = (e: Exam) => [
     t(e.subject.name), t("{n} question(s)", { n: e.questionCount }), t("{n} minutes", { n: e.durationMins }), t("{n} marks", { n: e.totalMarks }),

@@ -15,6 +15,7 @@ import { InstallApp } from "@/components/install-app";
 import { SiteFooter } from "@/components/contact-us";
 import { SCHOOL_NAME } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
+import { Bone, PageSkeleton } from "@/components/skeletons";
 
 export interface NavItem {
   href: string;
@@ -38,12 +39,14 @@ export interface AppShellProps {
   contentClassName: string;
   /** Hides the menus on small screens, for a running exam. */
   focus?: boolean;
+  /** It is not known yet whose menu this is: grey bars stand for its words. */
+  unknown?: boolean;
   children: React.ReactNode;
 }
 
 /** Sidebar on wide screens; slim header and bottom tab bar on phones and tablets. */
 export function AppShell({
-  role, portal, roleLabel, nav, mainClassName, contentClassName, focus, children,
+  role, portal, roleLabel, nav, mainClassName, contentClassName, focus, unknown, children,
 }: AppShellProps) {
   const { t } = useI18n();
   const { user, loading, logout } = useAuth();
@@ -59,19 +62,16 @@ export function AppShell({
   const mainRef = useRef<HTMLElement>(null);
   useEffect(() => { mainRef.current?.scrollTo(0, 0); }, [pathname]);
 
-  if (loading || !user) {
-    return (
-      <div className="min-h-dvh flex items-center justify-center bg-background">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-      </div>
-    );
-  }
-
   const isActive = ({ href, exact }: NavItem) => (exact ? pathname === href : pathname.startsWith(href));
   const tabs = nav.filter((item) => item.tab);
   const rest = nav.filter((item) => !item.tab);
   const groups = [...new Set(nav.map((item) => item.group))];
-  const name = user.student?.fullName ?? user.fullName ?? user.username;
+  // The menu is the same for everyone in a portal, so it shows before the user is known.
+  const ready = !loading && user;
+  const name = user?.student?.fullName ?? user?.fullName ?? user?.username;
+  const word = (text?: string) => (unknown ? <Bone className="w-10 lg:w-24" /> : t(text));
+  const icon = (item: NavItem, className: string, strokeWidth?: number) =>
+    unknown ? <Bone className={cn(className, "shrink-0")} /> : <item.icon className={cn(className, "shrink-0")} strokeWidth={strokeWidth} />;
   const tabStyle = (active: boolean) => cn(
     "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-[11px] font-semibold leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
     active ? "text-primary" : "text-muted-foreground"
@@ -81,11 +81,11 @@ export function AppShell({
     <>
       <div className="flex items-center gap-3 px-3 py-2 mb-2">
         <div className="w-9 h-9 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary text-sm font-bold">
-          {name[0]?.toUpperCase()}
+          {name?.[0]?.toUpperCase()}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-bold truncate">{name}</p>
-          <p className="text-xs text-muted-foreground">{t(roleLabel)}</p>
+          <p className="text-sm font-bold truncate">{name ?? <Bone className="w-28" />}</p>
+          <p className="text-xs text-muted-foreground">{word(roleLabel)}</p>
         </div>
       </div>
       <Button
@@ -106,13 +106,13 @@ export function AppShell({
           <Logo />
           <div>
             <p className="font-bold text-sm leading-tight">{t(SCHOOL_NAME)}</p>
-            <p className="text-xs font-semibold mt-1 text-primary">{t(portal)}</p>
+            <p className="text-xs font-semibold mt-1 text-primary">{word(portal)}</p>
           </div>
         </div>
         <nav aria-label={t("Menu")} className="flex-1 p-4 space-y-4 overflow-y-auto">
           {groups.map((group) => (
             <div key={group} role="group" aria-label={t(group)} className="space-y-1">
-              <p aria-hidden className="px-4 pb-0.5 text-xs font-semibold text-muted-foreground">{t(group)}</p>
+              <p aria-hidden className="px-4 pb-0.5 text-xs font-semibold text-muted-foreground">{word(group)}</p>
               {nav.filter((item) => item.group === group).map((item) => (
                 <Link
                   key={item.href}
@@ -125,8 +125,8 @@ export function AppShell({
                       : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                   )}
                 >
-                  <item.icon className="w-4 h-4 shrink-0" />
-                  {t(item.label)}
+                  {icon(item, "w-4 h-4")}
+                  {word(item.label)}
                 </Link>
               ))}
             </div>
@@ -146,7 +146,7 @@ export function AppShell({
         </header>
 
         <main ref={mainRef} className={cn("flex-1 min-h-0 overflow-auto flex flex-col", mainClassName)}>
-          <div className={cn("w-full mx-auto grow shrink-0", contentClassName)}>{children}</div>
+          <div className={cn("w-full mx-auto grow shrink-0", contentClassName)}>{ready ? children : <PageSkeleton />}</div>
           <SiteFooter className={focus ? "max-md:hidden" : undefined} />
         </main>
 
@@ -155,8 +155,8 @@ export function AppShell({
             <div className="mx-auto grid max-w-xl" style={{ gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0, 1fr))` }}>
               {tabs.map((item) => (
                 <Link key={item.href} href={item.href} aria-current={isActive(item) ? "page" : undefined} className={tabStyle(isActive(item))}>
-                  <item.icon className="w-5 h-5" strokeWidth={isActive(item) ? 2.5 : 2} />
-                  <span className="max-w-full truncate">{t(item.tab)}</span>
+                  {icon(item, "w-5 h-5", isActive(item) ? 2.5 : 2)}
+                  <span className="max-w-full truncate">{word(item.tab)}</span>
                 </Link>
               ))}
               <button type="button" aria-haspopup="dialog" onClick={() => setMenuOpen(true)} className={tabStyle(rest.some(isActive))}>

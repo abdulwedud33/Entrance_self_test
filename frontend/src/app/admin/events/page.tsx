@@ -12,6 +12,7 @@ import { Plus, Trash2 } from "lucide-react";
 import dayjs from "dayjs";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
+import { Bone, EventBones } from "@/components/skeletons";
 
 export default function EventsPage() {
   const { t } = useI18n();
@@ -70,7 +71,7 @@ export default function EventsPage() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold">{t("Events")}</h1>
-          <p className="text-muted-foreground text-sm mt-2">{events.length} {t("total events")}</p>
+          <p className="text-muted-foreground text-sm mt-2">{loading ? <Bone className="w-44" /> : <>{events.length} {t("total events")}</>}</p>
         </div>
 
         <Dialog open={open} onOpenChange={setOpen}>
@@ -109,7 +110,7 @@ export default function EventsPage() {
       </div>
 
       {loading ? (
-        <div className="p-8 text-center text-muted-foreground">{t("Loading…")}</div>
+        <EventBones />
       ) : events.length === 0 ? (
         <Card>
           <CardContent className="p-12 text-center">

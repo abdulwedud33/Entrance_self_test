@@ -14,6 +14,7 @@ import { OPTIONS } from "@/components/question-form";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, CloudOff, Flag, LayoutGrid, Send, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/hooks/use-i18n";
+import { PageSkeleton } from "@/components/skeletons";
 
 const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
@@ -171,7 +172,7 @@ export default function AttemptPage() {
       </div>
     );
   }
-  if (!session) return <div className="h-96 animate-pulse rounded-xl bg-muted" />;
+  if (!session) return <PageSkeleton />;
 
   const practice = session.mode === "PRACTICE";
   const q = session.questions[current];

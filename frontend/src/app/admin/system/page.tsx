@@ -8,6 +8,7 @@ import { useToast } from "@/components/ui/toaster";
 import { AlertTriangle, CheckCircle, Download,  } from "lucide-react";
 import dayjs from "dayjs";
 import { useI18n } from "@/hooks/use-i18n";
+import { CheckBones, RecordBones } from "@/components/skeletons";
 
 const RECORDS: { key: keyof SystemCheck["records"]; label: string }[] = [
   { key: "students", label: "Students" },
@@ -41,7 +42,7 @@ export default function SystemPage() {
     <div className="space-y-5 md:space-y-6">
       <h1 className="text-2xl font-bold">{t("System")}</h1>
       <Section title="System check">
-        {error ? <p className="text-destructive">{t(error)}</p> : !data ? <p className="animate-pulse text-muted-foreground">{t("Loading…")}</p> : (
+        {error ? <p className="text-destructive">{t(error)}</p> : !data ? <CheckBones /> : (
           <ul className="divide-y">
             {data.checks.map((check) => (
               <li key={check.name} className="flex items-start gap-3 py-3 text-sm">
@@ -57,7 +58,7 @@ export default function SystemPage() {
           </ul>
         )}
       </Section>
-      {data && (
+      {!data ? !error && <RecordBones /> : (
         <Section title="Records">
           <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {[

@@ -12,11 +12,12 @@ import { FilterBar } from "@/components/filter-bar";
 import { Download } from "lucide-react";
 import dayjs from "dayjs";
 import { useI18n } from "@/hooks/use-i18n";
+import { Bone, ResultRowBones } from "@/components/skeletons";
 
 /** Loads the sections, subjects and exams used by the filter lists. */
 export function useStaffFilters() {
-  const [filters, setFilters] = useState<StaffFilters>({ sections: [], subjects: [], exams: [] });
-  useEffect(() => { staffApi.filters().then(setFilters).catch(() => {}); }, []);
+  const [filters, setFilters] = useState<StaffFilters & { loading?: boolean }>({ sections: [], subjects: [], exams: [], loading: true });
+  useEffect(() => { staffApi.filters().then(setFilters).catch(() => setFilters({ sections: [], subjects: [], exams: [] })); }, []);
   return filters;
 }
 
@@ -95,9 +96,9 @@ export function ResultsBrowser({ base }: { base: string }) {
   };
 
   const figures = [
-    { label: "Attempts", value: data?.total },
-    { label: "Passed", value: data?.passed },
-    { label: "Average score", value: data && `${data.average}%` },
+    { label: "Attempts", value: data ? data.total : <Bone className="w-10" /> },
+    { label: "Passed", value: data ? data.passed : <Bone className="w-10" /> },
+    { label: "Average score", value: data ? `${data.average}%` : <Bone className="w-10" /> },
   ];
 
   return (
@@ -124,6 +125,7 @@ export function ResultsBrowser({ base }: { base: string }) {
           <option value="PRACTICE">{t("Practice Mode")}</option>
           <option value="SCHEDULED">{t("Scheduled exam")}</option>
         </NativeSelect>
+        {lists.loading && <><Bone className="h-10 w-40 rounded-lg" /><Bone className="h-10 w-32 rounded-lg" /><Bone className="h-10 w-64 rounded-lg" /></>}
         {lists.exams.length > 0 && (
           <NativeSelect value={filters.examId ?? ""} aria-label={t("Scheduled exam")} onChange={(e) => change({ examId: e.target.value })} className="md:max-w-52">
             <option value="">{t("All exams")}</option>
@@ -135,7 +137,7 @@ export function ResultsBrowser({ base }: { base: string }) {
       <Card className="rounded-xl">
         <CardContent className="p-4 md:p-5">
           {!data ? (
-            <p className="py-10 text-center text-muted-foreground animate-pulse">{t("Loading…")}</p>
+            <ResultRowBones />
           ) : data.items.length === 0 ? (
             <p className="py-10 text-center text-muted-foreground">{t("No results match your choice.")}</p>
           ) : (

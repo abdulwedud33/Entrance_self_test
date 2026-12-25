@@ -10,6 +10,7 @@ import { FilterBar } from "@/components/filter-bar";
 import { SectionSelect, StreamSelect, SubjectSelect, useStaffFilters } from "@/components/results-browser";
 import { Printer } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
+import { ReportsBones } from "@/components/skeletons";
 
 export function ReportsView() {
   const { t } = useI18n();
@@ -38,7 +39,7 @@ export function ReportsView() {
         <SectionSelect sections={lists.sections} value={filters.section} onChange={(section) => setFilters({ ...filters, section })} />
       </FilterBar>
 
-      {!data ? <p className="animate-pulse text-muted-foreground">{t("Loading…")}</p> : (
+      {!data ? <ReportsBones /> : (
         <>
           <div className="grid gap-5 2xl:grid-cols-2">
             <SubjectTable stats={data.subjects} title="Accuracy by subject" />

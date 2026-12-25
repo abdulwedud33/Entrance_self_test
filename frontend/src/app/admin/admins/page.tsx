@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/toaster";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/hooks/use-i18n";
+import { AdminRowBones } from "@/components/skeletons";
 
 const blank = { fullName: "", username: "", password: "" };
 
@@ -17,7 +18,7 @@ export default function AdminsPage() {
   const { t } = useI18n();
   const { user } = useAuth();
   const { toast } = useToast();
-  const [admins, setAdmins] = useState<Account[]>([]);
+  const [admins, setAdmins] = useState<Account[] | null>(null);
   const [form, setForm] = useState(blank);
   const [saving, setSaving] = useState(false);
 
@@ -53,7 +54,7 @@ export default function AdminsPage() {
     <div className="space-y-5 md:space-y-6">
       <h1 className="text-2xl font-bold">{t("Administrators")}</h1>
       <Section title="Administrators" hint="Administrators can see and change everything in the system.">
-        <Table head={["Full Name", "Username", "Status", ""]}>
+        {!admins ? <AdminRowBones /> : <Table head={["Full Name", "Username", "Status", ""]}>
           {admins.map((a) => (
             <tr key={a.id}>
               <td className="font-medium">{a.fullName ?? "—"}</td>
@@ -64,7 +65,7 @@ export default function AdminsPage() {
               </td>
             </tr>
           ))}
-        </Table>
+        </Table>}
       </Section>
       <Section title="Add an administrator">
         <form onSubmit={handleCreate} className="grid gap-4 md:grid-cols-3">

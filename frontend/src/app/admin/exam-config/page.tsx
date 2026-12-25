@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Section } from "@/components/analysis";
 import { useToast } from "@/components/ui/toaster";
 import { useI18n } from "@/hooks/use-i18n";
+import { PageSkeleton } from "@/components/skeletons";
 
 export default function ExamConfigPage() {
   const { t } = useI18n();
@@ -47,7 +48,7 @@ export default function ExamConfigPage() {
     }
   };
 
-  if (loading) return <div className="p-8 text-center text-muted-foreground animate-pulse">{t("Loading settings…")}</div>;
+  if (loading) return <PageSkeleton />;
 
   const password = (key: "naturalPassword" | "socialPassword", label: string, placeholder: string) => (
     <div className="space-y-2">

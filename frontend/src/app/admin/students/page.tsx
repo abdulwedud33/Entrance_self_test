@@ -18,6 +18,7 @@ import { AccountActions, AccountStatus } from "@/components/account-actions";
 import { ImportDialog } from "@/components/import-dialog";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
+import { Bone, StudentRowBones } from "@/components/skeletons";
 
 const STREAMS: { value: Stream; label: string }[] = [
   { value: "NATURAL_SCIENCE", label: "Natural Science" },
@@ -184,7 +185,7 @@ export default function StudentsPage() {
         <div>
           <h1 className="text-2xl font-bold">{t("Students")}</h1>
           <p className="text-muted-foreground text-sm mt-2">
-            {tabCounts.NATURAL_SCIENCE + tabCounts.SOCIAL_SCIENCE} {t("registered students across all streams")}
+            {loading ? <Bone className="w-44" /> : <>{tabCounts.NATURAL_SCIENCE + tabCounts.SOCIAL_SCIENCE} {t("registered students across all streams")}</>}
           </p>
         </div>
 
@@ -283,7 +284,7 @@ export default function StudentsPage() {
         <TabsList className="max-md:w-full">
           {STREAMS.map((stream) => (
             <TabsTrigger key={stream.value} value={stream.value} className="px-2 md:px-4 max-md:flex-1 leading-tight">
-              {t(stream.label)} ({tabCounts[stream.value]})
+              {t(stream.label)} <span className={loading ? "opacity-0" : undefined}>({tabCounts[stream.value]})</span>
             </TabsTrigger>
           ))}
         </TabsList>
@@ -293,7 +294,7 @@ export default function StudentsPage() {
             <Card className="border rounded-xl">
               <CardContent className="p-4 md:p-6">
                 {loading ? (
-                  <div className="py-12 md:p-20 text-center text-muted-foreground animate-pulse">{t("Loading student records…")}</div>
+                  <StudentRowBones />
                 ) : (
                   renderStudentsTable(stream.value)
                 )}

@@ -8,6 +8,7 @@ import { QuestionTools } from "@/components/question-form";
 import { QuestionList } from "@/components/question-list";
 import { ArrowLeft, ChevronRight, Home } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
+import { StreamBones, ToolBones } from "@/components/skeletons";
 
 const STREAMS: { value: Stream; title: string }[] = [
   { value: "NATURAL_SCIENCE", title: "Natural Science" },
@@ -64,7 +65,7 @@ export default function QuestionsPage() {
           <h1 className="text-2xl font-bold">{t("Questions")}</h1>
           <p className="text-muted-foreground font-medium mt-2">{t("Browse by stream, then subject, then questions.")}</p>
         </div>
-        {data && <QuestionTools subjects={subjects} subjectId={subject?.id} onSaved={load} />}
+        {data ? <QuestionTools subjects={subjects} subjectId={subject?.id} onSaved={load} /> : <ToolBones />}
       </div>
 
       <div className="flex items-center gap-3 flex-wrap">
@@ -86,7 +87,7 @@ export default function QuestionsPage() {
       </div>
 
       {!data ? (
-        <div className="h-72 bg-muted/30 animate-pulse rounded-xl" />
+        <StreamBones />
       ) : subject ? (
         <QuestionList
           key={subject.id} subjects={subjects} onChanged={load}

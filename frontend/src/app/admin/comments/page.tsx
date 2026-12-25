@@ -10,6 +10,7 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
+import { Bone, CommentBones } from "@/components/skeletons";
 dayjs.extend(relativeTime);
 
 export default function CommentsPage() {
@@ -40,11 +41,11 @@ export default function CommentsPage() {
     <div className="space-y-5 md:space-y-6">
       <div>
         <h1 className="text-2xl font-bold">{t("Student Feedback")}</h1>
-        <p className="text-muted-foreground text-sm mt-2">{comments.length} {t("feedback submissions")}</p>
+        <p className="text-muted-foreground text-sm mt-2">{loading ? <Bone className="w-44" /> : <>{comments.length} {t("feedback submissions")}</>}</p>
       </div>
 
       {loading ? (
-        <div className="p-8 text-center text-muted-foreground">{t("Loading…")}</div>
+        <CommentBones />
       ) : comments.length === 0 ? (
         <Card>
           <CardContent className="p-12 text-center">

@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { instructorApi, InstructorDashboardData, Reports, ResultPage, staffApi } from "@/lib/api";
 import { Empty, PercentBar, ROW_LINK, Section, StatStrip } from "@/components/analysis";
-import { BOXES, DashboardLoading, LastResults, NextBox, RingCard, WeakTopics } from "@/components/dashboard";
+import { BOXES, LastResults, NextBox, RingCard, WeakTopics } from "@/components/dashboard";
 import { MathText } from "@/components/math-text";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/hooks/use-i18n";
 import { percent } from "@/lib/utils";
+import { InstructorHomeBones } from "@/components/skeletons";
 
 export default function InstructorDashboard() {
   const { t } = useI18n();
@@ -22,7 +23,7 @@ export default function InstructorDashboard() {
   }, []);
 
   if (failed) return <p className="text-destructive">{t("Failed to load dashboard")}</p>;
-  if (!data) return <DashboardLoading />;
+  if (!data) return <InstructorHomeBones />;
 
   const { home: { instructor, stats, myQuestions }, results, reports } = data;
   const weak = reports.topics.filter((s) => s.pct < 50).slice(0, 4);

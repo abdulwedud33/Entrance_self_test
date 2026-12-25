@@ -308,7 +308,6 @@ export const am: Record<string, string> = {
   "Performance": "ውጤት",
   // Exam settings
   "Exam configuration updated successfully": "የፈተና ቅንብር በተሳካ ሁኔታ ተዘምኗል",
-  "Loading settings…": "ቅንብሮችን በመጫን ላይ…",
   "student attempt": "የተፈቀደ ደቂቃ",
   // Manage instructors
   "Failed to load data": "መረጃ መጫን አልተሳካም",
@@ -342,11 +341,9 @@ export const am: Record<string, string> = {
   "Min 6 characters": "ቢያንስ 6 ፊደላት",
   "Create Student Account": "የተማሪ መለያ ፍጠር",
   "Search name or ID…": "ስም ወይም መታወቂያ ይፈልጉ…",
-  "Loading student records…": "የተማሪዎችን መዝገብ በመጫን ላይ…",
   "Failed to load student": "ተማሪውን መጫን አልተሳካም",
   "Student account removed": "የተማሪው መለያ ተሰርዟል",
   "Could not delete student": "ተማሪውን መሰረዝ አልተቻለም",
-  "Loading student profile…": "የተማሪውን መገለጫ በመጫን ላይ…",
   "Student profile not found.": "የተማሪው መገለጫ አልተገኘም።",
   "Back to students": "ወደ ተማሪዎች ተመለስ",
   "Delete Student": "ተማሪውን ሰርዝ",
