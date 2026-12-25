@@ -345,20 +345,25 @@ export default function AttemptPage() {
         </CardContent>
       </Card>
 
-      {/* On phones this bar stays at the bottom edge and holds either Next or, on the last question, Submit. */}
-      <div className="flex items-center gap-2 md:gap-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:border-t max-md:bg-card max-md:px-4 max-md:pt-2.5 max-md:pb-[max(0.625rem,env(safe-area-inset-bottom))]">
-        <Button variant="outline" size="lg" className="rounded-lg max-md:h-12 max-md:w-12 max-md:px-0" onClick={() => goTo(current - 1)} disabled={current === 0}>
-          <ChevronLeft className="w-5 h-5 md:mr-1" /> <span className="max-md:sr-only">{t("Previous")}</span>
+      {/* Previous on the left, the question counter in the middle, Next on the right. The last question has Submit in place of Next. On phones the bar stays at the bottom edge. */}
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:border-t max-md:bg-card max-md:px-4 max-md:pt-2.5 max-md:pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+        <Button variant="outline" size="lg" className="justify-self-start rounded-lg max-md:h-12 max-md:px-3" onClick={() => goTo(current - 1)} disabled={current === 0}>
+          <ChevronLeft className="mr-1 w-5 h-5" /> {t("Back")}
         </Button>
-        <Button variant="outline" size="lg" className="h-12 gap-2 rounded-lg px-4 tabular-nums md:hidden" aria-haspopup="dialog" aria-label={t("Questions")} onClick={() => setListOpen(true)}>
+        <Button variant="ghost" size="lg" className="h-12 gap-2 rounded-lg px-2 tabular-nums md:hidden" aria-haspopup="dialog" aria-label={t("Questions")} onClick={() => setListOpen(true)}>
           <LayoutGrid className="w-4 h-4" /> {current + 1}/{session.questions.length}
         </Button>
-        <Button size="lg" className={cn("flex-1 rounded-lg max-md:h-12", last && "max-md:hidden")} onClick={() => goTo(current + 1)} disabled={last}>
-          {t("Next")} <ChevronRight className="ml-1 w-5 h-5" />
-        </Button>
-        <Button size="lg" className={cn("rounded-lg max-md:h-12 max-md:flex-1", !last && "max-md:hidden")} variant={last ? "default" : "outline"} onClick={() => setConfirming(true)}>
-          {t("Submit")} <Send className="ml-2 w-4 h-4" />
-        </Button>
+        <span className="hidden font-semibold tabular-nums md:block">{current + 1}/{session.questions.length}</span>
+        <div className="flex gap-3 justify-self-end">
+          <Button size="lg" className={cn("rounded-lg max-md:h-12 max-md:px-4", !last && "max-md:hidden")} variant={last ? "default" : "outline"} onClick={() => setConfirming(true)}>
+            {t("Submit")} <Send className="ml-2 w-4 h-4 max-md:hidden" />
+          </Button>
+          {!last && (
+            <Button size="lg" className="rounded-lg max-md:h-12 max-md:px-4" onClick={() => goTo(current + 1)}>
+              {t("Next")} <ChevronRight className="ml-1 w-5 h-5" />
+            </Button>
+          )}
+        </div>
       </div>
 
       <nav aria-label={t("Questions")} className="hidden flex-wrap gap-2 rounded-xl border bg-card p-5 md:flex">
