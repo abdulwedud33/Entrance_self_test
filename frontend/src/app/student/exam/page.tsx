@@ -1,80 +1,102 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { examApi, ExamMode, ExamSetup, Subject } from "@/lib/api";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import dayjs from "dayjs";
+import { examApi, ExamMode, ExamSetup, studentApi, StudentHome } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useToast } from "@/components/ui/toaster";
-import { ArrowRight, ChevronLeft, Loader2 } from "lucide-react";
+import {
+  ArrowRight, Atom, Book, Brain, Calculator, ChevronLeft, ChevronRight, Coins, FlaskConical, Globe, Landmark, Languages, Leaf,
+  Loader2, LucideIcon, Target, Timer,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/hooks/use-i18n";
 
-const MODES: { value: ExamMode; title: string; details: string }[] = [
+const MODES: { value: ExamMode; title: string; details: string; icon: LucideIcon }[] = [
   {
     value: "PRACTICE",
     title: "Practice Mode",
+    icon: Target,
     details: "See instant right or wrong feedback after each answer, including the correct answer when you miss one.",
   },
   {
     value: "EXAM",
     title: "Exam Mode",
+    icon: Timer,
     details: "No answers are revealed during the timed exam. Review your complete score and answers after submitting.",
   },
 ];
 const COUNTS = [10, 20, 30, 50];
 
-type SubjectWithCount = Subject & { questionCount: number };
+/** A picture for each usual subject, so it is found at a glance. */
+const ICONS: [RegExp, LucideIcon][] = [
+  [/math/i, Calculator], [/biology/i, Leaf], [/physics/i, Atom], [/chemistry/i, FlaskConical], [/english/i, Languages],
+  [/aptitude/i, Brain], [/geography/i, Globe], [/history/i, Landmark], [/economics/i, Coins],
+];
+function SubjectIcon({ name }: { name: string }) {
+  const Icon = ICONS.find(([pattern]) => pattern.test(name))?.[1] ?? Book;
+  return (
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary" aria-hidden>
+      <Icon className="h-5 w-5" />
+    </span>
+  );
+}
+
+const NOTICE = "flex min-h-14 items-center justify-between gap-3 rounded-xl bg-feature px-4 py-3 text-feature-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export default function ExamPage() {
   const { t } = useI18n();
   const { toast } = useToast();
   const router = useRouter();
-  const [subjects, setSubjects] = useState<SubjectWithCount[] | null>(null);
-  const [subject, setSubject] = useState<SubjectWithCount | null>(null);
+  // The chosen subject is part of the address, so the phone's back button returns to the list.
+  const subjectId = useSearchParams().get("subject");
+  const [home, setHome] = useState<StudentHome | null>(null);
   const [setup, setSetup] = useState<ExamSetup | null>(null);
   const [mode, setMode] = useState<ExamMode>("PRACTICE");
   const [year, setYear] = useState("");
   const [topic, setTopic] = useState("");
-  const [count, setCount] = useState("20");
+  const [count, setCount] = useState("");
   const [unseenFirst, setUnseenFirst] = useState(true);
   const [password, setPassword] = useState("");
   const [starting, setStarting] = useState(false);
 
-  const choose = async (next: SubjectWithCount) => {
-    setSubject(next);
-    setSetup(null);
-    try {
-      const options = await examApi.setup(next.id);
-      setSetup(options);
-      setYear("");
-      setTopic("");
-      setPassword("");
-    } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
-      setSubject(null);
-    }
-  };
+  const open = (id: string | null) => window.history.pushState(null, "", id ? `/student/exam?subject=${id}` : "/student/exam");
 
   useEffect(() => {
-    examApi.getSubjects()
-      .then((list) => {
-        setSubjects(list as SubjectWithCount[]);
-        // The home page links here with ?subject=…
-        const wanted = new URLSearchParams(window.location.search).get("subject");
-        const found = list.find((s) => s.id === wanted);
-        if (found) void choose(found as SubjectWithCount);
-      })
-      .catch(() => {
-        setSubjects([]);
-        toast({ title: "Error", description: "Failed to load subjects", variant: "destructive" });
-      });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    studentApi.home().then(setHome)
+      .catch(() => toast({ title: "Error", description: "Failed to load subjects", variant: "destructive" }));
+  }, [toast]);
 
+  useEffect(() => {
+    document.querySelector("main")?.scrollTo(0, 0);
+    setSetup(null);
+    if (!subjectId) return;
+    let current = true;
+    examApi.setup(subjectId)
+      .then((options) => {
+        if (!current) return;
+        setSetup(options);
+        setMode("PRACTICE");
+        setYear("");
+        setTopic("");
+        setCount(options.questionCount > 20 ? "20" : "");
+        setPassword("");
+      })
+      .catch((err) => {
+        if (!current) return;
+        toast({ title: "Error", description: err.message, variant: "destructive" });
+        window.history.replaceState(null, "", "/student/exam");
+      });
+    return () => { current = false; };
+  }, [subjectId, toast]);
+
+  const subject = home?.subjects.find((s) => s.id === subjectId);
   const practice = mode === "PRACTICE";
   const needsPassword = !practice || setup?.practiceNeedsPassword;
 
@@ -98,23 +120,54 @@ export default function ExamPage() {
   };
 
   if (!subject) {
+    const running = home?.open[0];
+    const exam = running ? undefined : home?.exams.find((e) => e.state === "OPEN" && !e.attempt);
     return (
       <div className="space-y-4 md:space-y-6">
         <div>
           <h1 className="text-2xl font-bold">{t("Choose Your Subject")}</h1>
-          <p className="mt-1 text-muted-foreground">{t("Select the subject from your stream to begin the examination process.")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("Tap a subject to practise or take a past paper.")}</p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
-          {!subjects ? Array.from({ length: 6 }, (_, i) => <div key={i} className="h-32 animate-pulse rounded-xl bg-muted" />)
-          : subjects.length === 0 ? <p className="col-span-full py-16 text-center text-muted-foreground">{t("No subjects available for your stream yet.")}</p>
-          : subjects.map((s) => (
+
+        {running && (
+          <Link href={`/student/attempt/${running.id}`} className={NOTICE}>
+            <span className="min-w-0">
+              <span className="block text-xs font-semibold">{t("Continue where you stopped")}</span>
+              <span className="block font-bold break-words">{running.title ?? t(running.subject?.name)}</span>
+            </span>
+            <ChevronRight className="h-5 w-5 shrink-0" aria-hidden />
+          </Link>
+        )}
+        {exam && (
+          <Link href="/student" className={NOTICE}>
+            <span className="min-w-0">
+              <span className="block text-xs font-semibold">{t("Exam open now")} · {t("Open until {date}", { date: dayjs(exam.closesAt).format("MMM D, HH:mm") })}</span>
+              <span className="block font-bold break-words">{exam.title}</span>
+            </span>
+            <ChevronRight className="h-5 w-5 shrink-0" aria-hidden />
+          </Link>
+        )}
+
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
+          {!home ? Array.from({ length: 6 }, (_, i) => <div key={i} className="h-36 animate-pulse rounded-xl bg-muted" />)
+          : home.subjects.length === 0 ? <p className="col-span-full py-16 text-center text-muted-foreground">{t("No subjects available for your stream yet.")}</p>
+          : home.subjects.map((s) => (
             <button
-              key={s.id} onClick={() => void choose(s)}
-              className="flex items-center gap-4 rounded-xl border bg-card p-3.5 sm:p-5 text-left transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              key={s.id} onClick={() => open(s.id)}
+              className="flex min-w-0 flex-col rounded-xl border bg-card p-3.5 text-left transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-5"
             >
-              <span className="min-w-0">
-                <span className="block font-bold break-words">{t(s.name)}</span>
-                <span className="block text-sm text-muted-foreground">{t("{n} question(s)", { n: s.questionCount })}</span>
+              <SubjectIcon name={s.name} />
+              <span className="mt-3 block font-bold leading-snug break-words">{t(s.name)}</span>
+              <span className="mt-0.5 block text-xs text-muted-foreground sm:text-sm">{t("{n} question(s)", { n: s.questionCount })}</span>
+              <span className="mt-auto flex w-full items-center gap-2 pt-3">
+                {s.pct === null ? <span className="text-xs text-muted-foreground">{t("Not practised yet")}</span> : (
+                  <>
+                    <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden>
+                      <span className={cn("block h-full", s.pct >= 50 ? "bg-success" : "bg-destructive")} style={{ width: `${s.pct}%` }} />
+                    </span>
+                    <span className="text-xs font-semibold tabular-nums">{s.pct}%</span>
+                  </>
+                )}
               </span>
             </button>
           ))}
@@ -123,12 +176,17 @@ export default function ExamPage() {
     );
   }
 
+  const counts = [...COUNTS.filter((n) => n < (setup?.questionCount ?? 0)).map(String), ""];
   const empty = setup?.questionCount === 0;
   return (
     <div className="mx-auto max-w-2xl space-y-4 md:space-y-6">
       <div className="flex items-center gap-2 md:gap-3">
-        <Button variant="ghost" size="icon" className="max-md:-ml-2" aria-label={t("Back")} onClick={() => setSubject(null)}><ChevronLeft className="w-5 h-5" /></Button>
-        <h1 className="text-2xl font-bold break-words">{t(subject.name)}</h1>
+        <Button variant="ghost" size="icon" className="max-md:-ml-2 shrink-0" aria-label={t("Back")} onClick={() => open(null)}><ChevronLeft className="w-5 h-5" /></Button>
+        <SubjectIcon name={subject.name} />
+        <div className="min-w-0">
+          <h1 className="text-lg font-bold leading-snug break-words md:text-2xl">{t(subject.name)}</h1>
+          <p className="text-xs text-muted-foreground md:text-sm">{t("{n} question(s)", { n: subject.questionCount })}</p>
+        </div>
       </div>
 
       {!setup ? <div className="h-72 animate-pulse rounded-xl bg-muted" /> : empty ? (
@@ -136,27 +194,46 @@ export default function ExamPage() {
       ) : (
         <form onSubmit={handleStart} className="space-y-4 md:space-y-6">
           <fieldset>
-            <legend className="mb-3 font-bold">{t("Choose your exam mode")}</legend>
-            <div className="grid gap-2.5 sm:gap-4 sm:grid-cols-2">
-              {MODES.map(({ value, title, details }) => (
+            <legend className="sr-only">{t("Choose your exam mode")}</legend>
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
+              {MODES.map(({ value, title, icon: Icon }) => (
                 <label
                   key={value}
                   className={cn(
-                    "cursor-pointer rounded-xl border-2 bg-card p-3.5 sm:p-5 transition-all active:scale-[0.98] focus-within:ring-2 focus-within:ring-ring",
-                    mode === value && "border-primary bg-primary/10"
+                    "flex min-h-14 cursor-pointer items-center gap-2.5 rounded-xl border-2 bg-card px-3.5 py-2.5 font-bold leading-tight transition-colors focus-within:ring-2 focus-within:ring-ring sm:px-5",
+                    mode === value ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground"
                   )}
                 >
                   <input type="radio" name="mode" className="sr-only" checked={mode === value} onChange={() => { setMode(value); setYear(value === "EXAM" ? String(setup.years[0] ?? "") : ""); }} />
-                  <span className="block font-bold">{t(title)}</span>
-                  <span className="mt-1 sm:mt-2 block text-sm text-muted-foreground">{t(details)}</span>
+                  <Icon className="h-5 w-5 shrink-0" aria-hidden /> {t(title)}
                 </label>
               ))}
             </div>
+            <p className="mt-2.5 text-sm text-muted-foreground" aria-live="polite">{t(MODES.find((m) => m.value === mode)?.details)}</p>
           </fieldset>
 
-          <Card className="rounded-xl">
-            <CardContent className="grid grid-cols-2 gap-4 p-4 md:gap-5 md:p-6">
-              <div className="flex flex-col justify-end gap-2">
+          <Card>
+            <CardContent className="grid grid-cols-2 gap-x-3 gap-y-4 p-4 md:gap-5 md:p-6">
+              {practice && counts.length > 1 && (
+                <fieldset className="col-span-2">
+                  <legend className="mb-2 text-sm font-medium">{t("Number of questions")}</legend>
+                  <div className="flex gap-1.5 sm:gap-2">
+                    {counts.map((n) => (
+                      <label
+                        key={n}
+                        className={cn(
+                          "tap flex min-w-0 flex-1 cursor-pointer items-center justify-center rounded-lg border px-1 py-2 text-sm font-semibold tabular-nums transition-colors focus-within:ring-2 focus-within:ring-ring",
+                          count === n ? "border-primary bg-primary text-primary-foreground" : "border-input"
+                        )}
+                      >
+                        <input type="radio" name="count" className="sr-only" checked={count === n} onChange={() => setCount(n)} />
+                        {n || t("All")}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+              <div className="min-w-0 space-y-2">
                 <Label htmlFor="year">{t("Year")}</Label>
                 <NativeSelect id="year" className="w-full" value={year} onChange={(e) => setYear(e.target.value)} required={!practice}>
                   {practice && <option value="">{t("All years")}</option>}
@@ -165,25 +242,17 @@ export default function ExamPage() {
               </div>
               {practice ? (
                 <>
-                  <div className="flex flex-col justify-end gap-2">
-                    <Label htmlFor="count">{t("Number of questions")}</Label>
-                    <NativeSelect id="count" className="w-full" value={count} onChange={(e) => setCount(e.target.value)}>
-                      {COUNTS.map((n) => <option key={n} value={n}>{n}</option>)}
-                      <option value="">{t("All")}</option>
-                    </NativeSelect>
-                  </div>
-                  <div className="space-y-2 max-sm:col-span-2">
+                  <div className="min-w-0 space-y-2">
                     <Label htmlFor="topic">{t("Topic")}</Label>
                     <NativeSelect id="topic" className="w-full" value={topic} onChange={(e) => setTopic(e.target.value)}>
                       <option value="">{t("All topics")}</option>
                       {setup.topics.map((name) => <option key={name} value={name}>{name}</option>)}
                     </NativeSelect>
                   </div>
-                  <label className="tap flex items-center gap-3 self-end md:pb-2 text-sm max-sm:col-span-2">
+                  <label className="tap col-span-2 flex items-center gap-3 text-sm">
                     <input type="checkbox" className="h-5 w-5 shrink-0 accent-primary" checked={unseenFirst} onChange={(e) => setUnseenFirst(e.target.checked)} />
-                    {t("Give me questions I have not answered before first")}
+                    {t("New questions first")}
                   </label>
-                  <p className="text-sm text-muted-foreground col-span-2">{t("The time limit is 1.5 minutes per question. Your answers are saved and counted in My Progress.")}</p>
                 </>
               ) : (
                 <p className="self-end pb-2 text-sm text-muted-foreground">
@@ -191,14 +260,15 @@ export default function ExamPage() {
                 </p>
               )}
               {needsPassword && (
-                <div className="space-y-2 col-span-2">
+                <div className="col-span-2 space-y-2 border-t pt-4">
                   <Label htmlFor="exam-password">{t("Exam password")}</Label>
                   <Input id="exam-password" className="max-md:scroll-mb-28" type="password" autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} required />
-                  <p className="text-xs text-muted-foreground">{t("Obtain the exam password from your administrator before starting.")}</p>
+                  <p className="text-xs text-muted-foreground">{t("Ask your administrator for it.")}</p>
                 </div>
               )}
             </CardContent>
           </Card>
+          {practice && <p className="text-xs text-muted-foreground">{t("You get 1.5 minutes for each question, and your answers are saved.")}</p>}
 
           <div className="max-md:sticky max-md:-bottom-4 max-md:-mx-4 max-md:border-t max-md:bg-card max-md:px-4 max-md:py-3 max-md:shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
             <Button type="submit" size="lg" className="w-full rounded-lg text-base font-bold max-md:h-12" disabled={starting || (!practice && !year)}>

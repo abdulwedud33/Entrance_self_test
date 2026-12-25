@@ -190,7 +190,6 @@ export const staffApi = {
 };
 
 export const examApi = {
-  getSubjects: () => apiFetch<Subject[]>("/exam/subjects"),
   setup: (subjectId: string) => apiFetch<ExamSetup>(`/exam/setup/${subjectId}`),
   start: (data: StartExamData) =>
     apiFetch<{ attemptId: string }>("/exam/start", { method: "POST", body: data }),
