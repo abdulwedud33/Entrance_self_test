@@ -16,23 +16,24 @@ import { percent } from "@/lib/utils";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 import { PerformanceRowBones, StudentDetailBones } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 
 /** All students with their accuracy and strongest and weakest subject. */
 export function StudentPerformanceList({ base, showStream }: { base: string; showStream?: boolean }) {
   const { t } = useI18n();
-  const { toast } = useToast();
   const { sections } = useStaffFilters();
   const [filters, setFilters] = useState({ q: "", section: "", stream: "" });
   const [students, setStudents] = useState<StudentSummary[] | null>(null);
+  const loadFailed = useLoadFailed(students !== null);
   const settled = useDebounced(filters);
 
   useEffect(() => {
     let current = true;
     staffApi.students(settled)
       .then((list) => { if (current) setStudents(list); })
-      .catch((err) => toast({ title: "Error", description: err.message, variant: "destructive" }));
+      .catch(loadFailed);
     return () => { current = false; };
-  }, [settled, toast]);
+  }, [settled, loadFailed]);
 
   return (
     <div className="space-y-6">
@@ -74,13 +75,13 @@ export function StudentPerformanceDetail({ studentId, base, showHeader }: { stud
   const { toast } = useToast();
   const { confirm } = useConfirm();
   const [data, setData] = useState<StudentPerformance | null>(null);
-  const [error, setError] = useState("");
+  const loadFailed = useLoadFailed(data !== null);
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(
-    () => staffApi.student(studentId).then(setData).catch((err) => setError(err.message)),
-    [studentId]
+    () => staffApi.student(studentId).then(setData).catch(loadFailed),
+    [studentId, loadFailed]
   );
   useEffect(() => { void load(); }, [load]);
 
@@ -109,7 +110,6 @@ export function StudentPerformanceDetail({ studentId, base, showHeader }: { stud
     }
   };
 
-  if (error) return <p className="text-destructive">{t(error)}</p>;
   if (!data) return <StudentDetailBones showHeader={showHeader} />;
 
   return (

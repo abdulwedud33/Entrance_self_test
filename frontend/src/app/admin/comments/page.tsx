@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 import { Bone, CommentBones } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 dayjs.extend(relativeTime);
 
 export default function CommentsPage() {
@@ -19,11 +20,10 @@ export default function CommentsPage() {
   const { confirm } = useConfirm();
   const [comments, setComments] = useState<Comment[]>([]);
   const [loading, setLoading] = useState(true);
+  const loadFailed = useLoadFailed(!loading);
 
   useEffect(() => {
-    adminApi.comments().then(setComments).catch(() =>
-      toast({ title: "Error", description: "Failed to load feedback", variant: "destructive" })
-    ).finally(() => setLoading(false));
+    adminApi.comments().then(setComments).catch(loadFailed).finally(() => setLoading(false));
   }, []);
 
   const handleDelete = async (id: string) => {

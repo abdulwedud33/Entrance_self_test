@@ -2,26 +2,26 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { adminApi, instructorApi, Question, Subject } from "@/lib/api";
-import { useToast } from "@/components/ui/toaster";
 import { QuestionTools } from "@/components/question-form";
 import { QuestionList } from "@/components/question-list";
 import { useI18n } from "@/hooks/use-i18n";
 import { QuestionListBones, ToolBones } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 
 export default function InstructorQuestionsPage() {
   const { t } = useI18n();
-  const { toast } = useToast();
   const [data, setData] = useState<{ questions: Question[]; subjects: Subject[] } | null>(null);
+  const loadFailed = useLoadFailed(data !== null);
 
   const load = useCallback(async () => {
     try {
       // The API limits both lists to the instructor's own subjects.
       const [questions, { instructor }] = await Promise.all([adminApi.questions(), instructorApi.dashboard()]);
       setData({ questions, subjects: instructor.subjects });
-    } catch {
-      toast({ title: "Error", description: "Failed to load questions", variant: "destructive" });
+    } catch (err: any) {
+      loadFailed(err);
     }
-  }, [toast]);
+  }, [loadFailed]);
   useEffect(() => { void load(); }, [load]);
 
   return (

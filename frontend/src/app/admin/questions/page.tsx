@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { adminApi, Question, Stream, Subject } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { useToast } from "@/components/ui/toaster";
 import { QuestionTools } from "@/components/question-form";
 import { QuestionList } from "@/components/question-list";
 import { ArrowLeft, ChevronRight, Home } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
 import { StreamBones, ToolBones } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 
 const STREAMS: { value: Stream; title: string }[] = [
   { value: "NATURAL_SCIENCE", title: "Natural Science" },
@@ -26,8 +26,8 @@ const rank = (s: Subject) => (SUBJECT_ORDER.includes(s.name) ? SUBJECT_ORDER.ind
 
 export default function QuestionsPage() {
   const { t } = useI18n();
-  const { toast } = useToast();
   const [data, setData] = useState<{ subjects: Subject[]; questions: Question[] } | null>(null);
+  const loadFailed = useLoadFailed(data !== null);
   const [streamValue, setStreamValue] = useState<Stream | null>(null);
   const [subjectId, setSubjectId] = useState<string | null>(null);
 
@@ -35,10 +35,10 @@ export default function QuestionsPage() {
     try {
       const [subjects, questions] = await Promise.all([adminApi.subjects(), adminApi.questions()]);
       setData({ subjects, questions });
-    } catch {
-      toast({ title: "Error", description: "Failed to load questions", variant: "destructive" });
+    } catch (err: any) {
+      loadFailed(err);
     }
-  }, [toast]);
+  }, [loadFailed]);
   useEffect(() => { void load(); }, [load]);
 
   const subjects = data?.subjects ?? [];

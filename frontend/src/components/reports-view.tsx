@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Reports, staffApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { useToast } from "@/components/ui/toaster";
 import { MathText } from "@/components/math-text";
 import { Empty, PercentBar, Section, SubjectTable, Table, TopicTable } from "@/components/analysis";
 import { FilterBar } from "@/components/filter-bar";
@@ -11,21 +10,22 @@ import { SectionSelect, StreamSelect, SubjectSelect, useStaffFilters } from "@/c
 import { Printer } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
 import { ReportsBones } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 
 export function ReportsView() {
   const { t } = useI18n();
-  const { toast } = useToast();
   const lists = useStaffFilters();
   const [filters, setFilters] = useState({ subjectId: "", section: "", stream: "" });
   const [data, setData] = useState<Reports | null>(null);
+  const loadFailed = useLoadFailed(data !== null);
 
   useEffect(() => {
     let current = true;
     staffApi.reports(filters)
       .then((reports) => { if (current) setData(reports); })
-      .catch((err) => toast({ title: "Error", description: err.message, variant: "destructive" }));
+      .catch(loadFailed);
     return () => { current = false; };
-  }, [filters, toast]);
+  }, [filters, loadFailed]);
 
   return (
     <div className="space-y-6">

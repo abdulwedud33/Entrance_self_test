@@ -15,6 +15,7 @@ import { ArrowLeft, Check, ChevronLeft, ChevronRight, CloudOff, Flag, LayoutGrid
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/hooks/use-i18n";
 import { PageSkeleton } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 
 const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
@@ -39,7 +40,7 @@ export default function AttemptPage() {
   const router = useRouter();
 
   const [session, setSession] = useState<ExamSession | null>(null);
-  const [error, setError] = useState("");
+  const loadFailed = useLoadFailed(session !== null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [current, setCurrent] = useState(0);
   const [timeLeft, setTimeLeft] = useState(0);
@@ -82,10 +83,10 @@ export default function AttemptPage() {
       .catch((err) => {
         if (!live) return;
         if (err instanceof ApiError && err.status === 409) showResult();
-        else setError(err.message);
+        else loadFailed(err);
       });
     return () => { live = false; };
-  }, [id, showResult]);
+  }, [id, showResult, loadFailed]);
 
   const submit = useCallback(async (timeIsUp = false) => {
     if (submitted.current) return;
@@ -164,14 +165,6 @@ export default function AttemptPage() {
   // A new question starts at its first line, not where the last one was scrolled to.
   useEffect(() => { topRef.current?.closest("main")?.scrollTo({ top: 0, behavior: "instant" }); }, [current]);
 
-  if (error) {
-    return (
-      <div className="py-20 text-center space-y-4">
-        <p>{t(error)}</p>
-        <Button onClick={() => router.push("/student")}>{t("Return to Home")}</Button>
-      </div>
-    );
-  }
   if (!session) return <PageSkeleton />;
 
   const practice = session.mode === "PRACTICE";

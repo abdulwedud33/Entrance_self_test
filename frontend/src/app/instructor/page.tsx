@@ -10,19 +10,19 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/hooks/use-i18n";
 import { percent } from "@/lib/utils";
 import { InstructorHomeBones } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 
 export default function InstructorDashboard() {
   const { t } = useI18n();
   const [data, setData] = useState<{ home: InstructorDashboardData; results: ResultPage; reports: Reports } | null>(null);
-  const [failed, setFailed] = useState(false);
+  const loadFailed = useLoadFailed(data !== null);
 
   useEffect(() => {
     Promise.all([instructorApi.dashboard(), staffApi.results({}), staffApi.reports({})])
       .then(([home, results, reports]) => setData({ home, results, reports }))
-      .catch(() => setFailed(true));
-  }, []);
+      .catch(loadFailed);
+  }, [loadFailed]);
 
-  if (failed) return <p className="text-destructive">{t("Failed to load dashboard")}</p>;
   if (!data) return <InstructorHomeBones />;
 
   const { home: { instructor, stats, myQuestions }, results, reports } = data;

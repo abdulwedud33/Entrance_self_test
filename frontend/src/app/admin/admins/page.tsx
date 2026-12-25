@@ -11,6 +11,7 @@ import { useToast } from "@/components/ui/toaster";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/hooks/use-i18n";
 import { AdminRowBones } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 
 const blank = { fullName: "", username: "", password: "" };
 
@@ -19,12 +20,13 @@ export default function AdminsPage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [admins, setAdmins] = useState<Account[] | null>(null);
+  const loadFailed = useLoadFailed(admins !== null);
   const [form, setForm] = useState(blank);
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(
-    () => adminApi.admins().then(setAdmins).catch((err) => toast({ title: "Error", description: err.message, variant: "destructive" })),
-    [toast]
+    () => adminApi.admins().then(setAdmins).catch(loadFailed),
+    [loadFailed]
   );
   useEffect(() => { void load(); }, [load]);
 

@@ -17,6 +17,7 @@ import { Score, StatStrip } from "@/components/analysis";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/hooks/use-i18n";
 import { PageSkeleton } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 dayjs.extend(duration);
 
 export default function MyResultsPage() {
@@ -25,6 +26,7 @@ export default function MyResultsPage() {
   const { user } = useAuth();
   const [results, setResults] = useState<ExamAttempt[]>([]);
   const [loading, setLoading] = useState(true);
+  const loadFailed = useLoadFailed(!loading);
   const [generatingPDF, setGeneratingPDF] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
@@ -34,9 +36,7 @@ export default function MyResultsPage() {
     studentApi
       .results()
       .then(setResults)
-      .catch(() =>
-        toast({ title: "Error", description: "Failed to load results", variant: "destructive" })
-      )
+      .catch(loadFailed)
       .finally(() => setLoading(false));
   }, []);
 

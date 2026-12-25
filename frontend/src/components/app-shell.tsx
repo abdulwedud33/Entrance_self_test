@@ -16,6 +16,7 @@ import { SiteFooter } from "@/components/contact-us";
 import { SCHOOL_NAME } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 import { Bone, PageSkeleton } from "@/components/skeletons";
+import { LoadBoundary, LoadFailed } from "@/components/load-failed";
 
 export interface NavItem {
   href: string;
@@ -49,14 +50,14 @@ export function AppShell({
   role, portal, roleLabel, nav, mainClassName, contentClassName, focus, unknown, children,
 }: AppShellProps) {
   const { t } = useI18n();
-  const { user, loading, logout } = useAuth();
+  const { user, loading, failed, logout, retry } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    if (!loading && user?.role !== role) router.push("/login");
-  }, [user, loading, router, role]);
+    if (!loading && (user || !failed) && user?.role !== role) router.push("/login");
+  }, [user, loading, failed, router, role]);
 
   // The page scrolls inside <main>, which stays when the page changes.
   const mainRef = useRef<HTMLElement>(null);
@@ -146,7 +147,11 @@ export function AppShell({
         </header>
 
         <main ref={mainRef} className={cn("flex-1 min-h-0 overflow-auto flex flex-col", mainClassName)}>
-          <div className={cn("w-full mx-auto grow shrink-0", contentClassName)}>{ready ? children : <PageSkeleton />}</div>
+          <div className={cn("w-full mx-auto grow shrink-0", contentClassName)}>
+            {ready ? <LoadBoundary>{children}</LoadBoundary>
+            : failed ? <LoadFailed message={failed} onRetry={retry} />
+            : <PageSkeleton />}
+          </div>
           <SiteFooter className={focus ? "max-md:hidden" : undefined} />
         </main>
 

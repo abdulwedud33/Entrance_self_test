@@ -16,6 +16,7 @@ import dayjs from "dayjs";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 import { ExamCardBones } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 
 // The date fields work in the administrator's own time; the API uses UTC.
 const LOCAL = "YYYY-MM-DDTHH:mm";
@@ -37,6 +38,7 @@ export default function ExamsPage() {
   const { confirm } = useConfirm();
   const subjectLabel = useSubjectLabel();
   const [exams, setExams] = useState<ScheduledExam[] | null>(null);
+  const loadFailed = useLoadFailed(exams !== null);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<ScheduledExam | null>(null);
@@ -49,9 +51,9 @@ export default function ExamsPage() {
       setExams(list);
       setSubjects(subjectList);
     } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+      loadFailed(err);
     }
-  }, [toast]);
+  }, [loadFailed]);
   useEffect(() => { void load(); }, [load]);
 
   const edit = (exam: ScheduledExam | null) => {
