@@ -10,7 +10,7 @@ import { useToast } from "@/components/ui/toaster";
 import { FilterBar } from "@/components/filter-bar";
 import { Empty, PercentBar, RemarkList, ROW_LINK, Section, SubjectTable, SummaryCard, Table, TopicTable } from "@/components/analysis";
 import { SectionSelect, StreamSelect, useDebounced, useStaffFilters } from "@/components/results-browser";
-import { Printer, TrendingUp } from "lucide-react";
+import { Printer,  } from "lucide-react";
 import dayjs from "dayjs";
 import { percent } from "@/lib/utils";
 import { useConfirm } from "@/hooks/use-confirm";
@@ -35,7 +35,7 @@ export function StudentPerformanceList({ base, showStream }: { base: string; sho
 
   return (
     <div className="space-y-6">
-      <h1 className="flex items-center gap-2 md:gap-3 text-2xl md:text-3xl font-extrabold tracking-tight"><TrendingUp className="w-6 h-6 md:w-8 md:h-8 shrink-0 text-primary" /> {t("Student performance")}</h1>
+      <h1 className="text-2xl font-bold">{t("Student performance")}</h1>
       <FilterBar
         search={{ value: filters.q, onChange: (q) => setFilters({ ...filters, q }), placeholder: "Search student or ID…" }}
         active={[filters.section, filters.stream].filter(Boolean).length}
@@ -43,7 +43,7 @@ export function StudentPerformanceList({ base, showStream }: { base: string; sho
         {showStream && <StreamSelect value={filters.stream} onChange={(stream) => setFilters({ ...filters, stream })} />}
         <SectionSelect sections={sections} value={filters.section} onChange={(section) => setFilters({ ...filters, section })} />
       </FilterBar>
-      <Card className="border-0 shadow-sm rounded-2xl">
+      <Card className="rounded-xl">
         <CardContent className="p-4 md:p-5">
           {!students ? <p className="py-10 text-center text-muted-foreground animate-pulse">{t("Loading…")}</p>
           : students.length === 0 ? <p className="py-10 text-center text-muted-foreground">{t("No students found.")}</p> : (
@@ -116,7 +116,7 @@ export function StudentPerformanceDetail({ studentId, base, showHeader }: { stud
       <div className="flex flex-wrap items-center justify-between gap-3">
         {showHeader ? (
           <div>
-            <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">{data.student.fullName}</h1>
+            <h1 className="text-2xl font-bold">{data.student.fullName}</h1>
             <p className="text-sm text-muted-foreground">
               {[data.student.studentId, data.student.classSection, t(data.student.stream === "NATURAL_SCIENCE" ? "Natural Science" : "Social Science")].filter(Boolean).join(" · ")}
             </p>
@@ -126,7 +126,7 @@ export function StudentPerformanceDetail({ studentId, base, showHeader }: { stud
       </div>
 
       <SummaryCard subjects={data.subjects} topics={data.topics} />
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid gap-5 2xl:grid-cols-2">
         <SubjectTable stats={data.subjects} />
         <TopicTable topics={data.topics} />
       </div>

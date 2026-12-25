@@ -44,7 +44,7 @@ export function InstallApp() {
   if (mode !== "button") return null;
   return (
     <Button
-      variant="outline" className="w-full gap-2 rounded-xl"
+      variant="outline" className="w-full gap-2 rounded-lg"
       onClick={async () => { const event = offer; offer = null; setMode(null); await event?.prompt(); }}
     >
       <Download className="w-4 h-4" /> {t("Add to Home Screen")}

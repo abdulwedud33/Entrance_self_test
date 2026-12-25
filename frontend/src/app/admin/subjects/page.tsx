@@ -8,9 +8,9 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toaster";
-import { Bookmark, Pencil, Plus, Trash2, FlaskConical, Globe } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
+import { Table } from "@/components/analysis";
 import { SearchInput } from "@/components/filter-bar";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
@@ -97,15 +97,12 @@ export default function SubjectsPage() {
     <div className="space-y-5 md:space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold flex items-center gap-2 tracking-tight">
-            <Bookmark className="w-6 h-6 md:w-8 md:h-8 shrink-0 text-primary" /> {t("Subjects")}
-          </h1>
-          <p className="text-muted-foreground text-sm mt-2">{t("Manage curriculum subjects for each stream")}</p>
+          <h1 className="text-2xl font-bold">{t("Subjects")}</h1>
         </div>
 
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button className="gap-2 px-6 rounded-xl max-sm:w-full">
+            <Button className="gap-2 px-6 rounded-lg max-sm:w-full">
               <Plus className="w-4 h-4" /> {t("Add Subject")}
             </Button>
           </DialogTrigger>
@@ -121,7 +118,7 @@ export default function SubjectsPage() {
                   onChange={(e) => setForm({ ...form, name: e.target.value })} 
                   placeholder={t("e.g. Mathematics")} 
                   required 
-                  className="rounded-xl"
+                  className="rounded-lg"
                 />
               </div>
               <div className="space-y-2">
@@ -136,10 +133,10 @@ export default function SubjectsPage() {
                     }))
                   }
                 >
-                  <SelectTrigger className="rounded-xl">
+                  <SelectTrigger className="rounded-lg">
                     <SelectValue placeholder={t("Select subject type")} />
                   </SelectTrigger>
-                  <SelectContent className="bg-white dark:bg-zinc-950 border">
+                  <SelectContent>
                     <SelectItem value="STREAM_SPECIFIC">{t("Stream Specific")}</SelectItem>
                     <SelectItem value="SHARED">{t("Shared")}</SelectItem>
                   </SelectContent>
@@ -152,10 +149,10 @@ export default function SubjectsPage() {
                     value={form.stream}
                     onValueChange={(v: Stream) => setForm({ ...form, stream: v })}
                   >
-                    <SelectTrigger className="rounded-xl">
+                    <SelectTrigger className="rounded-lg">
                       <SelectValue placeholder={t("Select stream")} />
                     </SelectTrigger>
-                    <SelectContent className="bg-white dark:bg-zinc-950 border">
+                    <SelectContent>
                       <SelectItem value="NATURAL_SCIENCE">{t("Natural Science")}</SelectItem>
                       <SelectItem value="SOCIAL_SCIENCE">{t("Social Science")}</SelectItem>
                     </SelectContent>
@@ -163,8 +160,8 @@ export default function SubjectsPage() {
                 </div>
               )}
               <div className="flex gap-2 pt-4">
-                <Button type="button" variant="ghost" className="flex-1 rounded-xl" onClick={() => setOpen(false)}>{t("Cancel")}</Button>
-                <Button type="submit" className="flex-1 rounded-xl" disabled={submitting}>
+                <Button type="button" variant="ghost" className="flex-1 rounded-lg" onClick={() => setOpen(false)}>{t("Cancel")}</Button>
+                <Button type="submit" className="flex-1 rounded-lg" disabled={submitting}>
                   {submitting ? t("Saving…") : t("Create Subject")}
                 </Button>
               </div>
@@ -175,63 +172,33 @@ export default function SubjectsPage() {
 
       <SearchInput value={search} onChange={setSearch} placeholder="Filter by name or stream…" className="md:max-w-sm" />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 md:gap-6">
-        {loading ? (
-          Array(6).fill(0).map((_, i) => (
-            <div key={i} className="h-20 md:h-32 bg-muted/50 animate-pulse rounded-2xl" />
-          ))
-        ) : filtered.length === 0 ? (
-          <div className="col-span-full py-20 text-center">
-            <Bookmark className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
-            <p className="text-muted-foreground font-medium">{t("No subjects found")}</p>
-          </div>
-        ) : (
-          filtered.map((s) => (
-            <Card key={s.id} className="border-0 shadow-sm hover:shadow-md transition-all duration-300 group overflow-hidden rounded-2xl">
-              <CardContent className="p-3 pl-4 md:p-6">
-                <div className="flex justify-between items-center md:items-start">
-                  <div className="space-y-3">
-                    <div className="max-md:hidden p-3 rounded-xl bg-primary/5 text-primary w-fit group-hover:scale-110 transition-transform duration-300">
-                      <Bookmark className="w-6 h-6" />
+      <Card>
+        <CardContent className="p-4 md:p-6">
+          {loading ? <div className="h-64 animate-pulse rounded-lg bg-muted" />
+          : filtered.length === 0 ? <p className="py-12 text-center text-muted-foreground">{t("No subjects found")}</p> : (
+            <Table head={["Subject", "Stream", "Actions"]}>
+              {filtered.map((s) => (
+                <tr key={s.id}>
+                  <td className="font-semibold">{t(s.name)}</td>
+                  <td>{t(s.type === "SHARED" ? "Shared" : s.stream === "NATURAL_SCIENCE" ? "Natural Science" : "Social Science")}</td>
+                  <td>
+                    <div className="flex">
+                      <Button variant="ghost" size="icon" title={t("Rename")} aria-label={t("Rename")} onClick={() => void handleRename(s)}><Pencil className="w-4 h-4" /></Button>
+                      <Button
+                        variant="ghost" size="icon" title={t("Delete")} aria-label={t("Delete")}
+                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        onClick={() => handleDelete(s.id, s.name)}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
                     </div>
-                    <div>
-                      <h3 className="text-base md:text-xl font-bold tracking-tight">{t(s.name)}</h3>
-                      <div className="mt-1 md:mt-2 w-fit">
-                        {s.type === "SHARED" ? (
-                          <Badge variant="secondary" className="bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border-amber-100 dark:border-amber-800 flex gap-1 items-center px-3">
-                            {t("Shared")}
-                          </Badge>
-                        ) : s.stream === "NATURAL_SCIENCE" ? (
-                          <Badge variant="secondary" className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border-emerald-100 dark:border-emerald-800 flex gap-1 items-center px-3">
-                            <FlaskConical className="w-3 h-3" /> {t("Natural Science")}
-                          </Badge>
-                        ) : (
-                          <Badge variant="secondary" className="bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-200 border-blue-100 dark:border-blue-800 flex gap-1 items-center px-3">
-                            <Globe className="w-3 h-3" /> {t("Social Science")}
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex shrink-0">
-                    <Button variant="ghost" size="icon" title={t("Rename")} aria-label={t("Rename")} onClick={() => void handleRename(s)}><Pencil className="w-4 h-4" /></Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      title={t("Delete")}
-                      aria-label={t("Delete")}
-                      className="text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40"
-                      onClick={() => handleDelete(s.id, s.name)}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))
-        )}
-      </div>
+                  </td>
+                </tr>
+              ))}
+            </Table>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

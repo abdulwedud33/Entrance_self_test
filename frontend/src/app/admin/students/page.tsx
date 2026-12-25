@@ -9,9 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toaster";
-import { UserPlus, Trash2, Users, FlaskConical, Globe, Eye, Pencil } from "lucide-react";
+import { UserPlus, Trash2, Eye, Pencil } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table } from "@/components/analysis";
 import { SearchInput } from "@/components/filter-bar";
@@ -20,19 +19,9 @@ import { ImportDialog } from "@/components/import-dialog";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 
-const STREAMS: { value: Stream; label: string; description: string; tone: string }[] = [
-  {
-    value: "NATURAL_SCIENCE",
-    label: "Natural Science",
-    description: "Students in the natural science stream",
-    tone: "from-emerald-500 to-teal-600",
-  },
-  {
-    value: "SOCIAL_SCIENCE",
-    label: "Social Science",
-    description: "Students in the social science stream",
-    tone: "from-blue-500 to-cyan-600",
-  },
+const STREAMS: { value: Stream; label: string }[] = [
+  { value: "NATURAL_SCIENCE", label: "Natural Science" },
+  { value: "SOCIAL_SCIENCE", label: "Social Science" },
 ];
 
 const blankForm = (stream: Stream): CreateStudentData => ({
@@ -148,7 +137,6 @@ export default function StudentsPage() {
 
     return visibleStudents.length === 0 ? (
       <div className="py-12 md:p-20 text-center">
-        <Users className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
         <p className="text-muted-foreground font-medium">{t("No students found in this stream.")}</p>
       </div>
     ) : (
@@ -156,19 +144,10 @@ export default function StudentsPage() {
         {visibleStudents.map((student) => (
           <tr key={student.id}>
             <td>
-              <div className="flex items-center gap-3 md:gap-4">
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold flex-shrink-0 ${
-                  student.stream === "NATURAL_SCIENCE" ? "bg-emerald-700 text-white" : "bg-blue-600 text-white"
-                }`}>
-                  {student.fullName[0]}
-                </div>
-                <div className="min-w-0">
-                  <div className="font-bold text-base leading-tight">{student.fullName}</div>
-                  <div className="text-xs text-muted-foreground">@{student.user?.username}</div>
-                </div>
-              </div>
+              <p className="font-semibold">{student.fullName}</p>
+              <p className="text-xs text-muted-foreground">@{student.user?.username}</p>
             </td>
-            <td className="font-mono text-xs">{student.studentId}</td>
+            <td className="tabular-nums text-xs">{student.studentId}</td>
             <td>{t(student.gender)}</td>
             <td>{student.classSection ?? "—"}</td>
             <td><AccountStatus account={student.user} /></td>
@@ -187,7 +166,7 @@ export default function StudentsPage() {
                   title={t("Delete")}
                   aria-label={t("Delete")}
                   onClick={() => handleDelete(student.id, student.fullName)}
-                  className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
+                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
                 >
                   <Trash2 className="w-4 h-4" />
                 </Button>
@@ -203,9 +182,7 @@ export default function StudentsPage() {
     <div className="space-y-5 md:space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold flex items-center gap-2 tracking-tight">
-            <Users className="w-6 h-6 md:w-8 md:h-8 shrink-0 text-primary" /> {t("Students")}
-          </h1>
+          <h1 className="text-2xl font-bold">{t("Students")}</h1>
           <p className="text-muted-foreground text-sm mt-2">
             {tabCounts.NATURAL_SCIENCE + tabCounts.SOCIAL_SCIENCE} {t("registered students across all streams")}
           </p>
@@ -220,7 +197,7 @@ export default function StudentsPage() {
             onImport={adminApi.importStudents}
             onDone={fetchData}
           />
-          <Button className="gap-2 px-4 md:px-6 rounded-xl" onClick={openAddDialog}>
+          <Button className="gap-2 px-4 md:px-6 rounded-lg" onClick={openAddDialog}>
             <UserPlus className="w-4 h-4" /> {t("Add Student")}
           </Button>
         </div>
@@ -251,7 +228,7 @@ export default function StudentsPage() {
                     <SelectTrigger>
                       <SelectValue placeholder={t("Select stream")} />
                     </SelectTrigger>
-                    <SelectContent className="bg-white dark:bg-zinc-950 border">
+                    <SelectContent>
                       <SelectItem value="NATURAL_SCIENCE">{t("Natural Science")}</SelectItem>
                       <SelectItem value="SOCIAL_SCIENCE">{t("Social Science")}</SelectItem>
                     </SelectContent>
@@ -266,7 +243,7 @@ export default function StudentsPage() {
                     <SelectTrigger>
                       <SelectValue placeholder={t("Select gender")} />
                     </SelectTrigger>
-                    <SelectContent className="bg-white dark:bg-zinc-950 border">
+                    <SelectContent>
                       <SelectItem value="MALE">{t("Male")}</SelectItem>
                       <SelectItem value="FEMALE">{t("Female")}</SelectItem>
                     </SelectContent>
@@ -303,9 +280,9 @@ export default function StudentsPage() {
       <SearchInput value={search} onChange={setSearch} placeholder="Search name or ID…" className="md:max-w-sm" />
 
       <Tabs value={activeStream} onValueChange={(value) => setActiveStream(value as Stream)} className="space-y-5">
-        <TabsList className="w-full justify-start bg-slate-100/80 dark:bg-muted p-1 rounded-2xl">
+        <TabsList className="max-md:w-full">
           {STREAMS.map((stream) => (
-            <TabsTrigger key={stream.value} value={stream.value} className="gap-2 rounded-xl px-2 md:px-4 py-2 max-md:flex-1 leading-tight">
+            <TabsTrigger key={stream.value} value={stream.value} className="px-2 md:px-4 max-md:flex-1 leading-tight">
               {t(stream.label)} ({tabCounts[stream.value]})
             </TabsTrigger>
           ))}
@@ -313,27 +290,7 @@ export default function StudentsPage() {
 
         {STREAMS.map((stream) => (
           <TabsContent key={stream.value} value={stream.value} className="space-y-4">
-            <Card className="max-md:hidden border-0 shadow-sm rounded-[1.75rem] overflow-hidden bg-white dark:bg-card">
-              <div className={`h-2 bg-gradient-to-r ${stream.tone}`} />
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between gap-4 flex-wrap">
-                  <div>
-                    <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-foreground flex items-center gap-2">
-                      {stream.value === "NATURAL_SCIENCE" ? <FlaskConical className="w-5 h-5 text-emerald-500" /> : <Globe className="w-5 h-5 text-blue-500" />}
-                      {t(stream.label)} {t("Students")}
-                    </h2>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      {t(stream.description)}
-                    </p>
-                  </div>
-                  <Badge variant="secondary" className="rounded-md px-3 py-1.5 text-xs font-bold">
-                    {tabCounts[stream.value]} {t("students")}
-                  </Badge>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border shadow-none rounded-2xl">
+            <Card className="border rounded-xl">
               <CardContent className="p-4 md:p-6">
                 {loading ? (
                   <div className="py-12 md:p-20 text-center text-muted-foreground animate-pulse">{t("Loading student records…")}</div>

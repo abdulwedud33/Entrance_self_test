@@ -112,14 +112,14 @@ export function QuestionList({ questions, subjects, showSubject, onChanged }: Qu
       <p className="text-sm text-muted-foreground">{t("{n} question(s)", { n: visible.length })}</p>
 
       {visible.length === 0 ? (
-        <Card className="border-0 shadow-sm">
+        <Card>
           <CardContent className="p-8 md:p-14 text-center text-muted-foreground">
             <BookOpen className="w-10 h-10 mx-auto mb-3 opacity-30" />
             {t("No questions found for the selected criteria")}
           </CardContent>
         </Card>
       ) : visible.slice(0, shown).map((q) => (
-        <Card key={q.id} className={cn("border-0 shadow-sm rounded-2xl", !q.isActive && "opacity-60")}>
+        <Card key={q.id} className={cn("rounded-xl", !q.isActive && "opacity-60")}>
           <CardContent className="p-4 md:p-5 space-y-3">
             <div className="flex items-start justify-between gap-x-3 gap-y-1 max-sm:flex-wrap">
               <div className="flex flex-wrap gap-1.5">
@@ -134,7 +134,7 @@ export function QuestionList({ questions, subjects, showSubject, onChanged }: Qu
                 <Button variant="ghost" size="icon" title={t(q.isActive ? "Retire" : "Restore")} aria-label={t(q.isActive ? "Retire" : "Restore")} onClick={() => void toggle(q)}>
                   {q.isActive ? <Archive className="w-4 h-4" /> : <ArchiveRestore className="w-4 h-4" />}
                 </Button>
-                <Button variant="ghost" size="icon" title={t("Delete")} aria-label={t("Delete")} className="text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600 dark:hover:text-red-400" onClick={() => remove(q)}><Trash2 className="w-4 h-4" /></Button>
+                <Button variant="ghost" size="icon" title={t("Delete")} aria-label={t("Delete")} className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => remove(q)}><Trash2 className="w-4 h-4" /></Button>
               </div>
             </div>
             <p className="font-semibold leading-relaxed"><MathText text={q.questionText} /></p>
@@ -143,10 +143,10 @@ export function QuestionList({ questions, subjects, showSubject, onChanged }: Qu
               {OPTIONS.map((option) => {
                 const correct = q.correctAnswer === option;
                 return (
-                  <div key={option} className={cn("flex items-center gap-2 rounded-xl border px-3 py-2 text-sm", correct && "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200")}>
+                  <div key={option} className={cn("flex items-center gap-2 rounded-lg border px-3 py-2 text-sm", correct && "border-success/40 bg-success/10 text-success")}>
                     <span className="font-bold">{option}.</span>
                     <span className="min-w-0 flex-1 break-words"><MathText text={q[`option${option}`]} /></span>
-                    {correct && <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-label={t("Correct")} />}
+                    {correct && <CheckCircle className="w-4 h-4 text-success" aria-label={t("Correct")} />}
                   </div>
                 );
               })}

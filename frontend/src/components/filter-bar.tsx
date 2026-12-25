@@ -15,7 +15,7 @@ export function SearchInput({ value, onChange, placeholder, className }: { value
       <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden />
       <Input
         type="search" enterKeyHint="search" value={value} onChange={(e) => onChange(e.target.value)}
-        placeholder={t(placeholder)} aria-label={t(placeholder)} className="pl-9 rounded-xl"
+        placeholder={t(placeholder)} aria-label={t(placeholder)} className="pl-9 rounded-lg"
       />
     </div>
   );
@@ -35,7 +35,7 @@ export function FilterBar({ search, active, children }: {
       {search && <SearchInput {...search} className="min-w-0 grow basis-40 md:basis-56" />}
       <Button
         type="button" variant="outline" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}
-        className={cn("gap-2 rounded-xl md:hidden", !search && "w-full", active > 0 && "border-primary text-primary")}
+        className={cn("gap-2 rounded-lg md:hidden", !search && "w-full", active > 0 && "border-primary text-primary")}
       >
         <SlidersHorizontal className="w-4 h-4" /> {t("Filters")}{active > 0 && ` (${active})`}
       </Button>
@@ -50,7 +50,7 @@ export function FilterBar({ search, active, children }: {
           <div className="grid grid-cols-1 gap-3 [&>*]:w-full [&>*]:max-w-none">
             {children}
           </div>
-          <Button type="button" size="lg" className="w-full rounded-xl max-md:h-12" onClick={() => setOpen(false)}>
+          <Button type="button" size="lg" className="w-full rounded-lg max-md:h-12" onClick={() => setOpen(false)}>
             {t("Close")}
           </Button>
         </DialogContent>

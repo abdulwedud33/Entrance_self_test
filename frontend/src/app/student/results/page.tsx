@@ -6,12 +6,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toaster";
-import { Trophy, XCircle, Clock, CalendarDays, Download, X } from "lucide-react";
+import { Clock, CalendarDays, Download, X } from "lucide-react";
 import Link from "next/link";
 import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
 import { generatePremiumResultsPDFBlob, downloadPDFBlob } from "@/lib/pdf-report";
 import { useAuth } from "@/hooks/use-auth";
+import { Badge } from "@/components/ui/badge";
+import { Score, StatStrip } from "@/components/analysis";
+import { cn } from "@/lib/utils";
 import { useI18n } from "@/hooks/use-i18n";
 dayjs.extend(duration);
 
@@ -142,7 +145,7 @@ export default function MyResultsPage() {
       <div className="space-y-4">
         <div className="h-8 bg-muted animate-pulse rounded w-40" />
         {[...Array(3)].map((_, i) => (
-          <div key={i} className="h-20 bg-muted animate-pulse rounded-xl" />
+          <div key={i} className="h-20 bg-muted animate-pulse rounded-lg" />
         ))}
       </div>
     );
@@ -152,17 +155,14 @@ export default function MyResultsPage() {
     <div className="space-y-5 md:space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 md:gap-4">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Trophy className="w-6 h-6" /> {t("My Results")}
-          </h1>
+          <h1 className="text-2xl font-bold">{t("My Results")}</h1>
           <p className="text-muted-foreground text-sm mt-2">{t("{n} exam attempt(s) recorded", { n: results.length })}</p>
         </div>
 
-          {/* Download Report Button - Prominent placement with premium styling */}
         <Button
           onClick={handleDownloadReport}
           disabled={results.length === 0 || generatingPDF}
-          className="gap-2 px-6 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold max-sm:w-full"
+          className="gap-2 max-sm:w-full"
         >
           <Download className="w-4 h-4" />
           {generatingPDF ? t("Generating...") : t("Download Report")}
@@ -185,7 +185,7 @@ export default function MyResultsPage() {
           </DialogHeader>
 
           {/* PDF Preview Container */}
-          <div className="flex-1 overflow-hidden bg-gray-100 dark:bg-muted rounded-lg">
+          <div className="flex-1 overflow-hidden bg-muted rounded-lg">
             {previewURL ? (
               <iframe
                 src={previewURL}
@@ -217,7 +217,7 @@ export default function MyResultsPage() {
               </Button>
               <Button
                 onClick={handleConfirmDownload}
-                className="gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg"
+                className="gap-2"
               >
                 <Download className="w-4 h-4" />
                 {t("Confirm Download")}
@@ -229,38 +229,16 @@ export default function MyResultsPage() {
 
       {/* Summary stats */}
       {results.length > 0 && (
-        <div className="grid grid-cols-3 gap-2 md:gap-3">
-          <Card className="border-0 shadow-sm">
-            <CardContent className="p-3 md:p-4 text-center">
-              <p className="text-2xl font-bold">{results.length}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">{t("Attempts")}</p>
-            </CardContent>
-          </Card>
-          <Card className="border-0 shadow-sm">
-            <CardContent className="p-3 md:p-4 text-center">
-              <p className="text-2xl font-bold text-green-600 dark:text-green-400">{passCount}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">{t("Passed")}</p>
-            </CardContent>
-          </Card>
-          <Card className="border-0 shadow-sm">
-            <CardContent className="p-3 md:p-4 text-center">
-              <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{best}%</p>
-              <p className="text-xs text-muted-foreground mt-0.5">{t("Best Score")}</p>
-            </CardContent>
-          </Card>
-        </div>
+        <StatStrip items={[{ label: "Attempts", value: results.length }, { label: "Passed", value: passCount }, { label: "Best Score", value: `${best}%` }]} />
       )}
 
       {results.length === 0 ? (
-        <Card className="border-0 shadow-sm">
+        <Card>
           <CardContent className="p-8 md:p-14 text-center">
-            <div className="w-14 h-14 rounded-full bg-secondary flex items-center justify-center mx-auto mb-4">
-              <Trophy className="w-7 h-7 text-muted-foreground opacity-40" />
-            </div>
             <p className="font-medium">{t("No exam attempts yet")}</p>
             <p className="text-muted-foreground text-sm mt-2 max-w-md mx-auto">
               {t("You haven't taken any exams yet. Please go to")}{" "}
-              <a href="/student/exam" className="text-indigo-600 dark:text-indigo-400 underline font-medium">
+              <a href="/student/exam" className="text-primary underline font-medium">
                 {t("Take Exam")}
               </a>{" "}
               {t("section, select a subject and year, and complete at least one exam to generate your results report.")}
@@ -277,26 +255,15 @@ export default function MyResultsPage() {
               : null;
 
             return (
-              <Card key={r.id} className="border-0 shadow-sm hover:shadow-md transition-shadow">
+              <Card key={r.id}>
                 <CardContent className="p-4 md:p-5">
                   <div className="flex items-center gap-3 md:gap-4">
-                    {/* Icon */}
-                    <div className={`w-11 h-11 rounded-full hidden sm:flex items-center justify-center flex-shrink-0 ${passed ? "bg-green-100 dark:bg-green-900/50" : "bg-red-100 dark:bg-red-900/50"}`}>
-                      {passed
-                        ? <Trophy className="w-5 h-5 text-green-600 dark:text-green-400" />
-                        : <XCircle className="w-5 h-5 text-red-500" />
-                      }
-                    </div>
-
-                    {/* Info */}
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <p className="font-semibold">
                           {r.scheduledExam?.title ?? t(r.subject?.name ?? "Unknown Subject")}{r.year ? ` · ${r.year}` : ""}
                         </p>
-                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${passed ? "bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400" : "bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400"}`}>
-                          {passed ? t("Passed") : t("Failed")}
-                        </span>
+                        <Badge variant="outline" className={cn("border-transparent", passed ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive")}>{t(passed ? "Passed" : "Failed")}</Badge>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-muted-foreground">
@@ -314,25 +281,12 @@ export default function MyResultsPage() {
                         )}
                       </div>
 
-                      {/* Progress bar */}
-                      <div className="mt-2 flex items-center gap-2">
-                        <div className="flex-1 h-1.5 bg-secondary rounded-full overflow-hidden">
-                          <div
-                            className={`h-full rounded-full transition-all ${passed ? "bg-green-500" : "bg-red-400"}`}
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                        <span className="text-xs text-muted-foreground w-8 text-right">{pct}%</span>
-                      </div>
                     </div>
 
                     {/* Score badge */}
-                    <div className="text-right flex-shrink-0">
-                      <p className={`text-xl font-bold ${passed ? "text-green-600 dark:text-green-400" : "text-red-500"}`}>
-                        {r.score}
-                        <span className="text-sm text-muted-foreground font-normal">/{r.totalQuestions}</span>
-                      </p>
-                      <Link href={`/student/results/${r.id}`} className="tap inline-flex items-center justify-end min-w-11 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">{t("Review")}</Link>
+                    <div className="flex shrink-0 flex-col items-end sm:flex-row sm:items-center sm:gap-5">
+                      <Score score={r.score} total={r.totalQuestions} />
+                      <Link href={`/student/results/${r.id}`} className="tap inline-flex items-center justify-end min-w-11 text-sm font-semibold text-primary hover:underline">{t("Review")}</Link>
                     </div>
                   </div>
                 </CardContent>
@@ -344,7 +298,7 @@ export default function MyResultsPage() {
 
       {results.length > 0 && (
         <div className="text-center">
-          <a href="/student/exam" className="tap inline-flex items-center px-3 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+          <a href="/student/exam" className="tap inline-flex items-center px-3 text-sm font-semibold text-primary hover:underline">
             {t("Take another attempt →")}
           </a>
         </div>

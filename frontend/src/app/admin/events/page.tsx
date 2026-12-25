@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toaster";
-import { Calendar, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import dayjs from "dayjs";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
@@ -69,15 +69,13 @@ export default function EventsPage() {
     <div className="space-y-5 md:space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Calendar className="w-6 h-6" /> {t("Events")}
-          </h1>
+          <h1 className="text-2xl font-bold">{t("Events")}</h1>
           <p className="text-muted-foreground text-sm mt-2">{events.length} {t("total events")}</p>
         </div>
 
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button className="gap-2 rounded-xl max-sm:w-full"><Plus className="w-4 h-4" /> {t("Add Event")}</Button>
+            <Button className="gap-2 rounded-lg max-sm:w-full"><Plus className="w-4 h-4" /> {t("Add Event")}</Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-md">
             <DialogHeader><DialogTitle>{t("Create New Event")}</DialogTitle></DialogHeader>
@@ -113,9 +111,8 @@ export default function EventsPage() {
       {loading ? (
         <div className="p-8 text-center text-muted-foreground">{t("Loading…")}</div>
       ) : events.length === 0 ? (
-        <Card className="border-0 shadow-sm">
+        <Card>
           <CardContent className="p-12 text-center">
-            <Calendar className="w-10 h-10 text-muted-foreground mx-auto mb-3 opacity-40" />
             <p className="text-muted-foreground">{t("No events yet")}</p>
           </CardContent>
         </Card>
@@ -123,13 +120,13 @@ export default function EventsPage() {
         <>
           {upcoming.length > 0 && (
             <div className="space-y-3">
-              <h2 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">{t("Upcoming")}</h2>
+              <h2 className="font-semibold">{t("Upcoming")}</h2>
               {upcoming.map((event) => <EventCard key={event.id} event={event} onDelete={handleDelete} />)}
             </div>
           )}
           {past.length > 0 && (
             <div className="space-y-3">
-              <h2 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">{t("Past Events")}</h2>
+              <h2 className="font-semibold">{t("Past Events")}</h2>
               {past.map((event) => <EventCard key={event.id} event={event} onDelete={handleDelete} past />)}
             </div>
           )}
@@ -142,9 +139,9 @@ export default function EventsPage() {
 function EventCard({ event, onDelete, past }: { event: Event; onDelete: (id: string) => void; past?: boolean }) {
   const { t } = useI18n();
   return (
-    <Card className="border-0 shadow-sm">
+    <Card>
       <CardContent className="p-4 md:p-5 flex items-start gap-3 md:gap-4">
-        <div className={`w-12 h-12 rounded-xl flex flex-col items-center justify-center text-xs font-bold flex-shrink-0 ${past ? "bg-secondary text-muted-foreground" : "bg-primary/10 text-primary"}`}>
+        <div className={`w-12 h-12 rounded-lg flex flex-col items-center justify-center text-xs font-bold flex-shrink-0 ${past ? "bg-secondary text-muted-foreground" : "bg-primary/10 text-primary"}`}>
           <span className="text-lg leading-none">{dayjs(event.date).format("D")}</span>
           <span>{dayjs(event.date).format("MMM")}</span>
         </div>
@@ -153,7 +150,7 @@ function EventCard({ event, onDelete, past }: { event: Event; onDelete: (id: str
           <p className="text-sm text-muted-foreground mt-0.5 line-clamp-2">{event.description}</p>
           <p className="text-xs text-muted-foreground mt-1.5">{dayjs(event.date).format("MMMM D, YYYY · h:mm A")}</p>
         </div>
-        <Button variant="ghost" size="icon" aria-label={t("Delete")} title={t("Delete")} onClick={() => onDelete(event.id)} className="-mr-2 -mt-2 shrink-0 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-700 dark:hover:text-red-400">
+        <Button variant="ghost" size="icon" aria-label={t("Delete")} title={t("Delete")} onClick={() => onDelete(event.id)} className="-mr-2 -mt-2 shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive">
           <Trash2 className="w-4 h-4" />
         </Button>
       </CardContent>

@@ -30,7 +30,7 @@ export default function ResultPage() {
       </div>
       {error ? <p className="text-destructive">{t(error)}</p>
       : review ? <AttemptReviewView review={review} forStudent />
-      : <div className="h-72 animate-pulse rounded-2xl bg-muted" />}
+      : <div className="h-72 animate-pulse rounded-xl bg-muted" />}
     </div>
   );
 }

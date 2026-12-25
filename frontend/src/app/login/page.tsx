@@ -73,30 +73,30 @@ export default function LoginPage() {
       className="login-bg relative [color-scheme:dark] min-h-svh flex flex-col items-center md:justify-center px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] md:py-4"
     >
       <div className="login-space" />
-      <div className="relative w-full max-w-md">
+      <div className="max-md:relative w-full max-w-md">
         <div className="login-fold max-md:-mt-2">
           <div className="max-md:pt-2">
-            <div className="flex justify-center mb-3 md:mb-6">
+            <div className="flex justify-center max-md:mb-3 md:absolute md:right-6 md:top-5">
               <LanguageSwitcher />
             </div>
 
             {/* Header branding */}
-            <div className="login-brand text-center mb-4 md:mb-8">
-              <Logo className="login-logo w-12 h-12 md:w-24 md:h-24 mx-auto mb-2 md:mb-4 drop-shadow-lg" />
-              <h1 className="text-base max-[359px]:text-[13px] sm:text-3xl font-bold text-white tracking-tight text-balance">{t(SCHOOL_NAME)}</h1>
-              <p className="login-system text-white/90 text-xs sm:text-sm mt-0.5 md:mt-2">{t(SYSTEM_NAME)}</p>
+            <div className="login-brand text-center mb-4 md:mb-5">
+              <Logo className="login-logo w-12 h-12 md:w-20 md:h-20 mx-auto mb-2 md:mb-3 drop-shadow-lg" />
+              <h1 className="text-base max-[359px]:text-xs sm:text-3xl font-bold text-white text-balance md:relative md:left-1/2 md:w-max md:-translate-x-1/2">{t(SCHOOL_NAME)}</h1>
+              <p className="login-system text-white/90 text-xs sm:text-sm mt-0.5 md:mt-1">{t(SYSTEM_NAME)}</p>
             </div>
           </div>
         </div>
 
         <Card className="login-glass rounded-2xl border border-white/30 text-white">
-          <CardHeader className="login-title space-y-1 px-5 pt-4 pb-3 md:p-6 md:pb-4">
+          <CardHeader className="login-title space-y-1 px-5 pt-4 pb-3 md:pt-5 md:pb-4">
             <CardTitle className="text-xl text-center">{t("Sign In")}</CardTitle>
-            <CardDescription className="text-center text-white/90 max-md:hidden">
+            <CardDescription className="login-hint text-center text-white/90 max-md:hidden">
               {t("Enter your credentials to access your account")}
             </CardDescription>
           </CardHeader>
-          <CardContent className="login-form p-5 pt-0 max-md:pb-3 md:p-6 md:pt-0">
+          <CardContent className="login-form p-5 pt-0 max-md:pb-3 md:px-6 md:pb-4 md:pt-0">
             <form onSubmit={handleSubmit} className="space-y-3 md:space-y-4">
               {error && (
                 <div className="flex items-center gap-2 px-3 py-2 md:p-3 rounded-lg bg-red-950/70 text-red-100 text-sm border border-red-300/50">
@@ -150,21 +150,21 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <Button type="submit" className="w-full bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-white focus-visible:ring-offset-0 active:scale-[0.99]" disabled={loading}>
+              <Button type="submit" className="w-full bg-[hsl(214_52%_40%)] text-white hover:bg-[hsl(214_52%_35%)] focus-visible:ring-white focus-visible:ring-offset-0 active:scale-[0.99]" disabled={loading}>
                 {loading ? t("Signing in...") : t("Sign In")}
               </Button>
             </form>
 
-            <div className="mt-4 pt-3 md:mt-5 md:pt-4 border-t border-white/25 text-center">
+            <div className="login-foot mt-4 pt-3 border-t border-white/25 text-center">
               <p className="login-note text-xs text-white/90">
                 {t("Forgot your password? Ask your teacher or the administrator to reset it.")}
               </p>
-              <ContactUs className="mt-0.5 md:mt-2 max-[359px]:[&>span]:sr-only text-white/90" />
+              <ContactUs className="mt-0.5 md:mt-1.5 max-[359px]:[&>span]:sr-only text-white/90" />
             </div>
           </CardContent>
         </Card>
 
-        <p className="text-center text-white/80 text-xs md:mt-6 max-md:hidden">
+        <p className="login-rights text-center text-white/80 text-xs md:mt-4 max-md:hidden">
           © {new Date().getFullYear()} {t(SCHOOL_NAME)} — {t("All rights reserved")}
         </p>
       </div>

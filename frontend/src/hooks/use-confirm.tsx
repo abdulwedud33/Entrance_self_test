@@ -62,7 +62,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
             )}
             <div className="flex gap-3">
               <Button type="button" variant="outline" className="h-auto flex-1 whitespace-normal" onClick={() => finish(null)}>{t("Cancel")}</Button>
-              <Button type="submit" className={`h-auto flex-1 whitespace-normal ${question?.danger ? "bg-red-600 text-white hover:bg-red-700" : ""}`}>{t(question?.action)}</Button>
+              <Button type="submit" className={`h-auto flex-1 whitespace-normal ${question?.danger ? "bg-destructive text-destructive-foreground hover:bg-destructive/90" : ""}`}>{t(question?.action)}</Button>
             </div>
           </form>
         </DialogContent>

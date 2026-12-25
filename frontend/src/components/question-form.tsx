@@ -193,7 +193,7 @@ export function QuestionDialog({ open, onOpenChange, subjects, question, default
             {OPTIONS.map((option) => (
               <div key={option} className="flex items-center gap-3">
                 <input
-                  type="radio" name="correct" className="h-6 w-6 shrink-0 md:h-5 md:w-5 accent-emerald-600" checked={form.correctAnswer === option}
+                  type="radio" name="correct" className="h-6 w-6 shrink-0 md:h-5 md:w-5 accent-primary" checked={form.correctAnswer === option}
                   onChange={() => set({ correctAnswer: option })} aria-label={t("Option {option} is correct", { option })}
                 />
                 <span className="font-bold w-4">{option}</span>
@@ -212,7 +212,7 @@ export function QuestionDialog({ open, onOpenChange, subjects, question, default
           </div>
 
           {preview && (
-            <div className="rounded-xl border bg-muted/40 p-4 text-sm space-y-1">
+            <div className="rounded-lg border bg-muted/40 p-4 text-sm space-y-1">
               <p className="text-xs font-semibold text-muted-foreground">{t("Preview")}</p>
               <p className="font-semibold"><MathText text={form.questionText} /></p>
               {OPTIONS.map((o) => <p key={o}>{o}. <MathText text={form[`option${o}`]} /></p>)}
@@ -244,7 +244,7 @@ export function QuestionTools({ subjects, subjectId, onSaved }: { subjects: Subj
         onImport={(file) => adminApi.importQuestions(file, subjectId)}
         onDone={onSaved}
       />
-      <Button className="gap-2 rounded-xl" onClick={() => setOpen(true)}><Plus className="w-4 h-4" /> {t("Add Question")}</Button>
+      <Button className="gap-2 rounded-lg" onClick={() => setOpen(true)}><Plus className="w-4 h-4" /> {t("Add Question")}</Button>
       <QuestionDialog open={open} onOpenChange={setOpen} subjects={subjects} defaultSubjectId={subjectId} onSaved={onSaved} />
     </div>
   );

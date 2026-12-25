@@ -45,7 +45,7 @@ export function TabsList({ children, className = "" }: TabsListProps) {
   return (
     <div
       role="tablist"
-      className={`inline-flex items-center gap-1 rounded-xl bg-secondary/60 p-1 ${className}`}
+      className={`inline-flex items-center gap-1 rounded-lg bg-secondary/60 p-1 ${className}`}
     >
       {children}
     </div>
@@ -73,11 +73,11 @@ export function TabsTrigger({ value, children, className = "", disabled }: TabsT
       onClick={() => ctx.onChange(value)}
       className={`
         tap relative px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200
-        focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
+        focus:outline-none focus-visible:ring-2 focus-visible:ring-ring
         disabled:opacity-40 disabled:cursor-not-allowed
         ${isActive
-          ? "bg-white dark:bg-card text-indigo-700 dark:text-indigo-400 shadow-sm"
-          : "text-muted-foreground hover:text-foreground hover:bg-white/50 dark:hover:bg-card/50"
+          ? "bg-card text-primary shadow-sm"
+          : "text-muted-foreground hover:text-foreground hover:bg-card/50"
         }
         ${className}
       `}

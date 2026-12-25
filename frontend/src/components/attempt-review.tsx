@@ -22,18 +22,17 @@ export function AttemptReviewView({ review, forStudent }: { review: AttemptRevie
   const { t } = useI18n();
   const seconds = review.endTime ? Math.max(0, dayjs(review.endTime).diff(review.startTime, "second")) : null;
   const figures = [
-    { label: "Correct", value: review.score, style: "text-emerald-600 dark:text-emerald-400" },
-    { label: "Wrong", value: review.wrong, style: "text-red-600 dark:text-red-400" },
-    { label: "Not answered", value: review.blank, style: "text-slate-500 dark:text-slate-400" },
+    { label: "Correct", value: review.score, style: "text-success" },
+    { label: "Wrong", value: review.wrong, style: "text-destructive" },
+    { label: "Not answered", value: review.blank, style: "text-muted-foreground" },
   ];
 
   return (
     <div className="space-y-5">
-      <Card className="border-0 shadow-sm rounded-2xl overflow-hidden">
-        <div className={cn("h-1.5", review.passed ? "bg-emerald-500" : "bg-red-500")} />
+      <Card>
         <CardContent className="p-4 md:p-6 flex flex-wrap items-center gap-x-10 gap-y-4 md:gap-y-5">
           <div>
-            <p className={cn("text-4xl md:text-5xl font-extrabold tabular-nums", review.passed ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400")}>{review.percentage}%</p>
+            <p className={cn("text-4xl md:text-5xl font-bold tabular-nums", review.passed ? "text-success" : "text-destructive")}>{review.percentage}%</p>
             {review.marks !== null && (
               <p className="mt-1 text-sm font-semibold">{t("{marks} of {total} marks", { marks: review.marks, total: review.totalMarks ?? 0 })}</p>
             )}
@@ -41,7 +40,7 @@ export function AttemptReviewView({ review, forStudent }: { review: AttemptRevie
           <div className="min-w-0 flex-1 basis-60">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl font-bold">{review.title ?? t(review.subject?.name ?? "Unknown Subject")}</h1>
-              <Badge variant={review.passed ? "default" : "destructive"} className={review.passed ? "bg-emerald-700 text-white" : ""}>{t(review.passed ? "Passed" : "Needs more practice")}</Badge>
+              <Badge variant={review.passed ? "default" : "destructive"} className={review.passed ? "bg-success text-success-foreground" : ""}>{t(review.passed ? "Passed" : "Needs more practice")}</Badge>
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
               {[
@@ -85,11 +84,11 @@ export function AttemptReviewView({ review, forStudent }: { review: AttemptRevie
         <p className="text-sm text-muted-foreground">{t("Some questions of this attempt are no longer available and cannot be shown.")}</p>
       )}
       {review.questions.map((q, index) => (
-        <Card key={q.id} className="border-0 shadow-sm rounded-2xl">
+        <Card key={q.id} className="rounded-xl">
           <CardContent className="p-4 md:p-5 space-y-3">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="mr-1 font-bold text-muted-foreground">{index + 1}.</span>
-              <Badge variant="outline" className={cn("border-transparent", q.isCorrect ? "bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200" : q.selected ? "bg-red-100 dark:bg-red-900/50 text-red-800 dark:text-red-200" : "bg-slate-100 dark:bg-muted text-slate-600 dark:text-slate-300")}>
+              <Badge variant="outline" className={cn("border-transparent", q.isCorrect ? "bg-success/15 text-success" : q.selected ? "bg-destructive/15 text-destructive" : "bg-muted text-muted-foreground")}>
                 {t(q.isCorrect ? "Correct" : q.selected ? "Wrong" : "Not answered")}
               </Badge>
               {q.topic && <Badge variant="outline">{q.topic}</Badge>}
@@ -103,11 +102,11 @@ export function AttemptReviewView({ review, forStudent }: { review: AttemptRevie
                 const correct = q.correct === option;
                 const chosen = q.selected === option;
                 return (
-                  <li key={option} className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border px-3 md:px-4 py-2.5 text-sm", correct ? "border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40" : chosen && "border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40")}>
+                  <li key={option} className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3 md:px-4 py-2.5 text-sm", correct ? "border-success/40 bg-success/10" : chosen && "border-destructive/40 bg-destructive/10")}>
                     <span className="font-bold">{option}.</span>
                     <span className="min-w-0 flex-1 break-words"><MathText text={q[`option${option}`]} /></span>
                     {(correct || chosen) && (
-                      <span className={cn("flex shrink-0 items-center gap-1 text-xs font-semibold max-sm:basis-full max-sm:pl-6", correct ? "text-emerald-700 dark:text-emerald-400" : "text-red-700 dark:text-red-400")}>
+                      <span className={cn("flex shrink-0 items-center gap-1 text-xs font-semibold max-sm:basis-full max-sm:pl-6", correct ? "text-success" : "text-destructive")}>
                         {correct ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}
                         {[chosen && (forStudent ? t("your answer") : t("student's answer")), correct && t("correct answer")].filter(Boolean).join(" · ")}
                       </span>
@@ -117,7 +116,7 @@ export function AttemptReviewView({ review, forStudent }: { review: AttemptRevie
               })}
             </ul>
             {q.explanation && (
-              <p className="rounded-xl bg-blue-50 dark:bg-blue-950/40 p-4 text-sm text-blue-950 dark:text-blue-200"><span className="font-semibold">{t("Explanation")}:</span> <MathText text={q.explanation} /></p>
+              <p className="rounded-lg bg-muted p-4 text-sm"><span className="font-semibold">{t("Explanation")}:</span> <MathText text={q.explanation} /></p>
             )}
           </CardContent>
         </Card>
