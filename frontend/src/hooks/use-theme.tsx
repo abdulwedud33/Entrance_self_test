@@ -7,7 +7,7 @@ export type Theme = "light" | "dark";
 const THEME_STORAGE_KEY = "theme";
 export const THEME_COLORS: Record<Theme, string> = {
   light: "#ffffff",
-  dark: "#0a0f1c",
+  dark: "#1c2026",
 };
 
 function applyTheme(theme: Theme) {

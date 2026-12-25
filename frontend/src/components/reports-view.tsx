@@ -8,7 +8,7 @@ import { MathText } from "@/components/math-text";
 import { Empty, PercentBar, Section, SubjectTable, Table, TopicTable } from "@/components/analysis";
 import { FilterBar } from "@/components/filter-bar";
 import { SectionSelect, StreamSelect, SubjectSelect, useStaffFilters } from "@/components/results-browser";
-import { PieChart, Printer } from "lucide-react";
+import { Printer } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
 
 export function ReportsView() {
@@ -29,7 +29,7 @@ export function ReportsView() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="flex items-center gap-2 md:gap-3 text-2xl md:text-3xl font-extrabold tracking-tight"><PieChart className="w-6 h-6 md:w-8 md:h-8 shrink-0 text-primary" /> {t("Performance reports")}</h1>
+        <h1 className="text-2xl font-bold">{t("Performance reports")}</h1>
         <Button variant="outline" className="no-print gap-2" onClick={() => window.print()}><Printer className="w-4 h-4" /> {t("Print")}</Button>
       </div>
       <FilterBar active={Object.values(filters).filter(Boolean).length}>
@@ -40,7 +40,7 @@ export function ReportsView() {
 
       {!data ? <p className="animate-pulse text-muted-foreground">{t("Loading…")}</p> : (
         <>
-          <div className="grid gap-5 xl:grid-cols-2">
+          <div className="grid gap-5 2xl:grid-cols-2">
             <SubjectTable stats={data.subjects} title="Accuracy by subject" />
             <TopicTable topics={data.topics} hint="Topics with the lowest share of correct answers (at least 5 answers). Use this to plan revision classes." />
           </div>
@@ -61,31 +61,29 @@ export function ReportsView() {
             )}
           </Section>
 
-          <div className="grid gap-5 xl:grid-cols-2">
-            <Section title="Past papers by year">
-              {data.years.length === 0 ? <Empty>Not enough data yet.</Empty> : (
-                <Table head={["Year", "Answers", "Correct"]}>
-                  {data.years.map((y) => (
-                    <tr key={y.year}><td className="font-medium">{y.year}</td><td className="tabular-nums">{y.answered}</td><td><PercentBar value={y.pct} /></td></tr>
-                  ))}
-                </Table>
-              )}
-            </Section>
-            <Section title="Results by scheduled exam">
-              {data.exams.length === 0 ? <Empty>No exams scheduled.</Empty> : (
-                <Table head={["Exam", "Subject", "Submitted", "Average", "Highest", "Lowest", "Pass rate"]}>
-                  {data.exams.map((e) => (
-                    <tr key={e.id} className="tabular-nums">
-                      <td className="font-medium">{e.title}</td>
-                      <td>{t(e.subject)}</td>
-                      <td>{e.taken}</td>
-                      {[e.average, e.highest, e.lowest, e.passRate].map((v, i) => <td key={i}>{v === null ? "—" : `${v}%`}</td>)}
-                    </tr>
-                  ))}
-                </Table>
-              )}
-            </Section>
-          </div>
+          <Section title="Past papers by year">
+            {data.years.length === 0 ? <Empty>Not enough data yet.</Empty> : (
+              <Table head={["Year", "Answers", "Correct"]}>
+                {data.years.map((y) => (
+                  <tr key={y.year}><td className="font-medium">{y.year}</td><td className="tabular-nums">{y.answered}</td><td><PercentBar value={y.pct} /></td></tr>
+                ))}
+              </Table>
+            )}
+          </Section>
+          <Section title="Results by scheduled exam">
+            {data.exams.length === 0 ? <Empty>No exams scheduled.</Empty> : (
+              <Table head={["Exam", "Subject", "Submitted", "Average", "Highest", "Lowest", "Pass rate"]}>
+                {data.exams.map((e) => (
+                  <tr key={e.id} className="tabular-nums">
+                    <td className="font-medium">{e.title}</td>
+                    <td>{t(e.subject)}</td>
+                    <td>{e.taken}</td>
+                    {[e.average, e.highest, e.lowest, e.passRate].map((v, i) => <td key={i}>{v === null ? "—" : `${v}%`}</td>)}
+                  </tr>
+                ))}
+              </Table>
+            )}
+          </Section>
         </>
       )}
     </div>

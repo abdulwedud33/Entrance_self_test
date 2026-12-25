@@ -3,50 +3,68 @@
 @tailwind utilities;
 
 @layer base {
+  /* The blue is the navy of the school logo. The "-text" colours are for words and icons, which must be
+     lighter than a button on a dark page. Green, red and gold only ever mean right, wrong and careful. */
   :root {
-    --background: 210 20% 98%;
-    --foreground: 222 47% 11%;
+    --background: 214 20% 97%;
+    --foreground: 215 28% 14%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 215 28% 14%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 221 83% 53%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 44%;
-    --accent: 210 40% 96%;
-    --accent-foreground: 222 47% 11%;
-    --destructive: 0 72% 50%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 221 83% 53%;
+    --popover-foreground: 215 28% 14%;
+    --primary: 214 64% 33%;
+    --primary-foreground: 0 0% 100%;
+    --primary-text: 214 64% 33%;
+    --secondary: 214 20% 94%;
+    --secondary-foreground: 215 28% 14%;
+    --muted: 214 20% 94%;
+    --muted-foreground: 215 13% 39%;
+    --accent: 214 20% 94%;
+    --accent-foreground: 215 28% 14%;
+    --destructive: 0 68% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --destructive-text: 0 68% 42%;
+    --success: 152 65% 26%;
+    --success-foreground: 0 0% 100%;
+    --feature: 165 34% 88%;
+    --feature-foreground: 174 50% 16%;
+    --warning: 32 90% 29%;
+    --warning-foreground: 0 0% 100%;
+    --border: 214 17% 87%;
+    --input: 214 15% 78%;
+    --ring: 214 64% 40%;
     --radius: 0.5rem;
   }
 
   @media not print {
   .dark {
-    --background: 222 47% 7%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 11%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 11%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217 91% 67%;
-    --primary-foreground: 222 47% 11%;
-    --secondary: 217 33% 17%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 217 33% 17%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 217 91% 67%;
+    --background: 216 18% 9%;
+    --foreground: 214 16% 91%;
+    --card: 215 16% 13%;
+    --card-foreground: 214 16% 91%;
+    --popover: 215 16% 15%;
+    --popover-foreground: 214 16% 91%;
+    --primary: 214 62% 44%;
+    --primary-foreground: 0 0% 100%;
+    --primary-text: 212 78% 75%;
+    --secondary: 215 14% 19%;
+    --secondary-foreground: 214 16% 91%;
+    --muted: 215 14% 19%;
+    --muted-foreground: 214 11% 67%;
+    --accent: 215 14% 20%;
+    --accent-foreground: 214 16% 91%;
+    --destructive: 0 58% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --destructive-text: 2 82% 76%;
+    --success: 150 42% 60%;
+    --success-foreground: 150 40% 9%;
+    --feature: 172 24% 19%;
+    --feature-foreground: 165 28% 89%;
+    --warning: 41 78% 65%;
+    --warning-foreground: 36 60% 9%;
+    --border: 215 13% 23%;
+    --input: 215 12% 32%;
+    --ring: 212 78% 68%;
   }
   }
 }
@@ -54,6 +72,7 @@
 @layer base {
   * { @apply border-border; }
   body { @apply bg-background text-foreground; }
+  ::selection { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
   button, a, label, summary, [role="button"], input, select, textarea {
     touch-action: manipulation;
   }
@@ -145,6 +164,23 @@ html:has(.login-bg) { overscroll-behavior: none; }
   .login-logo, .login-system, [data-error="true"] .login-brand, [data-error="true"] .login-note { display: none; }
   .login-form { padding-bottom: 0.5rem !important; }
   .login-form label { font-size: 0.75rem; }
+}
+/* Computers with a low window, such as small laptops: the same, so the page never scrolls. */
+@media (min-width: 768px) and (max-height: 700px) {
+  .login-logo { width: 3.5rem; height: 3.5rem; margin-bottom: 0.375rem; }
+  .login-brand { margin-bottom: 0.75rem; }
+  .login-brand h1 { font-size: 1.5rem; line-height: 2rem; }
+  .login-hint, .login-rights { display: none; }
+  .login-title { padding-top: 1rem; padding-bottom: 0.5rem; }
+}
+@media (min-width: 768px) and (max-height: 640px) {
+  .login-logo, .login-title { display: none; }
+  .login-form { padding-top: 0.75rem !important; padding-bottom: 0.5rem !important; }
+  .login-bg { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  .login-foot { margin-top: 0.75rem; padding-top: 0.5rem; }
+}
+@media (min-width: 768px) and (max-height: 430px) {
+  .login-system, .login-foot { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .login-fold, .login-space { transition: none !important; }

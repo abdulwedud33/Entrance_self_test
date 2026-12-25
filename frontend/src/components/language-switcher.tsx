@@ -33,7 +33,7 @@ export function LanguageSwitcher({ className, compact }: { className?: string; c
             "relative rounded-full font-semibold max-lg:min-h-7 max-lg:after:absolute max-lg:after:-inset-y-1.5 max-lg:after:inset-x-0 transition-colors focus:outline-none focus-visible:ring-2",
             dark ? "px-3 py-1.5 text-sm lg:min-h-10 max-lg:px-2.5 max-lg:py-0 max-lg:text-xs focus-visible:ring-white" : "px-2.5 py-1 text-xs max-lg:min-w-9 max-lg:px-1.5 max-lg:py-0 max-lg:text-[11px] focus-visible:ring-ring",
             lang === value
-              ? dark ? "bg-white text-slate-900" : "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
+              ? dark ? "bg-white text-slate-900" : "bg-foreground text-background"
               : dark ? "text-white hover:bg-white/20" : "text-muted-foreground hover:bg-muted"
           )}
         >

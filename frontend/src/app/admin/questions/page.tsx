@@ -2,31 +2,19 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { adminApi, Question, Stream, Subject } from "@/lib/api";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/components/ui/toaster";
 import { QuestionTools } from "@/components/question-form";
 import { QuestionList } from "@/components/question-list";
-import { ArrowLeft, BookMarked, ChevronRight, FlaskConical, Globe, Home } from "lucide-react";
+import { ArrowLeft, ChevronRight, Home } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
 
-const STREAMS: { value: Stream; title: string; description: string; accent: string; icon: typeof Globe }[] = [
-  {
-    value: "NATURAL_SCIENCE",
-    title: "Natural Science",
-    description: "Mathematics, Biology, Physics, Chemistry, English, Aptitude",
-    accent: "from-emerald-500 to-teal-600",
-    icon: FlaskConical,
-  },
-  {
-    value: "SOCIAL_SCIENCE",
-    title: "Social Science",
-    description: "Mathematics, Economics, Geography, History, English, Aptitude",
-    accent: "from-blue-500 to-cyan-600",
-    icon: Globe,
-  },
+const STREAMS: { value: Stream; title: string }[] = [
+  { value: "NATURAL_SCIENCE", title: "Natural Science" },
+  { value: "SOCIAL_SCIENCE", title: "Social Science" },
 ];
+/** A stream or subject that opens the next list. */
+const TILE = "flex items-center justify-between gap-3 rounded-xl border bg-card p-4 md:p-5 text-left transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Usual order of the subjects; any others follow alphabetically. */
 const SUBJECT_ORDER = [
@@ -73,9 +61,7 @@ export default function QuestionsPage() {
     <div className="space-y-5 md:space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight flex items-center gap-3">
-            <BookMarked className="w-6 h-6 md:w-8 md:h-8 shrink-0 text-primary" /> {t("Categorized Questions")}
-          </h1>
+          <h1 className="text-2xl font-bold">{t("Questions")}</h1>
           <p className="text-muted-foreground font-medium mt-2">{t("Browse by stream, then subject, then questions.")}</p>
         </div>
         {data && <QuestionTools subjects={subjects} subjectId={subject?.id} onSaved={load} />}
@@ -83,7 +69,7 @@ export default function QuestionsPage() {
 
       <div className="flex items-center gap-3 flex-wrap">
         {stream && (
-          <Button variant="outline" onClick={crumbs[crumbs.length - 2].open} className="gap-2 rounded-full px-4">
+          <Button variant="outline" onClick={crumbs[crumbs.length - 2].open} className="gap-2 px-4">
             <ArrowLeft className="w-4 h-4" /> {t("Back")}
           </Button>
         )}
@@ -100,7 +86,7 @@ export default function QuestionsPage() {
       </div>
 
       {!data ? (
-        <div className="h-72 bg-muted/30 animate-pulse rounded-2xl" />
+        <div className="h-72 bg-muted/30 animate-pulse rounded-xl" />
       ) : subject ? (
         <QuestionList
           key={subject.id} subjects={subjects} onChanged={load}
@@ -109,37 +95,27 @@ export default function QuestionsPage() {
       ) : stream ? (
         <div className="grid gap-2.5 md:gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {subjectsOf(stream.value).map((s) => (
-            <button key={s.id} onClick={() => setSubjectId(s.id)} className="text-left">
-              <Card className="border-0 shadow-sm hover:shadow-lg transition-shadow rounded-2xl bg-white dark:bg-card">
-                <CardContent className="p-4 md:p-5 flex items-center md:items-start justify-between gap-3">
-                  <div className="space-y-1 md:space-y-2">
-                    <Badge variant="outline">{t(s.type === "SHARED" ? "Shared" : s.stream === "NATURAL_SCIENCE" ? "Natural" : "Social")}</Badge>
-                    <p className="text-base md:text-lg font-extrabold leading-tight text-slate-800 dark:text-foreground">{t(s.name)}</p>
-                    <p className="text-sm text-muted-foreground">{countIn([s])} {t("questions")}</p>
-                  </div>
-                  <ChevronRight className="w-5 h-5 text-slate-500 dark:text-slate-400" />
-                </CardContent>
-              </Card>
+            <button key={s.id} onClick={() => setSubjectId(s.id)} className={TILE}>
+              <span className="min-w-0">
+                <span className="block text-base font-semibold">{t(s.name)}</span>
+                <span className="mt-0.5 block text-sm text-muted-foreground">
+                  {countIn([s])} {t("questions")}{s.type === "SHARED" && ` · ${t("Shared")}`}
+                </span>
+              </span>
+              <ChevronRight className="w-5 h-5 shrink-0 text-muted-foreground" />
             </button>
           ))}
         </div>
       ) : (
         <div className="grid gap-3 md:gap-5 md:grid-cols-2">
-          {STREAMS.map(({ value, title, description, accent, icon: Icon }) => (
-            <button key={value} onClick={() => setStreamValue(value)} className="text-left">
-              <Card className="border-0 shadow-sm hover:shadow-xl transition-shadow rounded-2xl md:rounded-[1.75rem] overflow-hidden bg-white dark:bg-card">
-                <div className={`h-2 bg-gradient-to-r ${accent}`} />
-                <CardContent className="p-4 md:p-7 flex items-start justify-between gap-3 md:gap-4 max-sm:flex-wrap">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-12 h-12 shrink-0 rounded-2xl bg-gradient-to-r ${accent} text-white flex items-center justify-center`}><Icon className="w-5 h-5" /></div>
-                    <div>
-                      <p className="text-lg md:text-2xl font-extrabold tracking-tight">{t(title)}</p>
-                      <p className="text-sm text-muted-foreground mt-1">{t(description)}</p>
-                    </div>
-                  </div>
-                  <Badge variant="secondary" className="whitespace-nowrap">{countIn(subjectsOf(value))} {t("questions")}</Badge>
-                </CardContent>
-              </Card>
+          {STREAMS.map(({ value, title }) => (
+            <button key={value} onClick={() => setStreamValue(value)} className={TILE}>
+              <span className="min-w-0">
+                <span className="block text-lg font-semibold">{t(title)}</span>
+                <span className="mt-1 block text-sm text-muted-foreground">{subjectsOf(value).map((s) => t(s.name)).join(", ")}</span>
+                <span className="mt-2 block text-sm tabular-nums">{countIn(subjectsOf(value))} {t("questions")}</span>
+              </span>
+              <ChevronRight className="w-5 h-5 shrink-0 text-muted-foreground" />
             </button>
           ))}
         </div>

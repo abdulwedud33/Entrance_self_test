@@ -46,7 +46,6 @@ const PORTALS: Record<Role, Omit<AppShellProps, "role" | "children">> = {
   },
   STUDENT: {
     portal: "Student Portal", roleLabel: "Grade 12 Student",
-    activeStyle: "bg-indigo-600 text-white shadow-indigo-200 dark:shadow-none",
     mainClassName: "p-4 lg:p-10", contentClassName: "max-w-5xl",
     nav: [
       { href: "/student", label: "Dashboard", icon: LayoutDashboard, exact: true, tab: "Home", group: "Learning" },

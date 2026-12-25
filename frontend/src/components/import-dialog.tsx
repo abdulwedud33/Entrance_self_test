@@ -46,7 +46,7 @@ export function ImportDialog({ title, template, templateName, hint, onImport, on
   return (
     <Dialog open={open} onOpenChange={(next) => { setOpen(next); setReport(null); setFile(null); }}>
       <DialogTrigger asChild>
-        <Button variant="outline" className="gap-2 rounded-xl"><Upload className="w-4 h-4" /> {t("Import CSV")}</Button>
+        <Button variant="outline" className="gap-2 rounded-lg"><Upload className="w-4 h-4" /> {t("Import CSV")}</Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle className="text-xl md:text-2xl font-bold">{t(title)}</DialogTitle></DialogHeader>
@@ -64,7 +64,7 @@ export function ImportDialog({ title, template, templateName, hint, onImport, on
           <Button type="submit" className="w-full" disabled={busy || !file}>{busy ? t("Importing…") : t("Import")}</Button>
         </form>
         {report && (
-          <div role="status" className="space-y-2 rounded-xl border p-4 text-sm">
+          <div role="status" className="space-y-2 rounded-lg border p-4 text-sm">
             <p className="font-semibold">{t("{created} added, {skipped} row(s) skipped.", { created: report.created, skipped: report.skipped.length })}</p>
             <ul className="max-h-48 overflow-y-auto space-y-1 text-muted-foreground">
               {report.skipped.map((s) => (

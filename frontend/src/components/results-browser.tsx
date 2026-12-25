@@ -3,16 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ResultFilters, ResultPage, StaffFilters, staffApi } from "@/lib/api";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useToast } from "@/components/ui/toaster";
-import { ROW_LINK, Table } from "@/components/analysis";
+import { ROW_LINK, Score, StatStrip, Table } from "@/components/analysis";
 import { FilterBar } from "@/components/filter-bar";
-import { BarChart2, Download } from "lucide-react";
+import { Download } from "lucide-react";
 import dayjs from "dayjs";
-import { percent } from "@/lib/utils";
 import { useI18n } from "@/hooks/use-i18n";
 
 /** Loads the sections, subjects and exams used by the filter lists. */
@@ -97,30 +95,21 @@ export function ResultsBrowser({ base }: { base: string }) {
   };
 
   const figures = [
-    { label: "Total Submissions", value: data?.total ?? "—" },
-    { label: "Successful Passes", value: data?.passed ?? "—" },
-    { label: "Average score", value: data ? `${data.average}%` : "—" },
+    { label: "Attempts", value: data?.total },
+    { label: "Passed", value: data?.passed },
+    { label: "Average score", value: data && `${data.average}%` },
   ];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="flex items-center gap-2 md:gap-3 text-2xl md:text-3xl font-extrabold tracking-tight"><BarChart2 className="w-6 h-6 md:w-8 md:h-8 shrink-0 text-primary" /> {t("Student results")}</h1>
-        <Button variant="outline" className="gap-2 rounded-xl max-sm:w-full" onClick={handleExport} disabled={exporting || !data?.total}>
+        <h1 className="text-2xl font-bold">{t("Student results")}</h1>
+        <Button variant="outline" className="gap-2 rounded-lg max-sm:w-full" onClick={handleExport} disabled={exporting || !data?.total}>
           <Download className="w-4 h-4" /> {t("Export CSV")}
         </Button>
       </div>
 
-      <dl className="grid grid-cols-3 gap-2 md:gap-4">
-        {figures.map((f) => (
-          <Card key={f.label} className="border-0 shadow-sm rounded-2xl">
-            <CardContent className="flex flex-col-reverse justify-end p-3 md:p-5">
-              <dt className="text-xs md:text-sm leading-tight text-muted-foreground">{t(f.label)}</dt>
-              <dd className="text-2xl md:text-3xl font-bold tabular-nums">{f.value}</dd>
-            </CardContent>
-          </Card>
-        ))}
-      </dl>
+      <StatStrip items={figures} />
 
       <FilterBar
         search={{ value: filters.q ?? "", onChange: (q) => change({ q }), placeholder: "Search student or ID…" }}
@@ -143,7 +132,7 @@ export function ResultsBrowser({ base }: { base: string }) {
         )}
       </FilterBar>
 
-      <Card className="border-0 shadow-sm rounded-2xl">
+      <Card className="rounded-xl">
         <CardContent className="p-4 md:p-5">
           {!data ? (
             <p className="py-10 text-center text-muted-foreground animate-pulse">{t("Loading…")}</p>
@@ -152,17 +141,13 @@ export function ResultsBrowser({ base }: { base: string }) {
           ) : (
             <Table head={["Student", "Section", "Subject", "Type", "Score", "Date", ""]}>
               {data.items.map((r) => {
-                const pct = percent(r.score, r.totalQuestions);
                 return (
                   <tr key={r.id}>
                     <td><p className="font-semibold">{r.student?.fullName}</p><p className="text-xs text-muted-foreground">{r.student?.studentId}</p></td>
                     <td>{r.student?.classSection ?? "—"}</td>
                     <td>{t(r.subject?.name ?? "Unknown Subject")}{r.year ? ` · ${r.year}` : ""}</td>
                     <td>{r.scheduledExam?.title ?? t(r.mode === "PRACTICE" ? "Practice Mode" : "Exam Mode")}</td>
-                    <td className="whitespace-nowrap">
-                      <span className="font-semibold tabular-nums">{r.score}/{r.totalQuestions}</span>{" "}
-                      <Badge variant="outline" className={pct >= 50 ? "border-transparent bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200" : "border-transparent bg-red-100 dark:bg-red-900/50 text-red-800 dark:text-red-200"}>{pct}%</Badge>
-                    </td>
+                    <td><Score score={r.score} total={r.totalQuestions} /></td>
                     <td className="whitespace-nowrap">{dayjs(r.startTime).format("MMM D, YYYY HH:mm")}</td>
                     <td><Link className={ROW_LINK} href={`${base}/results/${r.id}`}>{t("Review")}</Link></td>
                   </tr>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Noto_Sans_Ethiopic } from "next/font/google";
+import { Lexend, Noto_Sans_Ethiopic } from "next/font/google";
 import { cookies } from "next/headers";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
@@ -12,12 +12,13 @@ import { ThemeProvider } from "@/hooks/use-theme";
 import { LANG_COOKIE, parseLang, SCHOOL_NAME, SYSTEM_NAME } from "@/lib/i18n/config";
 import { translate } from "@/lib/i18n/translate";
 
-const inter = Inter({ subsets: ["latin"] });
+// Drawn for easier reading. Its zero has no slash that could be read as the empty set.
+const lexend = Lexend({ subsets: ["latin"] });
 const ethiopic = Noto_Sans_Ethiopic({ subsets: ["ethiopic"], preload: false });
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("theme");if(t==="dark"){document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#0a0f1c");}}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("theme");if(t==="dark"){document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#1c2026");}}catch(e){}})();`;
 
 async function getLang() {
   return parseLang((await cookies()).get(LANG_COOKIE)?.value);
@@ -49,7 +50,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="manifest" href="/manifest.webmanifest" />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body style={{ fontFamily: `${inter.style.fontFamily}, ${ethiopic.style.fontFamily}, sans-serif` }}>
+      <body style={{ fontFamily: `${lexend.style.fontFamily}, ${ethiopic.style.fontFamily}, sans-serif` }}>
         <ThemeProvider>
           <I18nProvider initialLang={lang}>
             <ConfirmProvider>

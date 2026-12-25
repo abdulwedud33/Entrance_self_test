@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { studentApi, Event } from "@/lib/api";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/components/ui/toaster";
-import { Calendar, Clock, CheckCircle2 } from "lucide-react";
+import { Clock, CheckCircle2 } from "lucide-react";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { useI18n } from "@/hooks/use-i18n";
@@ -34,7 +34,7 @@ export default function StudentEventsPage() {
       <div className="space-y-4">
         <div className="h-8 bg-muted animate-pulse rounded w-32" />
         {[...Array(3)].map((_, i) => (
-          <div key={i} className="h-24 bg-muted animate-pulse rounded-xl" />
+          <div key={i} className="h-24 bg-muted animate-pulse rounded-lg" />
         ))}
       </div>
     );
@@ -43,20 +43,15 @@ export default function StudentEventsPage() {
   return (
     <div className="space-y-5 md:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <Calendar className="w-6 h-6" /> {t("Events & Announcements")}
-        </h1>
+        <h1 className="text-2xl font-bold">{t("Events & Announcements")}</h1>
         <p className="text-muted-foreground text-sm mt-2">
           {t("{upcoming} upcoming · {past} past", { upcoming: upcoming.length, past: past.length })}
         </p>
       </div>
 
       {events.length === 0 ? (
-        <Card className="border-0 shadow-sm">
+        <Card>
           <CardContent className="p-8 md:p-14 text-center">
-            <div className="w-14 h-14 rounded-full bg-secondary flex items-center justify-center mx-auto mb-4">
-              <Calendar className="w-7 h-7 text-muted-foreground opacity-40" />
-            </div>
             <p className="font-medium">{t("No events scheduled")}</p>
             <p className="text-muted-foreground text-sm mt-1">{t("Check back later for announcements.")}</p>
           </CardContent>
@@ -66,7 +61,7 @@ export default function StudentEventsPage() {
           {/* Upcoming events */}
           {upcoming.length > 0 && (
             <div className="space-y-3">
-              <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <h2 className="font-semibold">
                 {t("Upcoming")}
               </h2>
               {upcoming.map((event) => (
@@ -78,7 +73,7 @@ export default function StudentEventsPage() {
           {/* Past events */}
           {past.length > 0 && (
             <div className="space-y-3">
-              <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <h2 className="font-semibold">
                 {t("Past Events")}
               </h2>
               {past.map((event) => (
@@ -97,12 +92,12 @@ function EventCard({ event, upcoming }: { event: Event; upcoming?: boolean }) {
   const isToday = dayjs(event.date).isSame(dayjs(), "day");
 
   return (
-    <Card className={`border-0 shadow-sm transition-shadow hover:shadow-md ${upcoming ? "" : "opacity-70"}`}>
+    <Card>
       <CardContent className="p-4 md:p-5 flex gap-3 md:gap-4">
         {/* Date block */}
-        <div className={`w-14 h-14 rounded-xl flex flex-col items-center justify-center flex-shrink-0 ${upcoming ? "bg-indigo-600 text-white" : "bg-secondary text-muted-foreground"}`}>
+        <div className={`w-14 h-14 rounded-lg flex flex-col items-center justify-center flex-shrink-0 ${upcoming ? "bg-primary/10 text-primary" : "bg-secondary text-muted-foreground"}`}>
           <span className="text-xl font-bold leading-none">{dayjs(event.date).format("D")}</span>
-          <span className="text-xs mt-0.5 opacity-80">{dayjs(event.date).format("MMM")}</span>
+          <span className="text-xs">{dayjs(event.date).format("MMM")}</span>
         </div>
 
         {/* Content */}
@@ -111,11 +106,11 @@ function EventCard({ event, upcoming }: { event: Event; upcoming?: boolean }) {
             <p className="font-semibold">{event.title}</p>
             {!upcoming && (
               <span className="flex items-center gap-1 text-xs text-muted-foreground flex-shrink-0">
-                <CheckCircle2 className="w-3.5 h-3.5 text-green-500" /> {t("Done")}
+                <CheckCircle2 className="w-3.5 h-3.5 text-success" /> {t("Done")}
               </span>
             )}
             {isToday && upcoming && (
-              <span className="text-xs font-medium text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-950/40 px-2 py-0.5 rounded-full flex-shrink-0">
+              <span className="text-xs font-medium text-warning bg-warning/10 px-2 py-0.5 rounded-full flex-shrink-0">
                 {t("Today")}
               </span>
             )}
@@ -125,7 +120,7 @@ function EventCard({ event, upcoming }: { event: Event; upcoming?: boolean }) {
             <Clock className="w-3.5 h-3.5" />
             <span>{dayjs(event.date).format("h:mm A")}</span>
             {upcoming && (
-              <span className="text-indigo-600 dark:text-indigo-400 ml-1">· {dayjs(event.date).fromNow()}</span>
+              <span className="text-primary ml-1">· {dayjs(event.date).fromNow()}</span>
             )}
           </div>
         </div>

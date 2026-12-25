@@ -34,8 +34,6 @@ export interface AppShellProps {
   /** Shown under the name of the signed-in user. */
   roleLabel: string;
   nav: NavItem[];
-  /** Colours of the current page in the menu. */
-  activeStyle?: string;
   mainClassName?: string;
   contentClassName: string;
   /** Hides the menus on small screens, for a running exam. */
@@ -45,7 +43,7 @@ export interface AppShellProps {
 
 /** Sidebar on wide screens; slim header and bottom tab bar on phones and tablets. */
 export function AppShell({
-  role, portal, roleLabel, nav, activeStyle = "bg-primary text-primary-foreground", mainClassName, contentClassName, focus, children,
+  role, portal, roleLabel, nav, mainClassName, contentClassName, focus, children,
 }: AppShellProps) {
   const { t } = useI18n();
   const { user, loading, logout } = useAuth();
@@ -82,7 +80,7 @@ export function AppShell({
   const account = (
     <>
       <div className="flex items-center gap-3 px-3 py-2 mb-2">
-        <div className="w-9 h-9 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary text-sm font-extrabold">
+        <div className="w-9 h-9 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary text-sm font-bold">
           {name[0]?.toUpperCase()}
         </div>
         <div className="flex-1 min-w-0">
@@ -92,39 +90,39 @@ export function AppShell({
       </div>
       <Button
         variant="ghost"
-        className="w-full justify-start gap-3 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-700 dark:hover:text-red-300 rounded-xl font-bold text-xs"
+        className="w-full justify-start gap-3 text-destructive hover:bg-destructive/10 hover:text-destructive font-semibold"
         onClick={logout}
       >
         <LogOut className="w-4 h-4" />
-        {t("SIGN OUT")}
+        {t("Sign out")}
       </Button>
     </>
   );
 
   return (
     <div className="safe-x min-h-dvh bg-background text-foreground flex">
-      <aside className="hidden lg:flex sticky top-0 h-screen w-64 shrink-0 flex-col border-r bg-card shadow-sm">
+      <aside className="hidden lg:flex sticky top-0 h-screen w-64 shrink-0 flex-col border-r bg-card">
         <div className="p-6 border-b flex items-center gap-3">
           <Logo />
           <div>
-            <p className="font-extrabold text-sm leading-tight tracking-tight">{t(SCHOOL_NAME)}</p>
+            <p className="font-bold text-sm leading-tight">{t(SCHOOL_NAME)}</p>
             <p className="text-xs font-semibold mt-1 text-primary">{t(portal)}</p>
           </div>
         </div>
         <nav aria-label={t("Menu")} className="flex-1 p-4 space-y-4 overflow-y-auto">
           {groups.map((group) => (
             <div key={group} role="group" aria-label={t(group)} className="space-y-1">
-              <p aria-hidden className="px-4 pb-0.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{t(group)}</p>
+              <p aria-hidden className="px-4 pb-0.5 text-xs font-semibold text-muted-foreground">{t(group)}</p>
               {nav.filter((item) => item.group === group).map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
                   aria-current={isActive(item) ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200",
+                    "flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors",
                     isActive(item)
-                      ? cn("text-white shadow-md translate-x-1", activeStyle)
-                      : "text-muted-foreground hover:bg-secondary hover:text-foreground hover:translate-x-1"
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                   )}
                 >
                   <item.icon className="w-4 h-4 shrink-0" />
@@ -140,7 +138,7 @@ export function AppShell({
       <div className="flex-1 flex flex-col min-w-0 h-dvh overflow-hidden">
         <header className={cn("safe-top shrink-0 bg-card border-b px-4 lg:px-8 py-0.5 lg:py-2 flex items-center gap-2 lg:gap-2.5 z-10", focus && "max-md:hidden")}>
           <Logo className="w-7 h-7 lg:hidden" />
-          <span className="min-w-0 line-clamp-3 text-[10px] sm:text-xs font-bold leading-tight tracking-tight lg:hidden">{t(SCHOOL_NAME)}</span>
+          <span className="min-w-0 line-clamp-3 text-[10px] sm:text-xs font-bold leading-tight lg:hidden">{t(SCHOOL_NAME)}</span>
           <div className="ml-auto flex shrink-0 items-center gap-0.5 lg:gap-1.5">
             <ThemeToggle />
             <LanguageSwitcher compact />
@@ -184,7 +182,7 @@ export function AppShell({
                 onClick={() => setMenuOpen(false)}
                 aria-current={isActive(item) ? "page" : undefined}
                 className={cn(
-                  "flex min-h-12 items-center gap-2.5 rounded-xl border px-3 py-2 text-sm font-semibold leading-tight",
+                  "flex min-h-12 items-center gap-2.5 rounded-lg border px-3 py-2 text-sm font-semibold leading-tight",
                   isActive(item) ? "border-primary bg-primary/10 text-primary" : "text-foreground"
                 )}
               >

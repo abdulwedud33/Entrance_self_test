@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toaster";
-import { ShieldCheck, UserCog, KeyRound } from "lucide-react";
+import { ShieldCheck, KeyRound } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
 import { cn } from "@/lib/utils";
 
@@ -121,24 +121,22 @@ export default function ProfilePage() {
       )}
 
       <div>
-        <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight flex items-center gap-2">
-          <UserCog className="w-7 h-7 text-primary" /> {t("Profile Settings")}
-        </h1>
+        <h1 className="text-2xl font-bold">{t("Profile Settings")}</h1>
         <p className="text-muted-foreground text-sm mt-1">
           {t("Manage your account username and password securely.")}
         </p>
       </div>
 
       {user.mustChangePassword && (
-        <p role="alert" className="rounded-2xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-4 text-sm font-semibold text-amber-900 dark:text-amber-200">
+        <p role="alert" className="rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm font-semibold text-warning">
           {t("Please set a new password before you continue.")}
         </p>
       )}
 
-      <Card className="border-0 shadow-sm rounded-2xl">
+      <Card className="rounded-xl">
         <CardHeader className="p-4 md:p-6">
           <CardTitle className="text-lg flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" /> {t("Account Overview")}
+            <ShieldCheck className="w-5 h-5 text-success" /> {t("Account Overview")}
           </CardTitle>
           <CardDescription>
             {t("You are signed in as")} <span className="font-semibold">{user.username}</span> ({t(user.role)}).
@@ -146,7 +144,7 @@ export default function ProfilePage() {
         </CardHeader>
       </Card>
 
-      {!user.mustChangePassword && <Card className="border-0 shadow-sm rounded-2xl">
+      {!user.mustChangePassword && <Card className="rounded-xl">
         <CardHeader className="p-4 md:p-6">
           <CardTitle className="text-lg">{t("Change Username")}</CardTitle>
           <CardDescription>
@@ -176,7 +174,7 @@ export default function ProfilePage() {
         </CardContent>
       </Card>}
 
-      <Card className="border-0 shadow-sm rounded-2xl">
+      <Card className="rounded-xl">
         <CardHeader className="p-4 md:p-6">
           <CardTitle className="flex items-center gap-2 text-lg">
             <KeyRound className="w-5 h-5" /> {t("Change Password")}
