@@ -7,21 +7,21 @@ import { adminApi, DashboardStats, Reports, ResultPage, ScheduledExam, staffApi 
 import { Empty, PercentBar, ROW_LINK, Section, StatStrip } from "@/components/analysis";
 import { BOXES, LastResults, NextBox, RingCard, WeakTopics } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
-import { useToast } from "@/components/ui/toaster";
 import { useI18n } from "@/hooks/use-i18n";
 import { percent } from "@/lib/utils";
 import { AdminHomeBones } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 
 export default function AdminDashboard() {
   const { t } = useI18n();
-  const { toast } = useToast();
   const [data, setData] = useState<{ stats: DashboardStats; exams: ScheduledExam[]; results: ResultPage; reports: Reports } | null>(null);
+  const loadFailed = useLoadFailed(data !== null);
 
   useEffect(() => {
     Promise.all([adminApi.stats(), adminApi.exams(), staffApi.results({}), staffApi.reports({})])
       .then(([stats, exams, results, reports]) => setData({ stats, exams, results, reports }))
-      .catch((err) => toast({ title: "Error", description: err.message, variant: "destructive" }));
-  }, [toast]);
+      .catch(loadFailed);
+  }, [loadFailed]);
 
   const header = (
     <div>

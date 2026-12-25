@@ -17,15 +17,16 @@ async function request(path: string, options: FetchOptions = {}): Promise<Respon
   const { body, headers, ...rest } = options;
   const isJson = body && typeof body === "object" && !(body instanceof Blob);
 
+  // Without an answer the browser's own error is in English and says little.
   const res = await fetch(`${BASE_URL}${path}`, {
     credentials: "include",
     ...rest,
     headers: { "Content-Type": "application/json", ...headers },
     body: isJson ? JSON.stringify(body) : (body as BodyInit | null),
-  });
+  }).catch(() => { throw new ApiError("No connection. Check your internet and try again."); });
 
   if (!res.ok) {
-    let errMsg = "Request failed";
+    let errMsg = res.status >= 500 ? "The server is not answering. Wait a moment and try again." : "Request failed";
     try {
       const err = await res.json();
       errMsg = err.error || err.message || errMsg;

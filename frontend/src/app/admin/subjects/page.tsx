@@ -15,6 +15,7 @@ import { SearchInput } from "@/components/filter-bar";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 import { SubjectRowBones } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 
 export default function SubjectsPage() {
   const { t } = useI18n();
@@ -22,6 +23,7 @@ export default function SubjectsPage() {
   const { confirm, askText } = useConfirm();
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [loading, setLoading] = useState(true);
+  const loadFailed = useLoadFailed(!loading);
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -35,8 +37,8 @@ export default function SubjectsPage() {
     try {
       const data = await adminApi.subjects();
       setSubjects(data);
-    } catch {
-      toast({ title: "Error", description: "Failed to load subjects", variant: "destructive" });
+    } catch (err: any) {
+      loadFailed(err);
     } finally {
       setLoading(false);
     }

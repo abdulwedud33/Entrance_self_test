@@ -9,6 +9,7 @@ import { AlertTriangle, CheckCircle, Download,  } from "lucide-react";
 import dayjs from "dayjs";
 import { useI18n } from "@/hooks/use-i18n";
 import { CheckBones, RecordBones } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 
 const RECORDS: { key: keyof SystemCheck["records"]; label: string }[] = [
   { key: "students", label: "Students" },
@@ -22,10 +23,10 @@ export default function SystemPage() {
   const { t } = useI18n();
   const { toast } = useToast();
   const [data, setData] = useState<SystemCheck | null>(null);
-  const [error, setError] = useState("");
+  const loadFailed = useLoadFailed(data !== null);
   const [downloading, setDownloading] = useState(false);
 
-  useEffect(() => { adminApi.systemCheck().then(setData).catch((err) => setError(err.message)); }, []);
+  useEffect(() => { adminApi.systemCheck().then(setData).catch(loadFailed); }, [loadFailed]);
 
   const handleDownload = async () => {
     setDownloading(true);
@@ -42,7 +43,7 @@ export default function SystemPage() {
     <div className="space-y-5 md:space-y-6">
       <h1 className="text-2xl font-bold">{t("System")}</h1>
       <Section title="System check">
-        {error ? <p className="text-destructive">{t(error)}</p> : !data ? <CheckBones /> : (
+        {!data ? <CheckBones /> : (
           <ul className="divide-y">
             {data.checks.map((check) => (
               <li key={check.name} className="flex items-start gap-3 py-3 text-sm">
@@ -58,7 +59,7 @@ export default function SystemPage() {
           </ul>
         )}
       </Section>
-      {!data ? !error && <RecordBones /> : (
+      {!data ? <RecordBones /> : (
         <Section title="Records">
           <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {[

@@ -13,6 +13,7 @@ import dayjs from "dayjs";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 import { Bone, EventBones } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 
 export default function EventsPage() {
   const { t } = useI18n();
@@ -20,6 +21,7 @@ export default function EventsPage() {
   const { confirm } = useConfirm();
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
+  const loadFailed = useLoadFailed(!loading);
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState<CreateEventData>({ title: "", description: "", date: "" });
@@ -27,8 +29,8 @@ export default function EventsPage() {
   const fetchData = async () => {
     try {
       setEvents(await adminApi.events());
-    } catch {
-      toast({ title: "Error", description: "Failed to load events", variant: "destructive" });
+    } catch (err: any) {
+      loadFailed(err);
     } finally {
       setLoading(false);
     }

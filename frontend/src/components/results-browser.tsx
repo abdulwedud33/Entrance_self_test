@@ -13,6 +13,7 @@ import { Download } from "lucide-react";
 import dayjs from "dayjs";
 import { useI18n } from "@/hooks/use-i18n";
 import { Bone, ResultRowBones } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 
 /** Loads the sections, subjects and exams used by the filter lists. */
 export function useStaffFilters() {
@@ -71,6 +72,7 @@ export function ResultsBrowser({ base }: { base: string }) {
   const lists = useStaffFilters();
   const [filters, setFilters] = useState<ResultFilters>({ page: 1 });
   const [data, setData] = useState<ResultPage | null>(null);
+  const loadFailed = useLoadFailed(data !== null);
   const [exporting, setExporting] = useState(false);
   const settled = useDebounced(filters);
 
@@ -78,9 +80,9 @@ export function ResultsBrowser({ base }: { base: string }) {
     let current = true;
     staffApi.results(settled)
       .then((page) => { if (current) setData(page); })
-      .catch((err) => toast({ title: "Error", description: err.message, variant: "destructive" }));
+      .catch(loadFailed);
     return () => { current = false; };
-  }, [settled, toast]);
+  }, [settled, loadFailed]);
 
   const change = (patch: ResultFilters) => setFilters((prev) => ({ ...prev, page: 1, ...patch }));
 

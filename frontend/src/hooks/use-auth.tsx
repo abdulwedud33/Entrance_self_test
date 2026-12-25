@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { authApi } from "@/lib/api";
+import { ApiError, authApi } from "@/lib/api";
 
 interface User {
   id: string;
@@ -30,9 +30,13 @@ export const homeOf = (user: User) =>
 interface AuthContextType {
   user: User | null;
   loading: boolean;
+  /** Why it is not known who is signed in, for example without internet. */
+  failed: string;
   login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
+  /** After `failed`: loads again from the start. */
+  retry: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -40,20 +44,26 @@ const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState("");
   const router = useRouter();
 
-  const refresh = async () => {
+  const refresh = useCallback(async () => {
     try {
       const data = await authApi.me() as User;
       setUser(data);
-    } catch {
-      setUser(null);
+      setFailed("");
+    } catch (err) {
+      // Only the server's refusal means signed out. Without an answer the user stays as they were.
+      const refused = err instanceof ApiError && err.status !== undefined && [401, 403, 404].includes(err.status);
+      if (refused) setUser(null);
+      setFailed(refused ? "" : (err as Error).message);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  useEffect(() => { refresh(); }, []);
+  const retry = useCallback(() => { setFailed(""); setLoading(true); void refresh(); }, [refresh]);
+  useEffect(() => { void refresh(); }, [refresh]);
 
   // A temporary password must be replaced before anything else can be used.
   const pathname = usePathname();
@@ -73,7 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, refresh }}>
+    <AuthContext.Provider value={{ user, loading, failed, login, logout, refresh, retry }}>
       {mustChange ? null : children}
     </AuthContext.Provider>
   );

@@ -5,18 +5,19 @@ import { Progress, studentApi } from "@/lib/api";
 import { RemarkList, Section, SubjectTable, SummaryCard, TopicTable } from "@/components/analysis";
 import { useI18n } from "@/hooks/use-i18n";
 import { ProgressBones } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 
 export default function ProgressPage() {
   const { t } = useI18n();
   const [data, setData] = useState<Progress | null>(null);
-  const [error, setError] = useState("");
+  const loadFailed = useLoadFailed(data !== null);
 
-  useEffect(() => { studentApi.progress().then(setData).catch((err) => setError(err.message)); }, []);
+  useEffect(() => { studentApi.progress().then(setData).catch(loadFailed); }, [loadFailed]);
 
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-bold">{t("My Progress")}</h1>
-      {error ? <p className="text-destructive">{t(error)}</p> : !data ? <ProgressBones /> : (
+      {!data ? <ProgressBones /> : (
         <>
           <SummaryCard subjects={data.subjects} topics={data.topics} />
           <SubjectTable stats={data.subjects} />

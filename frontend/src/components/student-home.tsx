@@ -14,6 +14,7 @@ import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 import { percent } from "@/lib/utils";
 import { StudentHomeBones } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 dayjs.extend(relativeTime);
 
 const PASS_PERCENT = 50;
@@ -30,6 +31,7 @@ export function StudentHomeSections() {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [events, setEvents] = useState<Event[]>([]);
   const [starting, setStarting] = useState(false);
+  const loadFailed = useLoadFailed(home !== null);
 
   const load = useCallback(async () => {
     try {
@@ -41,9 +43,9 @@ export function StudentHomeSections() {
       setEvents(eventList);
       setHome(homeData);
     } catch (err: any) {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
+      loadFailed(err);
     }
-  }, [toast]);
+  }, [loadFailed]);
   useEffect(() => { void load(); }, [load]);
 
   const start = async (examId: string, title: string, minutes: number) => {

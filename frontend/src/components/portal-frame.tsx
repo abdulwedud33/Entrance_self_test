@@ -66,11 +66,11 @@ const SECTIONS: Record<string, Role> = { admin: "ADMIN", instructor: "INSTRUCTOR
  * a portal and the profile page, which all three share.
  */
 export function PortalFrame({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, loading, failed } = useAuth();
   const pathname = usePathname();
   const section = pathname.split("/")[1];
   // No menu on the profile page until a temporary password is replaced.
-  if (section === "profile" && loading) return <AppShell role="STUDENT" {...PORTALS.STUDENT} unknown>{children}</AppShell>;
+  if (section === "profile" && (loading || (failed && !user))) return <AppShell role="STUDENT" {...PORTALS.STUDENT} unknown>{children}</AppShell>;
   const role = section === "profile" ? (user?.mustChangePassword ? undefined : user?.role) : SECTIONS[section];
   if (!role) return children;
 

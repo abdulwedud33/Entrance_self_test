@@ -18,6 +18,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/hooks/use-i18n";
 import { ExamSetupBones, PageSkeleton } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 
 const MODES: { value: ExamMode; title: string; details: string; icon: LucideIcon }[] = [
   {
@@ -58,6 +59,7 @@ export default function ExamPage() {
   // The chosen subject is part of the address, so the phone's back button returns to the list.
   const subjectId = useSearchParams().get("subject");
   const [home, setHome] = useState<StudentHome | null>(null);
+  const loadFailed = useLoadFailed(home !== null);
   const [setup, setSetup] = useState<ExamSetup | null>(null);
   const [mode, setMode] = useState<ExamMode>("PRACTICE");
   const [year, setYear] = useState("");
@@ -71,8 +73,8 @@ export default function ExamPage() {
 
   useEffect(() => {
     studentApi.home().then(setHome)
-      .catch(() => toast({ title: "Error", description: "Failed to load subjects", variant: "destructive" }));
-  }, [toast]);
+      .catch(loadFailed);
+  }, [loadFailed]);
 
   useEffect(() => {
     document.querySelector("main")?.scrollTo(0, 0);

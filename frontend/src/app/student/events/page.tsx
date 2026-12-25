@@ -3,27 +3,25 @@
 import { useEffect, useState } from "react";
 import { studentApi, Event } from "@/lib/api";
 import { Card, CardContent } from "@/components/ui/card";
-import { useToast } from "@/components/ui/toaster";
 import { Clock, CheckCircle2 } from "lucide-react";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { useI18n } from "@/hooks/use-i18n";
 import { PageSkeleton } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 dayjs.extend(relativeTime);
 
 export default function StudentEventsPage() {
   const { t } = useI18n();
-  const { toast } = useToast();
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
+  const loadFailed = useLoadFailed(!loading);
 
   useEffect(() => {
     studentApi
       .events()
       .then(setEvents)
-      .catch(() =>
-        toast({ title: "Error", description: "Failed to load events", variant: "destructive" })
-      )
+      .catch(loadFailed)
       .finally(() => setLoading(false));
   }, []);
 

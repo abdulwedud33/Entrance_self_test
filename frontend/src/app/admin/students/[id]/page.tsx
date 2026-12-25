@@ -14,6 +14,7 @@ import { StudentPerformanceDetail } from "@/components/student-performance";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 import { PageSkeleton } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 
 function formatDateIn(locale: string, value: string) {
   return new Date(value).toLocaleString(locale, {
@@ -35,6 +36,7 @@ export default function StudentDetailPage() {
 
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const loadFailed = useLoadFailed(!loading);
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
@@ -46,14 +48,14 @@ export default function StudentDetailPage() {
         const data = await adminApi.studentDetail(id);
         setProfile(data);
       } catch (error: any) {
-        toast({ title: "Error", description: error?.message ?? "Failed to load student", variant: "destructive" });
+        loadFailed(error);
       } finally {
         setLoading(false);
       }
     }
 
     load(studentId);
-  }, [params?.id, toast]);
+  }, [params?.id, loadFailed]);
 
   const handleDelete = async () => {
     if (!profile) return;

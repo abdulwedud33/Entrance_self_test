@@ -18,6 +18,7 @@ import { useSubjectLabel } from "@/components/question-form";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
 import { Bone, InstructorBones } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 
 const STREAMS: { value: Stream; label: string }[] = [
   { value: "NATURAL_SCIENCE", label: "Natural Science" },
@@ -39,6 +40,7 @@ export default function InstructorsPage() {
   });
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [loading, setLoading] = useState(true);
+  const loadFailed = useLoadFailed(!loading);
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -59,8 +61,8 @@ export default function InstructorsPage() {
         SOCIAL_SCIENCE: social,
       });
       setSubjects(loadedSubjects);
-    } catch {
-      toast({ title: "Error", description: "Failed to load data", variant: "destructive" });
+    } catch (err: any) {
+      loadFailed(err);
     } finally {
       setLoading(false);
     }

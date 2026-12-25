@@ -151,7 +151,6 @@ export const am: Record<string, string> = {
   "Obtain the exam password from your administrator before starting.": "ከመጀመርዎ በፊት የፈተናውን የይለፍ ቃል ከአስተዳዳሪው ይቀበሉ።",
   "Results are shown immediately after submission with correct answers.": "ውጤቱ ከትክክለኛ መልሶች ጋር ፈተናውን እንዳስገቡ ወዲያውኑ ይታያል።",
   // Taking an exam
-  "Failed to load subjects": "የትምህርት ዓይነቶችን መጫን አልተሳካም",
   "Choose Your Subject": "የትምህርት ዓይነት ይምረጡ",
   "No subjects available for your stream yet.": "ለዘርፍዎ እስካሁን የትምህርት ዓይነት የለም።",
   "No question banks available for this subject.": "ለዚህ የትምህርት ዓይነት የጥያቄ ባንክ የለም።",
@@ -172,7 +171,6 @@ export const am: Record<string, string> = {
   "Not answered": "አልተመለሰም",
   "Return to Home": "ወደ መነሻ ተመለስ",
   // Student results and report
-  "Failed to load results": "ውጤቶችን መጫን አልተሳካም",
   "No Results": "ውጤት የለም",
   "Please take at least one exam before generating a report": "ሪፖርት ከማዘጋጀትዎ በፊት እባክዎ ቢያንስ አንድ ፈተና ይውሰዱ",
   "Unable to retrieve student information": "የተማሪ መረጃ ማግኘት አልተቻለም",
@@ -208,7 +206,6 @@ export const am: Record<string, string> = {
   "This report is generated from the {school} self-test system": "ይህ ሪፖርት ከ{school} ራስን መፈተኛ ሲስተም የተዘጋጀ ነው",
   "For Self-Practice Purpose Only • Generated on {date}": "ለግል ልምምድ ብቻ • የተዘጋጀበት ቀን፦ {date}",
   // Events
-  "Failed to load events": "ዝግጅቶችን መጫን አልተሳካም",
   "Events & Announcements": "ዝግጅቶች እና ማስታወቂያዎች",
   "{upcoming} upcoming · {past} past": "{upcoming} መጪ · {past} ያለፉ",
   "No events scheduled": "የታቀደ ዝግጅት የለም",
@@ -249,7 +246,6 @@ export const am: Record<string, string> = {
   "Write your feedback here… Be specific so we can improve.": "አስተያየትዎን እዚህ ይጻፉ… እንድናሻሽል በዝርዝር ይግለጹ።",
   "Submitting…": "በማስገባት ላይ…",
   "Your feedback is associated with your student account and visible to administrators only. It helps us improve the examination system for all students.": "አስተያየትዎ ከተማሪ መለያዎ ጋር የተያያዘ ሲሆን ለአስተዳዳሪዎች ብቻ ይታያል። የፈተና ሲስተሙን ለሁሉም ተማሪዎች ለማሻሻል ይረዳናል።",
-  "Failed to load feedback": "አስተያየቶችን መጫን አልተሳካም",
   "Delete this feedback?": "ይህ አስተያየት ይሰረዝ?",
   "Feedback removed": "አስተያየቱ ተሰርዟል",
   "Student Feedback": "የተማሪዎች አስተያየት",
@@ -281,7 +277,6 @@ export const am: Record<string, string> = {
   "Confirm Password": "የይለፍ ቃል ያረጋግጡ",
   "Update Password": "የይለፍ ቃል አዘምን",
   // Instructor
-  "Failed to load dashboard": "ዳሽቦርዱን መጫን አልተሳካም",
   "Welcome,": "እንኳን ደህና መጡ፣",
   "Question added successfully": "ጥያቄው በተሳካ ሁኔታ ተጨምሯል",
   "Save Question": "ጥያቄውን አስቀምጥ",
@@ -289,7 +284,6 @@ export const am: Record<string, string> = {
   "Search student or ID…": "ተማሪ ወይም መታወቂያ ይፈልጉ…",
   "Student Information": "የተማሪ መረጃ",
   // Questions
-  "Failed to load questions": "ጥያቄዎችን መጫን አልተሳካም",
   "Question updated successfully": "ጥያቄው በተሳካ ሁኔታ ተዘምኗል",
   "Delete this question?": "ይህ ጥያቄ ይሰረዝ?",
   "Question removed": "ጥያቄው ተሰርዟል",
@@ -310,7 +304,6 @@ export const am: Record<string, string> = {
   "Exam configuration updated successfully": "የፈተና ቅንብር በተሳካ ሁኔታ ተዘምኗል",
   "student attempt": "የተፈቀደ ደቂቃ",
   // Manage instructors
-  "Failed to load data": "መረጃ መጫን አልተሳካም",
   "Please select a subject": "እባክዎ የትምህርት ዓይነት ይምረጡ",
   "Instructor created successfully": "መምህሩ በተሳካ ሁኔታ ተመዝግቧል",
   "Delete instructor \"{name}\"?": "መምህር \"{name}\" ይሰረዝ?",
@@ -326,7 +319,6 @@ export const am: Record<string, string> = {
   "Min 6 chars": "ቢያንስ 6 ፊደላት",
   "Search name or subject…": "ስም ወይም የትምህርት ዓይነት ይፈልጉ…",
   // Manage students
-  "Failed to load students": "ተማሪዎችን መጫን አልተሳካም",
   "Please select gender": "እባክዎ ፆታ ይምረጡ",
   "Enter at least name and father name": "ቢያንስ ስም እና የአባት ስም ያስገቡ",
   "Student created successfully": "ተማሪው በተሳካ ሁኔታ ተመዝግቧል",
@@ -341,7 +333,6 @@ export const am: Record<string, string> = {
   "Min 6 characters": "ቢያንስ 6 ፊደላት",
   "Create Student Account": "የተማሪ መለያ ፍጠር",
   "Search name or ID…": "ስም ወይም መታወቂያ ይፈልጉ…",
-  "Failed to load student": "ተማሪውን መጫን አልተሳካም",
   "Student account removed": "የተማሪው መለያ ተሰርዟል",
   "Could not delete student": "ተማሪውን መሰረዝ አልተቻለም",
   "Student profile not found.": "የተማሪው መገለጫ አልተገኘም።",
@@ -763,4 +754,8 @@ export const am: Record<string, string> = {
   "Show": "አሳይ",
   "Dark mode": "ጨለማ ሁነታ",
   "Light mode": "ብርሃን ሁነታ",
+  "This page could not be loaded": "ይህን ገጽ መጫን አልተቻለም",
+  "Try again": "እንደገና ሞክር",
+  "No connection. Check your internet and try again.": "ግንኙነት የለም። ኢንተርኔትዎን አረጋግጠው እንደገና ይሞክሩ።",
+  "The server is not answering. Wait a moment and try again.": "ሰርቨሩ ምላሽ እየሰጠ አይደለም። ጥቂት ቆይተው እንደገና ይሞክሩ።",
 };

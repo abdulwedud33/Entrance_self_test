@@ -9,11 +9,13 @@ import { Section } from "@/components/analysis";
 import { useToast } from "@/components/ui/toaster";
 import { useI18n } from "@/hooks/use-i18n";
 import { PageSkeleton } from "@/components/skeletons";
+import { useLoadFailed } from "@/components/load-failed";
 
 export default function ExamConfigPage() {
   const { t } = useI18n();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
+  const loadFailed = useLoadFailed(!loading);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({ 
     naturalPassword: "", 
@@ -32,8 +34,8 @@ export default function ExamConfigPage() {
           practiceNeedsPassword: c.practiceNeedsPassword,
         });
       }
-    }).finally(() => setLoading(false));
-  }, []);
+    }).catch(loadFailed).finally(() => setLoading(false));
+  }, [loadFailed]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
