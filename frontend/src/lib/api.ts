@@ -1,3 +1,5 @@
+import { DASHBOARD_PATHS, takeEarly } from "@/lib/early";
+
 // Same address as the site (next.config.ts forwards it to the backend): iPhones block
 // the sign-in cookie when it comes from another domain.
 const BASE_URL = "/api";
@@ -18,7 +20,8 @@ async function request(path: string, options: FetchOptions = {}): Promise<Respon
   const isJson = body && typeof body === "object" && !(body instanceof Blob);
 
   // Without an answer the browser's own error is in English and says little.
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const early = rest.method ? null : await takeEarly(path);
+  const res = early ?? await fetch(`${BASE_URL}${path}`, {
     credentials: "include",
     ...rest,
     headers: { "Content-Type": "application/json", ...headers },
@@ -65,6 +68,13 @@ const query = (params: Record<string, string | number | undefined> = {}) => {
   return search.size ? `?${search}` : "";
 };
 
+/** A whole dashboard in one request. While the server still runs an older version, `older` asks for the parts. */
+const dashboard = <T>(path: string, older: () => Promise<T>) =>
+  apiFetch<T>(path).catch((err) => {
+    if (err instanceof ApiError && err.status === 404) return older();
+    throw err;
+  });
+
 // ─── APIs ─────────────────────────────────────────────────────────────────────
 
 export const authApi = {
@@ -80,7 +90,12 @@ export const authApi = {
 };
 
 export const adminApi = {
-  stats: () => apiFetch<DashboardStats>("/admin/dashboard-stats"),
+  dashboard: () => dashboard<AdminDashboardData>(DASHBOARD_PATHS["/admin"], async () => {
+    const [stats, exams, results, reports] = await Promise.all([
+      apiFetch<DashboardStats>("/admin/dashboard-stats"), adminApi.exams(), staffApi.results({}), staffApi.reports({}),
+    ]);
+    return { stats, exams, results, reports };
+  }),
   
   // Students
   students: (params?: { stream?: Stream }) => apiFetch<Student[]>(`/admin/students${query(params)}`),
@@ -166,7 +181,11 @@ export const adminApi = {
 };
 
 export const instructorApi = {
-  dashboard: () => apiFetch<InstructorDashboardData>("/instructor/dashboard"),
+  home: () => apiFetch<InstructorHome>("/instructor/dashboard"),
+  dashboard: () => dashboard<InstructorDashboardData>(DASHBOARD_PATHS["/instructor"], async () => {
+    const [home, results, reports] = await Promise.all([instructorApi.home(), staffApi.results({}), staffApi.reports({})]);
+    return { home, results, reports };
+  }),
 };
 
 export type ResultFilters = {
@@ -207,6 +226,12 @@ export const examApi = {
 
 // Compatibility for student pages
 export const studentApi = {
+  dashboard: () => dashboard<StudentDashboardData>(DASHBOARD_PATHS["/student"], async () => {
+    const [home, results, progress, events] = await Promise.all([
+      studentApi.home(), studentApi.results(), studentApi.progress(), studentApi.events(),
+    ]);
+    return { home, results, progress, events };
+  }),
   home: () => apiFetch<StudentHome>("/student/home"),
   progress: () => apiFetch<Progress>("/student/progress"),
   results: () => apiFetch<ExamAttempt[]>("/student/results"),
@@ -533,19 +558,37 @@ export interface StudentProfile {
 export interface DashboardStats {
   totalStudents: number;
   totalQuestions: number;
-  totalAttempts: number;
   totalInstructors: number;
-  avgScore: number;
-  recentAttempts: ExamAttempt[];
+}
+
+type DashboardReports = Pick<Reports, "subjects" | "topics">;
+
+export interface AdminDashboardData {
+  stats: DashboardStats;
+  exams: ScheduledExam[];
+  results: ResultPage;
+  reports: DashboardReports;
 }
 
 export interface InstructorDashboardData {
+  home: InstructorHome;
+  results: ResultPage;
+  reports: DashboardReports;
+}
+
+export interface StudentDashboardData {
+  home: StudentHome;
+  results: ExamAttempt[];
+  progress: Pick<Progress, "subjects" | "topics">;
+  /** At least the next three. */
+  events: Event[];
+}
+
+export interface InstructorHome {
   instructor: Instructor;
   stats: {
     questionCount: number;
-    attemptCount: number;
   };
-  recentResults: ExamAttempt[];
   myQuestions: { id: string; questionText: string; isActive: boolean; createdAt: string; subject: { name: string } | null }[];
 }
 

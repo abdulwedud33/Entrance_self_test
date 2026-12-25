@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import dayjs from "dayjs";
-import { adminApi, DashboardStats, Reports, ResultPage, ScheduledExam, staffApi } from "@/lib/api";
+import { adminApi, AdminDashboardData, ScheduledExam } from "@/lib/api";
 import { Empty, PercentBar, ROW_LINK, Section, StatStrip } from "@/components/analysis";
 import { BOXES, LastResults, NextBox, RingCard, WeakTopics } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
@@ -14,13 +14,11 @@ import { useLoadFailed } from "@/components/load-failed";
 
 export default function AdminDashboard() {
   const { t } = useI18n();
-  const [data, setData] = useState<{ stats: DashboardStats; exams: ScheduledExam[]; results: ResultPage; reports: Reports } | null>(null);
+  const [data, setData] = useState<AdminDashboardData | null>(null);
   const loadFailed = useLoadFailed(data !== null);
 
   useEffect(() => {
-    Promise.all([adminApi.stats(), adminApi.exams(), staffApi.results({}), staffApi.reports({})])
-      .then(([stats, exams, results, reports]) => setData({ stats, exams, results, reports }))
-      .catch(loadFailed);
+    adminApi.dashboard().then(setData).catch(loadFailed);
   }, [loadFailed]);
 
   const header = (

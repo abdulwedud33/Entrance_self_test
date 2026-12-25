@@ -1,6 +1,8 @@
 // Grade 12 Entrance Exam Self-Test System - Prisma Schema
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  // Reads related rows in the same question to the database instead of one more question each.
+  previewFeatures = ["relationJoins"]
 }
 
 datasource db {

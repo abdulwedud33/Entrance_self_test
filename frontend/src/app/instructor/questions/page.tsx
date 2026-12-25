@@ -16,7 +16,7 @@ export default function InstructorQuestionsPage() {
   const load = useCallback(async () => {
     try {
       // The API limits both lists to the instructor's own subjects.
-      const [questions, { instructor }] = await Promise.all([adminApi.questions(), instructorApi.dashboard()]);
+      const [questions, { instructor }] = await Promise.all([adminApi.questions(), instructorApi.home()]);
       setData({ questions, subjects: instructor.subjects });
     } catch (err: any) {
       loadFailed(err);

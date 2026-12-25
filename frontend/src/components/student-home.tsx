@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
-import { Event, ExamAttempt, examApi, Progress, studentApi, StudentHome } from "@/lib/api";
+import { examApi, studentApi, StudentDashboardData, StudentHome } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toaster";
 import { PercentBar, RemarkList, ROW_LINK, Section, StatStrip } from "@/components/analysis";
@@ -26,22 +26,13 @@ export function StudentHomeSections() {
   const { toast } = useToast();
   const { confirm } = useConfirm();
   const router = useRouter();
-  const [home, setHome] = useState<StudentHome | null>(null);
-  const [results, setResults] = useState<ExamAttempt[]>([]);
-  const [progress, setProgress] = useState<Progress | null>(null);
-  const [events, setEvents] = useState<Event[]>([]);
+  const [data, setData] = useState<StudentDashboardData | null>(null);
   const [starting, setStarting] = useState(false);
-  const loadFailed = useLoadFailed(home !== null);
+  const loadFailed = useLoadFailed(data !== null);
 
   const load = useCallback(async () => {
     try {
-      const [homeData, resultList, progressData, eventList] = await Promise.all([
-        studentApi.home(), studentApi.results(), studentApi.progress(), studentApi.events(),
-      ]);
-      setResults(resultList);
-      setProgress(progressData);
-      setEvents(eventList);
-      setHome(homeData);
+      setData(await studentApi.dashboard());
     } catch (err: any) {
       loadFailed(err);
     }
@@ -71,7 +62,8 @@ export function StudentHomeSections() {
     }
   };
 
-  if (!home || !progress) return <StudentHomeBones />;
+  if (!data) return <StudentHomeBones />;
+  const { home, results, progress, events } = data;
 
   const examFacts = (e: Exam) => [
     t(e.subject.name), t("{n} question(s)", { n: e.questionCount }), t("{n} minutes", { n: e.durationMins }), t("{n} marks", { n: e.totalMarks }),

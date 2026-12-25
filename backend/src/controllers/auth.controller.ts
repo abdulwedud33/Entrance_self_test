@@ -39,7 +39,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
   try {
     const { username, password } = loginSchema.parse(req.body);
 
-    const user = await prisma.user.findUnique({ where: { username } });
+    const user = await prisma.user.findUnique({ where: { username }, include: { student: true } });
     if (!user) {
       res.status(401).json({ error: "Invalid credentials" });
       return;
@@ -79,15 +79,6 @@ export const login = async (req: Request, res: Response): Promise<void> => {
 
     setSessionCookie(res, user);
 
-    // Fetch student profile if student role
-    let studentData = null;
-    if (user.role === "STUDENT") {
-      studentData = await prisma.student.findUnique({
-        where: { userId: user.id },
-
-      });
-    }
-
     res.json({
       message: "Login successful",
       user: {
@@ -96,7 +87,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
         role: user.role,
         fullName: user.fullName,
         mustChangePassword: user.mustChangePassword,
-        student: studentData,
+        student: user.role === "STUDENT" ? user.student : null,
       },
     });
   } catch (error) {
@@ -119,29 +110,9 @@ export const logout = (_req: Request, res: Response): void => {
   res.json({ message: "Logged out successfully" });
 };
 
-export const me = async (req: Request, res: Response): Promise<void> => {
-  try {
-    const user = await prisma.user.findUnique({
-      where: { id: req.user!.userId },
-      select: { id: true, username: true, role: true, fullName: true, mustChangePassword: true, createdAt: true },
-    });
-    if (!user) {
-      res.status(404).json({ error: "User not found" });
-      return;
-    }
-
-    let studentData = null;
-    if (user.role === "STUDENT") {
-      studentData = await prisma.student.findUnique({
-        where: { userId: user.id },
-
-      });
-    }
-
-    res.json({ ...user, student: studentData });
-  } catch (error) {
-    res.status(500).json({ error: "Failed to fetch user" });
-  }
+export const me = (req: Request, res: Response): void => {
+  const { id, username, role, fullName, mustChangePassword, createdAt, student } = req.account!;
+  res.json({ id, username, role, fullName, mustChangePassword, createdAt, student: role === Role.STUDENT ? student : null });
 };
 
 export const updateProfile = async (req: Request, res: Response): Promise<void> => {
