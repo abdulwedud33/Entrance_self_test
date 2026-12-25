@@ -14,12 +14,16 @@ const examSchema = z
   })
   .refine((d) => d.closesAt > d.opensAt, "The closing time must be after the opening time");
 
-export const listExams = route("Failed to fetch exams", async (_req, res) => {
+export const allExams = async () => {
   const exams = await prisma.scheduledExam.findMany({
     include: { subject: true, _count: { select: { attempts: true } } },
     orderBy: { opensAt: "desc" },
   });
-  res.json(exams.map(({ _count, ...exam }) => ({ ...exam, attemptCount: _count.attempts })));
+  return exams.map(({ _count, ...exam }) => ({ ...exam, attemptCount: _count.attempts }));
+};
+
+export const listExams = route("Failed to fetch exams", async (_req, res) => {
+  res.json(await allExams());
 });
 
 const checkQuestions = async (subjectId: string, wanted: number) => {

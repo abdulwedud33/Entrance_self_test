@@ -4,6 +4,7 @@ import * as adminController from "../controllers/admin.controller";
 import * as accountController from "../controllers/account.controller";
 import * as questionController from "../controllers/question.controller";
 import * as examController from "../controllers/scheduled-exam.controller";
+import * as staffController from "../controllers/staff.controller";
 import * as systemController from "../controllers/system.controller";
 
 const router = Router();
@@ -69,6 +70,7 @@ router.get("/comments", requireAdmin, adminController.getAllComments);
 router.delete("/comments/:id", requireAdmin, adminController.deleteComment);
 
 // Stats and system
+router.get("/dashboard", requireAdmin, staffController.getAdminDashboard);
 router.get("/dashboard-stats", requireAdmin, adminController.getDashboardStats);
 router.get("/system-check", requireAdmin, systemController.getSystemCheck);
 router.get("/data-export", requireAdmin, systemController.exportData);

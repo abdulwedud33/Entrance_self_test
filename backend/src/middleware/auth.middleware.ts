@@ -1,6 +1,14 @@
 import { Request, Response, NextFunction } from "express";
 import { verifyToken, JwtPayload } from "../utils/jwt";
 import prisma from "../utils/prisma";
+import { Prisma } from "@prisma/client";
+
+/** Everything the requests need to know about the signed-in user, read once per request. */
+const accountSelect = {
+  id: true, username: true, role: true, fullName: true, isActive: true, tokenVersion: true, mustChangePassword: true, createdAt: true,
+  student: true,
+  instructor: { select: { id: true, subjectId: true, subjects: { select: { subjectId: true } } } },
+} satisfies Prisma.UserSelect;
 
 // Extend Express Request to include user
 declare global {
@@ -13,6 +21,7 @@ declare global {
 
     interface Request {
       user?: JwtPayload;
+      account?: Prisma.UserGetPayload<{ select: typeof accountSelect }>;
       instructorScope?: InstructorScope;
     }
   }
@@ -35,10 +44,7 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
 
   try {
     // Checked on every request so that deactivating an account or resetting its password works at once.
-    const user = await prisma.user.findUnique({
-      where: { id: payload.userId },
-      select: { username: true, role: true, isActive: true, tokenVersion: true, mustChangePassword: true },
-    });
+    const user = await prisma.user.findUnique({ where: { id: payload.userId }, select: accountSelect });
     if (!user || user.tokenVersion !== (payload.version ?? 0)) {
       res.status(401).json({ error: "Invalid or expired token" });
       return;
@@ -52,6 +58,7 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
       return;
     }
     req.user = { userId: payload.userId, username: user.username, role: user.role, version: user.tokenVersion };
+    req.account = user;
     next();
   } catch (error) {
     console.error("Authentication error:", error);
@@ -83,32 +90,19 @@ export const requireAdminOrInstructor = (req: Request, res: Response, next: Next
   next();
 };
 
-export const attachInstructorScope = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-  try {
-    if (req.user?.role !== "INSTRUCTOR") {
-      next();
-      return;
-    }
-
-    const instructor = await prisma.instructor.findUnique({
-      where: { userId: req.user.userId },
-      include: { subjects: { select: { subjectId: true } } },
-    });
-
+export const attachInstructorScope = (req: Request, res: Response, next: NextFunction): void => {
+  if (req.user?.role === "INSTRUCTOR") {
+    const instructor = req.account?.instructor;
     if (!instructor) {
       res.status(404).json({ error: "Instructor profile not found" });
       return;
     }
-
     req.instructorScope = {
       id: instructor.id,
       subjectIds: [...new Set([instructor.subjectId, ...instructor.subjects.map((s) => s.subjectId)])],
     };
-
-    next();
-  } catch {
-    res.status(500).json({ error: "Failed to load instructor scope" });
   }
+  next();
 };
 
 export const requireStudent = (req: Request, res: Response, next: NextFunction): void => {

@@ -67,8 +67,8 @@ export async function finalizeAttempt(id: string, endTime: Date, lastAnswers: An
   });
 }
 
-/** Closes attempts whose time ran out while nobody was looking at them. */
-export async function finalizeExpired(where: Prisma.ExamAttemptWhereInput = {}): Promise<void> {
+/** Closes attempts whose time ran out while nobody was looking at them. Returns how many. */
+export async function finalizeExpired(where: Prisma.ExamAttemptWhereInput = {}): Promise<number> {
   const expired = await prisma.examAttempt.findMany({
     where: { ...where, isCompleted: false, endsAt: { lt: new Date(Date.now() - GRACE_MS) } },
     select: { id: true, mode: true, endsAt: true, answers: true },
@@ -81,6 +81,13 @@ export async function finalizeExpired(where: Prisma.ExamAttemptWhereInput = {}):
       await finalizeAttempt(attempt.id, attempt.endsAt!);
     }
   }
+  return expired.length;
+}
+
+/** Loads at the same time as it looks for such attempts, and loads again in the rare case that there were any. */
+export async function withExpiredClosed<T>(where: Prisma.ExamAttemptWhereInput, load: () => Promise<T>): Promise<T> {
+  const [closed, data] = await Promise.all([finalizeExpired(where), load()]);
+  return closed ? load() : data;
 }
 
 /** Attempt fields for lists; leaves out the questions and answers. */

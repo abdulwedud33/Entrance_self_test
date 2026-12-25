@@ -7,8 +7,8 @@ import {
   GRACE_MS, buildReview, buildSession, finalizeAttempt, finalizeExpired, practiceMinutes, seenQuestionIds, shuffle, subjectsFor,
 } from "../services/attempts";
 
-export const currentStudent = async (req: Request): Promise<Student> => {
-  const student = await prisma.student.findUnique({ where: { userId: req.user!.userId } });
+export const currentStudent = (req: Request): Student => {
+  const student = req.account?.student;
   if (!student) throw new HttpError(404, "Student profile not found");
   return student;
 };
@@ -26,7 +26,7 @@ const activeConfig = async () => {
 };
 
 export const getSubjectsByStream = route("Failed to fetch subjects", async (req, res) => {
-  const student = await currentStudent(req);
+  const student = currentStudent(req);
   const subjects = await prisma.subject.findMany({
     where: subjectsFor(student),
     include: { _count: { select: { questions: { where: { isActive: true } } } } },
@@ -37,7 +37,7 @@ export const getSubjectsByStream = route("Failed to fetch subjects", async (req,
 
 /** What a student can choose from before starting: years, topics and counts. */
 export const getExamSetup = route("Failed to load exam options", async (req, res) => {
-  const student = await currentStudent(req);
+  const student = currentStudent(req);
   const subject = await availableSubject(student, req.params.subjectId);
   const config = await activeConfig();
   const questions = await prisma.question.findMany({
@@ -66,7 +66,7 @@ const startSchema = z.object({
 
 export const startExam = route("Failed to start the exam", async (req, res) => {
   const data = startSchema.parse(req.body);
-  const student = await currentStudent(req);
+  const student = currentStudent(req);
   const subject = await availableSubject(student, data.subjectId);
   const config = await activeConfig();
   const practice = data.mode === ExamMode.PRACTICE;
@@ -119,7 +119,7 @@ export const startExam = route("Failed to start the exam", async (req, res) => {
 });
 
 export const startScheduledExam = route("Failed to start the exam", async (req, res) => {
-  const student = await currentStudent(req);
+  const student = currentStudent(req);
   const exam = await prisma.scheduledExam.findFirst({
     where: { id: req.params.id, subject: subjectsFor(student) },
   });
@@ -170,7 +170,7 @@ export const startScheduledExam = route("Failed to start the exam", async (req, 
 
 /** The student's own attempt, or a 409 when it is already closed. */
 const openAttempt = async (req: Request) => {
-  const student = await currentStudent(req);
+  const student = currentStudent(req);
   await finalizeExpired({ id: req.params.id, studentId: student.id });
   const attempt = await prisma.examAttempt.findFirst({ where: { id: req.params.id, studentId: student.id } });
   if (!attempt) throw new HttpError(404, "Attempt not found");
@@ -204,7 +204,7 @@ export const saveAnswer = route("Failed to save the answer", async (req, res) =>
 
 export const submitExam = route("Failed to submit exam", async (req, res) => {
   const { answers } = z.object({ answers: z.record(z.string(), choice).default({}) }).parse(req.body);
-  const student = await currentStudent(req);
+  const student = currentStudent(req);
   const attempt = await prisma.examAttempt.findFirst({ where: { id: req.params.id, studentId: student.id } });
   if (!attempt) throw new HttpError(404, "Attempt not found");
 
@@ -218,7 +218,7 @@ export const submitExam = route("Failed to submit exam", async (req, res) => {
 
 /** Practice can be thrown away; an exam cannot. */
 export const discardPractice = route("Failed to delete the practice", async (req, res) => {
-  const student = await currentStudent(req);
+  const student = currentStudent(req);
   const { count } = await prisma.examAttempt.deleteMany({
     where: { id: req.params.id, studentId: student.id, isCompleted: false, mode: ExamMode.PRACTICE },
   });
@@ -227,13 +227,12 @@ export const discardPractice = route("Failed to delete the practice", async (req
 });
 
 export const getAttemptResult = route("Failed to fetch attempt", async (req, res) => {
-  const student = await currentStudent(req);
+  const student = currentStudent(req);
   await finalizeExpired({ id: req.params.id, studentId: student.id });
   res.json(await buildReview({ id: req.params.id, studentId: student.id }));
 });
 
 export const listOpenAttempts = async (studentId: string) => {
-  await finalizeExpired({ studentId });
   const attempts = await prisma.examAttempt.findMany({
     where: { studentId, isCompleted: false } satisfies Prisma.ExamAttemptWhereInput,
     include: { subject: true, scheduledExam: { select: { title: true } } },

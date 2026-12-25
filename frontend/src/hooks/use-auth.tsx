@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ApiError, authApi } from "@/lib/api";
+import { DASHBOARD_PATHS, startEarly } from "@/lib/early";
 
 interface User {
   id: string;
@@ -72,8 +73,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (username: string, password: string) => {
     const data = await authApi.login(username, password) as { user: User };
+    const home = homeOf(data.user);
+    // The data sets out while the page opens.
+    if (home in DASHBOARD_PATHS) startEarly(DASHBOARD_PATHS[home as keyof typeof DASHBOARD_PATHS]);
     setUser(data.user);
-    router.push(homeOf(data.user));
+    router.push(home);
   };
 
   const logout = async () => {

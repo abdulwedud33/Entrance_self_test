@@ -4,9 +4,12 @@ import { ExamMode, Prisma, Stream, SubjectType } from "@prisma/client";
 import prisma from "../utils/prisma";
 import { HttpError, queryText, route } from "../utils/http";
 import { toCsv } from "../utils/csv";
-import { PASS_PERCENT, attemptListSelect, buildReview, finalizeExpired, percent } from "../services/attempts";
+import { PASS_PERCENT, attemptListSelect, buildReview, finalizeExpired, percent, withExpiredClosed } from "../services/attempts";
 import { hardestQuestions, studentSubjectStats, subjectStats, topicStats, yearStats } from "../services/analytics";
+import { schoolTotals } from "./admin.controller";
+import { instructorHome } from "./instructor.controller";
 import { scopeIds } from "./question.controller";
+import { allExams } from "./scheduled-exam.controller";
 
 /** Answers needed before a subject is called strong or weak. */
 const MIN_ANSWERS = 5;
@@ -88,25 +91,56 @@ const resultSelect = {
   student: { select: { id: true, fullName: true, studentId: true, gender: true, stream: true, classSection: true } },
 } satisfies Prisma.ExamAttemptSelect;
 
-export const getResults = route("Failed to fetch results", async (req, res) => {
-  await finalizeExpired();
-  const where = resultsWhere(req);
-  const page = Math.max(1, Number(queryText(req.query.page)) || 1);
-  const [items, scores] = await Promise.all([
+/** One page of results with the figures of all of them. */
+const resultPage = async (where: Prisma.ExamAttemptWhereInput, page = 1, take = PAGE_SIZE) => {
+  const [items, groups] = await Promise.all([
     prisma.examAttempt.findMany({
-      where, select: resultSelect, orderBy: { startTime: "desc" }, skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE,
+      where, select: resultSelect, orderBy: { startTime: "desc" }, skip: (page - 1) * PAGE_SIZE, take,
     }),
-    prisma.examAttempt.findMany({ where, select: { score: true, totalQuestions: true } }),
+    // Attempts with the same score come as one row, so this stays small when there are thousands.
+    prisma.examAttempt.groupBy({ by: ["score", "totalQuestions"], where, _count: true }),
   ]);
-  const percentages = scores.map((s) => percent(s.score, s.totalQuestions));
-  res.json({
+  const scores = groups.map((g) => ({ pct: percent(g.score, g.totalQuestions), count: g._count }));
+  const total = scores.reduce((n, s) => n + s.count, 0);
+  return {
     items,
     page,
-    pages: Math.max(1, Math.ceil(scores.length / PAGE_SIZE)),
-    total: scores.length,
-    passed: percentages.filter((p) => p >= PASS_PERCENT).length,
-    average: percentages.length ? Math.round(percentages.reduce((a, b) => a + b, 0) / percentages.length) : 0,
-  });
+    pages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+    total,
+    passed: scores.reduce((n, s) => n + (s.pct >= PASS_PERCENT ? s.count : 0), 0),
+    average: total ? Math.round(scores.reduce((n, s) => n + s.pct * s.count, 0) / total) : 0,
+  };
+};
+
+export const getResults = route("Failed to fetch results", async (req, res) => {
+  const page = Math.max(1, Number(queryText(req.query.page)) || 1);
+  res.json(await withExpiredClosed({}, () => resultPage(resultsWhere(req), page)));
+});
+
+/** Results and accuracy on the dashboard of an administrator or, with `subjectIds`, of an instructor. */
+const dashboardFigures = async (subjectIds?: string[]) => {
+  const [results, subjects, topics] = await Promise.all([
+    resultPage({ isCompleted: true, ...(subjectIds && { subjectId: { in: subjectIds } }) }, 1, 10),
+    subjectStats({ subjectIds }),
+    topicStats({ subjectIds }, MIN_ANSWERS),
+  ]);
+  return { results, reports: { subjects, topics } };
+};
+
+/** The administrator's whole dashboard in one answer. */
+export const getAdminDashboard = route("Failed to fetch dashboard stats", async (_req, res) => {
+  res.json(await withExpiredClosed({}, async () => {
+    const [stats, exams, figures] = await Promise.all([schoolTotals(), allExams(), dashboardFigures()]);
+    return { stats, exams, ...figures };
+  }));
+});
+
+/** The instructor's whole dashboard in one answer. */
+export const getInstructorOverview = route("Failed to fetch instructor dashboard", async (req, res) => {
+  res.json(await withExpiredClosed({}, async () => {
+    const [home, figures] = await Promise.all([instructorHome(req), dashboardFigures(scopeIds(req))]);
+    return { home, ...figures };
+  }));
 });
 
 export const exportResults = route("Failed to export the results", async (req, res) => {
@@ -237,12 +271,11 @@ export const deleteRemark = route("Failed to delete the remark", async (req, res
 // ─── Reports ──────────────────────────────────────────────────────────────────
 
 export const getReports = route("Failed to load the reports", async (req, res) => {
-  await finalizeExpired();
   const subjectIds = subjectFilter(req);
   const stream = streamParam(req);
   const section = queryText(req.query.section) || undefined;
   const filter = { subjectIds, stream, section };
-  const [subjects, topics, hardest, years, exams] = await Promise.all([
+  const [subjects, topics, hardest, years, exams] = await withExpiredClosed({}, () => Promise.all([
     subjectStats(filter),
     topicStats(filter, MIN_ANSWERS),
     hardestQuestions(filter),
@@ -258,7 +291,7 @@ export const getReports = route("Failed to load the reports", async (req, res) =
       },
       orderBy: { opensAt: "desc" },
     }),
-  ]);
+  ]));
   res.json({
     subjects,
     topics,

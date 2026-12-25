@@ -2,7 +2,6 @@ import { Request, Response } from "express";
 import { z } from "zod";
 import prisma from "../utils/prisma";
 import { HttpError, route } from "../utils/http";
-import { attemptListSelect } from "../services/attempts";
 import { Stream, SubjectType } from "@prisma/client";
 
 // ─── Subjects ─────────────────────────────────────────────────────────────────
@@ -179,38 +178,15 @@ export const deleteComment = async (req: Request, res: Response): Promise<void> 
 
 
 
-export const getDashboardStats = async (_req: Request, res: Response): Promise<void> => {
-  try {
-    const [totalStudents, totalQuestions, totalAttempts, totalEvents, totalInstructors] = await Promise.all([
-      prisma.student.count(),
-      prisma.question.count({ where: { isActive: true } }),
-      prisma.examAttempt.count({ where: { isCompleted: true } }),
-      prisma.event.count(),
-      prisma.instructor.count(),
-    ]);
-
-    const recentAttempts = await prisma.examAttempt.findMany({
-      where: { isCompleted: true },
-      select: { ...attemptListSelect, student: true },
-      orderBy: { endTime: "desc" },
-      take: 5,
-    });
-
-    // Average of each attempt's percentage, not of the raw scores.
-    const [{ avg }] = await prisma.$queryRaw<{ avg: number | null }[]>`
-      SELECT AVG("score" * 100.0 / "totalQuestions")::float AS avg
-      FROM "ExamAttempt" WHERE "isCompleted" AND "totalQuestions" > 0`;
-
-    res.json({
-      totalStudents,
-      totalQuestions,
-      totalAttempts,
-      totalEvents,
-      totalInstructors,
-      avgScore: Math.round(avg ?? 0),
-      recentAttempts,
-    });
-  } catch {
-    res.status(500).json({ error: "Failed to fetch dashboard stats" });
-  }
+export const schoolTotals = async () => {
+  const [totalStudents, totalQuestions, totalInstructors] = await Promise.all([
+    prisma.student.count(),
+    prisma.question.count({ where: { isActive: true } }),
+    prisma.instructor.count(),
+  ]);
+  return { totalStudents, totalQuestions, totalInstructors };
 };
+
+export const getDashboardStats = route("Failed to fetch dashboard stats", async (_req, res) => {
+  res.json(await schoolTotals());
+});

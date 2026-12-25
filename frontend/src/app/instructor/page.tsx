@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { instructorApi, InstructorDashboardData, Reports, ResultPage, staffApi } from "@/lib/api";
+import { instructorApi, InstructorDashboardData } from "@/lib/api";
 import { Empty, PercentBar, ROW_LINK, Section, StatStrip } from "@/components/analysis";
 import { BOXES, LastResults, NextBox, RingCard, WeakTopics } from "@/components/dashboard";
 import { MathText } from "@/components/math-text";
@@ -14,13 +14,11 @@ import { useLoadFailed } from "@/components/load-failed";
 
 export default function InstructorDashboard() {
   const { t } = useI18n();
-  const [data, setData] = useState<{ home: InstructorDashboardData; results: ResultPage; reports: Reports } | null>(null);
+  const [data, setData] = useState<InstructorDashboardData | null>(null);
   const loadFailed = useLoadFailed(data !== null);
 
   useEffect(() => {
-    Promise.all([instructorApi.dashboard(), staffApi.results({}), staffApi.reports({})])
-      .then(([home, results, reports]) => setData({ home, results, reports }))
-      .catch(loadFailed);
+    instructorApi.dashboard().then(setData).catch(loadFailed);
   }, [loadFailed]);
 
   if (!data) return <InstructorHomeBones />;

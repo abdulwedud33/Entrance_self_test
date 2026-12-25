@@ -10,6 +10,7 @@ import { InstallListener } from "@/components/install-app";
 import { I18nProvider } from "@/hooks/use-i18n";
 import { ThemeProvider } from "@/hooks/use-theme";
 import { LANG_COOKIE, parseLang, SCHOOL_NAME, SYSTEM_NAME } from "@/lib/i18n/config";
+import { EARLY_SCRIPT } from "@/lib/early";
 import { translate } from "@/lib/i18n/translate";
 
 // Drawn for easier reading. Its zero has no slash that could be read as the empty set.
@@ -48,7 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         {/* Not in the metadata: Next streams that into the body, where Chrome ignores a manifest. */}
         <link rel="manifest" href="/manifest.webmanifest" />
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT + EARLY_SCRIPT }} />
       </head>
       <body style={{ fontFamily: `${lexend.style.fontFamily}, ${ethiopic.style.fontFamily}, sans-serif` }}>
         <ThemeProvider>
