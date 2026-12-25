@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { AttemptReviewView } from "@/components/attempt-review";
 import { ArrowLeft } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
+import { ReviewBones } from "@/components/skeletons";
 
 /** A student's attempt as seen by an administrator or instructor. */
 export function StaffAttempt({ base }: { base: string }) {
@@ -22,7 +23,7 @@ export function StaffAttempt({ base }: { base: string }) {
   return (
     <div className="max-w-4xl space-y-5">
       <Button variant="ghost" className="gap-2 max-md:-ml-3" onClick={() => router.back()}><ArrowLeft className="w-4 h-4" /> {t("Back")}</Button>
-      {error ? <p className="text-destructive">{t(error)}</p> : !review ? <p className="animate-pulse text-muted-foreground">{t("Loading…")}</p> : (
+      {error ? <p className="text-destructive">{t(error)}</p> : !review ? <ReviewBones /> : (
         <>
           <p>
             <Link href={`${base}/students/${review.student.id}`} className="tap inline-flex items-center text-lg font-bold text-primary hover:underline">{review.student.fullName}</Link>

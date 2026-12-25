@@ -14,6 +14,7 @@ import { Table } from "@/components/analysis";
 import { SearchInput } from "@/components/filter-bar";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
+import { SubjectRowBones } from "@/components/skeletons";
 
 export default function SubjectsPage() {
   const { t } = useI18n();
@@ -174,7 +175,7 @@ export default function SubjectsPage() {
 
       <Card>
         <CardContent className="p-4 md:p-6">
-          {loading ? <div className="h-64 animate-pulse rounded-lg bg-muted" />
+          {loading ? <SubjectRowBones />
           : filtered.length === 0 ? <p className="py-12 text-center text-muted-foreground">{t("No subjects found")}</p> : (
             <Table head={["Subject", "Stream", "Actions"]}>
               {filtered.map((s) => (

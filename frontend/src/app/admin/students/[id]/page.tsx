@@ -13,6 +13,7 @@ import { AccountStatus } from "@/components/account-actions";
 import { StudentPerformanceDetail } from "@/components/student-performance";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
+import { PageSkeleton } from "@/components/skeletons";
 
 function formatDateIn(locale: string, value: string) {
   return new Date(value).toLocaleString(locale, {
@@ -70,13 +71,7 @@ export default function StudentDetailPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="p-8 text-center text-muted-foreground animate-pulse">
-        {t("Loading student profile…")}
-      </div>
-    );
-  }
+  if (loading) return <PageSkeleton />;
 
   if (!profile) {
     return (

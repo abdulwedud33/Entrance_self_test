@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/hooks/use-i18n";
+import { ExamSetupBones, PageSkeleton } from "@/components/skeletons";
 
 const MODES: { value: ExamMode; title: string; details: string; icon: LucideIcon }[] = [
   {
@@ -119,9 +120,10 @@ export default function ExamPage() {
     }
   };
 
+  if (!home) return <PageSkeleton />;
   if (!subject) {
-    const running = home?.open[0];
-    const exam = running ? undefined : home?.exams.find((e) => e.state === "OPEN" && !e.attempt);
+    const running = home.open[0];
+    const exam = running ? undefined : home.exams.find((e) => e.state === "OPEN" && !e.attempt);
     return (
       <div className="space-y-4 md:space-y-6">
         <div>
@@ -149,8 +151,7 @@ export default function ExamPage() {
         )}
 
         <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
-          {!home ? Array.from({ length: 6 }, (_, i) => <div key={i} className="h-36 animate-pulse rounded-xl bg-muted" />)
-          : home.subjects.length === 0 ? <p className="col-span-full py-16 text-center text-muted-foreground">{t("No subjects available for your stream yet.")}</p>
+          {home.subjects.length === 0 ? <p className="col-span-full py-16 text-center text-muted-foreground">{t("No subjects available for your stream yet.")}</p>
           : home.subjects.map((s) => (
             <button
               key={s.id} onClick={() => open(s.id)}
@@ -189,7 +190,7 @@ export default function ExamPage() {
         </div>
       </div>
 
-      {!setup ? <div className="h-72 animate-pulse rounded-xl bg-muted" /> : empty ? (
+      {!setup ? <ExamSetupBones /> : empty ? (
         <p className="rounded-xl border bg-card p-10 text-center text-muted-foreground">{t("No question banks available for this subject.")}</p>
       ) : (
         <form onSubmit={handleStart} className="space-y-4 md:space-y-6">

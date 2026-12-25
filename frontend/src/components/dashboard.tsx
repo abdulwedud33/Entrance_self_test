@@ -9,12 +9,12 @@ import { cn, percent } from "@/lib/utils";
 
 /** The box at the top of a dashboard: the one thing to do next. */
 export function NextBox({ heading, title, detail, progress, note, children }: {
-  heading: string; title: React.ReactNode; detail: React.ReactNode; progress?: number; note?: string; children: React.ReactNode;
+  heading: React.ReactNode; title: React.ReactNode; detail: React.ReactNode; progress?: number; note?: string; children: React.ReactNode;
 }) {
   const { t } = useI18n();
   return (
     <section className="flex flex-col rounded-xl bg-feature p-5 text-feature-foreground md:p-6 lg:col-span-2">
-      <h2 className="text-sm font-semibold opacity-90">{t(heading)}</h2>
+      <h2 className="text-sm font-semibold opacity-90">{typeof heading === "string" ? t(heading) : heading}</h2>
       <p className="mt-1 text-xl font-bold break-words md:text-2xl">{title}</p>
       <p className="mt-1.5 text-sm opacity-90">{detail}</p>
       {progress !== undefined && (
@@ -30,20 +30,20 @@ export function NextBox({ heading, title, detail, progress, note, children }: {
   );
 }
 
-/** A ring with a line of explanation. */
-export function RingCard({ title, value, text }: { title: string; value: number | null; text: string }) {
+/** A ring with a line of explanation. Without a value it is still loading. */
+export function RingCard({ title, value, text }: { title: string; value?: number | null; text: React.ReactNode }) {
   return (
     <Section title={title}>
       <div className="flex items-center gap-5 lg:flex-col lg:gap-3 lg:text-center">
         <Ring value={value} />
-        <p className="text-sm text-muted-foreground">{text}</p>
+        <div className="text-sm text-muted-foreground">{text}</div>
       </div>
     </Section>
   );
 }
 
 /** One percentage as a ring. */
-function Ring({ value }: { value: number | null }) {
+function Ring({ value }: { value?: number | null }) {
   const length = 2 * Math.PI * 42;
   return (
     <div className="relative h-32 w-32 shrink-0">
@@ -56,7 +56,7 @@ function Ring({ value }: { value: number | null }) {
           />
         )}
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-2xl font-bold">{value === null ? "—" : `${value}%`}</span>
+      <span className="absolute inset-0 flex items-center justify-center text-2xl font-bold">{value === undefined ? <span className="bone h-5 w-12 rounded" /> : value === null ? "—" : `${value}%`}</span>
     </div>
   );
 }
@@ -151,13 +151,3 @@ export function WeakTopics({ topics, href }: { topics: TopicStat[]; href: string
 
 /** A grid of boxes; a last box standing alone fills its row. */
 export const BOXES = "grid gap-5 lg:grid-cols-2 lg:[&>*:last-child:nth-child(odd)]:col-span-2";
-
-export function DashboardLoading() {
-  return (
-    <div className="animate-pulse space-y-5" aria-hidden>
-      <div className="h-44 rounded-xl bg-muted" />
-      <div className="h-24 rounded-xl bg-muted" />
-      <div className="h-64 rounded-xl bg-muted" />
-    </div>
-  );
-}

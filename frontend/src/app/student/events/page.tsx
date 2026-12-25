@@ -8,6 +8,7 @@ import { Clock, CheckCircle2 } from "lucide-react";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { useI18n } from "@/hooks/use-i18n";
+import { PageSkeleton } from "@/components/skeletons";
 dayjs.extend(relativeTime);
 
 export default function StudentEventsPage() {
@@ -29,16 +30,7 @@ export default function StudentEventsPage() {
   const upcoming = events.filter((e) => dayjs(e.date).isAfter(dayjs()));
   const past = events.filter((e) => !dayjs(e.date).isAfter(dayjs()));
 
-  if (loading) {
-    return (
-      <div className="space-y-4">
-        <div className="h-8 bg-muted animate-pulse rounded w-32" />
-        {[...Array(3)].map((_, i) => (
-          <div key={i} className="h-24 bg-muted animate-pulse rounded-lg" />
-        ))}
-      </div>
-    );
-  }
+  if (loading) return <PageSkeleton />;
 
   return (
     <div className="space-y-5 md:space-y-6">

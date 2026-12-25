@@ -19,7 +19,7 @@ export function QuestionImage({ id, alt, className }: { id?: string | null; alt:
     <DialogPrimitive.Root onOpenChange={() => setLarge(false)}>
       <DialogPrimitive.Trigger
         aria-label={`${alt}: ${t("Open full screen")}`}
-        className={cn("keep-in-print relative block max-w-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", !loaded && "min-h-40 w-full bg-muted")}
+        className={cn("keep-in-print relative block max-w-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", !loaded && "bone min-h-40 w-full")}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- needs the session cookie, so it cannot go through the optimiser */}
         <img

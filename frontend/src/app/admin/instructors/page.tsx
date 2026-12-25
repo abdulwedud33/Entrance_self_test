@@ -17,6 +17,7 @@ import { AccountActions, AccountStatus } from "@/components/account-actions";
 import { useSubjectLabel } from "@/components/question-form";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
+import { Bone, InstructorBones } from "@/components/skeletons";
 
 const STREAMS: { value: Stream; label: string }[] = [
   { value: "NATURAL_SCIENCE", label: "Natural Science" },
@@ -178,7 +179,7 @@ export default function InstructorsPage() {
         <div>
           <h1 className="text-2xl font-bold">{t("Instructors")}</h1>
           <p className="text-muted-foreground text-sm mt-2">
-            {tabCounts.NATURAL_SCIENCE + tabCounts.SOCIAL_SCIENCE} {t("instructors across both streams")}
+            {loading ? <Bone className="w-44" /> : <>{tabCounts.NATURAL_SCIENCE + tabCounts.SOCIAL_SCIENCE} {t("instructors across both streams")}</>}
           </p>
         </div>
 
@@ -274,7 +275,7 @@ export default function InstructorsPage() {
         <TabsList className="max-md:w-full">
           {STREAMS.map((stream) => (
             <TabsTrigger key={stream.value} value={stream.value} className="px-2 md:px-4 max-md:flex-1 leading-tight">
-              {t(stream.label)} ({tabCounts[stream.value]})
+              {t(stream.label)} <span className={loading ? "opacity-0" : undefined}>({tabCounts[stream.value]})</span>
             </TabsTrigger>
           ))}
         </TabsList>
@@ -282,7 +283,7 @@ export default function InstructorsPage() {
         {STREAMS.map((stream) => (
           <TabsContent key={stream.value} value={stream.value} className="space-y-4">
             {loading ? (
-              <div className="h-64 animate-pulse rounded-xl bg-muted" />
+              <InstructorBones />
             ) : (
               renderInstructorCards(stream.value)
             )}

@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Score, StatStrip } from "@/components/analysis";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/hooks/use-i18n";
+import { PageSkeleton } from "@/components/skeletons";
 dayjs.extend(duration);
 
 export default function MyResultsPage() {
@@ -140,16 +141,7 @@ export default function MyResultsPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="space-y-4">
-        <div className="h-8 bg-muted animate-pulse rounded w-40" />
-        {[...Array(3)].map((_, i) => (
-          <div key={i} className="h-20 bg-muted animate-pulse rounded-lg" />
-        ))}
-      </div>
-    );
-  }
+  if (loading) return <PageSkeleton />;
 
   return (
     <div className="space-y-5 md:space-y-6">

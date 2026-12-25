@@ -15,6 +15,7 @@ import dayjs from "dayjs";
 import { percent } from "@/lib/utils";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
+import { PerformanceRowBones, StudentDetailBones } from "@/components/skeletons";
 
 /** All students with their accuracy and strongest and weakest subject. */
 export function StudentPerformanceList({ base, showStream }: { base: string; showStream?: boolean }) {
@@ -45,7 +46,7 @@ export function StudentPerformanceList({ base, showStream }: { base: string; sho
       </FilterBar>
       <Card className="rounded-xl">
         <CardContent className="p-4 md:p-5">
-          {!students ? <p className="py-10 text-center text-muted-foreground animate-pulse">{t("Loading…")}</p>
+          {!students ? <PerformanceRowBones />
           : students.length === 0 ? <p className="py-10 text-center text-muted-foreground">{t("No students found.")}</p> : (
             <Table head={["Student", "Section", "Attempts", "Correct answers", "Strongest subject", "Weakest subject", ""]}>
               {students.map((s) => (
@@ -109,7 +110,7 @@ export function StudentPerformanceDetail({ studentId, base, showHeader }: { stud
   };
 
   if (error) return <p className="text-destructive">{t(error)}</p>;
-  if (!data) return <p className="animate-pulse text-muted-foreground">{t("Loading…")}</p>;
+  if (!data) return <StudentDetailBones showHeader={showHeader} />;
 
   return (
     <div className="space-y-5">

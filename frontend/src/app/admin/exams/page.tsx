@@ -15,6 +15,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import dayjs from "dayjs";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useI18n } from "@/hooks/use-i18n";
+import { ExamCardBones } from "@/components/skeletons";
 
 // The date fields work in the administrator's own time; the API uses UTC.
 const LOCAL = "YYYY-MM-DDTHH:mm";
@@ -112,7 +113,7 @@ export default function ExamsPage() {
         <Button className="gap-2 rounded-lg max-sm:w-full" onClick={() => edit(null)}><Plus className="w-4 h-4" /> {t("Schedule an exam")}</Button>
       </div>
 
-      {!exams ? <div className="h-40 animate-pulse rounded-xl bg-muted" />
+      {!exams ? <ExamCardBones />
       : exams.length === 0 ? <p className="py-16 text-center text-muted-foreground">{t("No exams scheduled yet.")}</p>
       : exams.map((exam) => {
         const state = stateOf(exam);

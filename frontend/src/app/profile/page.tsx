@@ -17,6 +17,7 @@ import { useToast } from "@/components/ui/toaster";
 import { ShieldCheck, KeyRound } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
 import { cn } from "@/lib/utils";
+import { PageSkeleton } from "@/components/skeletons";
 
 export default function ProfilePage() {
   const { t } = useI18n();
@@ -99,13 +100,7 @@ export default function ProfilePage() {
     }
   };
 
-  if (loading || !user) {
-    return (
-      <div className="min-h-dvh flex items-center justify-center bg-background">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-      </div>
-    );
-  }
+  if (loading || !user) return <PageSkeleton />;
 
   return (
     <div className={cn("max-w-3xl mx-auto space-y-4 md:space-y-6", user.mustChangePassword && "min-h-dvh p-4 pt-[max(1rem,env(safe-area-inset-top))] md:p-8")}>

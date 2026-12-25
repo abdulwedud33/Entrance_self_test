@@ -5,11 +5,12 @@ import Link from "next/link";
 import dayjs from "dayjs";
 import { adminApi, DashboardStats, Reports, ResultPage, ScheduledExam, staffApi } from "@/lib/api";
 import { Empty, PercentBar, ROW_LINK, Section, StatStrip } from "@/components/analysis";
-import { BOXES, DashboardLoading, LastResults, NextBox, RingCard, WeakTopics } from "@/components/dashboard";
+import { BOXES, LastResults, NextBox, RingCard, WeakTopics } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toaster";
 import { useI18n } from "@/hooks/use-i18n";
 import { percent } from "@/lib/utils";
+import { AdminHomeBones } from "@/components/skeletons";
 
 export default function AdminDashboard() {
   const { t } = useI18n();
@@ -28,7 +29,7 @@ export default function AdminDashboard() {
       <p className="mt-1 text-sm text-muted-foreground">{dayjs().format("dddd, MMMM D, YYYY")}</p>
     </div>
   );
-  if (!data) return <div className="space-y-5">{header}<DashboardLoading /></div>;
+  if (!data) return <div className="space-y-5">{header}<AdminHomeBones /></div>;
 
   const { stats, results, reports } = data;
   const [next, ...later] = data.exams

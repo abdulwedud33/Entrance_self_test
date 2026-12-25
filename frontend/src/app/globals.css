@@ -94,6 +94,13 @@
   input, select, textarea { font-size: 1rem !important; }
 }
 
+/* The grey bars of a page that is still loading. Fading is cheap for slow phones. */
+@layer components {
+  .bone { background-color: hsl(var(--foreground) / 0.12); animation: bone 1.6s ease-in-out infinite; }
+}
+@keyframes bone { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .bone { animation: none; } }
+
 /* No waiting for a double tap, and a small press so a touch is felt at once. */
 button, a, label, select, input { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 @media (hover: none) {

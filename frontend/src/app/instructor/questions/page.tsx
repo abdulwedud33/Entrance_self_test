@@ -6,6 +6,7 @@ import { useToast } from "@/components/ui/toaster";
 import { QuestionTools } from "@/components/question-form";
 import { QuestionList } from "@/components/question-list";
 import { useI18n } from "@/hooks/use-i18n";
+import { QuestionListBones, ToolBones } from "@/components/skeletons";
 
 export default function InstructorQuestionsPage() {
   const { t } = useI18n();
@@ -27,11 +28,11 @@ export default function InstructorQuestionsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{t("My Questions")}</h1>
-        {data && <QuestionTools subjects={data.subjects} subjectId={data.subjects.length === 1 ? data.subjects[0].id : undefined} onSaved={load} />}
+        {data ? <QuestionTools subjects={data.subjects} subjectId={data.subjects.length === 1 ? data.subjects[0].id : undefined} onSaved={load} /> : <ToolBones />}
       </div>
       {data
         ? <QuestionList questions={data.questions} subjects={data.subjects} showSubject onChanged={load} />
-        : <div className="h-72 animate-pulse rounded-xl bg-muted" />}
+        : <QuestionListBones />}
     </div>
   );
 }
