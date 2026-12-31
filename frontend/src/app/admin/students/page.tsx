@@ -13,7 +13,7 @@ import { UserPlus, Trash2, Eye, Pencil } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table } from "@/components/analysis";
-import { SearchInput, LetterFilter, firstLetter } from "@/components/filter-bar";
+import { SearchInput } from "@/components/filter-bar";
 import { AccountActions, AccountStatus } from "@/components/account-actions";
 import { ImportDialog } from "@/components/import-dialog";
 import { useConfirm } from "@/hooks/use-confirm";
@@ -25,6 +25,8 @@ const STREAMS: { value: Stream; label: string }[] = [
   { value: "NATURAL_SCIENCE", label: "Natural Science" },
   { value: "SOCIAL_SCIENCE", label: "Social Science" },
 ];
+
+const firstLetter = (student: Student) => student.fullName.trim().charAt(0).toUpperCase();
 
 const blankForm = (stream: Stream): CreateStudentData => ({
   username: "", password: "", fullName: "", studentId: "", gender: null, stream, classSection: "",
@@ -112,17 +114,16 @@ export default function StudentsPage() {
     [studentsByStream]
   );
 
-  const searchedStudents = (stream: Stream) =>
+  const letters = [...new Set(studentsByStream[activeStream].map(firstLetter))].sort();
+
+  const filteredStudents = (stream: Stream) =>
     studentsByStream[stream].filter((student) =>
       student.fullName.toLowerCase().includes(search.toLowerCase()) ||
       student.studentId.toLowerCase().includes(search.toLowerCase()) ||
       student.classSection?.toLowerCase().includes(search.toLowerCase()) ||
       student.user?.username.toLowerCase().includes(search.toLowerCase())
-    );
-
-  const filteredStudents = (stream: Stream) =>
-    searchedStudents(stream)
-      .filter((student) => !letter || firstLetter(student.fullName) === letter)
+    )
+      .filter((student) => !letter || firstLetter(student) === letter)
       .sort((a, b) => a.fullName.trim().localeCompare(b.fullName.trim()));
 
   const openAddDialog = () => {
@@ -286,7 +287,18 @@ export default function StudentsPage() {
         </Dialog>
       </div>
 
-      <SearchInput value={search} onChange={setSearch} placeholder="Search name or ID…" className="md:max-w-sm" />
+      <div className="flex gap-2">
+        <SearchInput value={search} onChange={setSearch} placeholder="Search name or ID…" className="min-w-0 flex-1 md:max-w-sm" />
+        <Select value={letter || "ALL"} onValueChange={(v) => setLetter(v === "ALL" ? "" : v)}>
+          <SelectTrigger className="w-28 shrink-0 rounded-lg" aria-label={t("First letter of the name")}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">{t("All")}</SelectItem>
+            {letters.map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
 
       <Tabs value={activeStream} onValueChange={(value) => { setActiveStream(value as Stream); setLetter(""); }} className="space-y-5">
         <TabsList className="max-md:w-full">
@@ -296,8 +308,6 @@ export default function StudentsPage() {
             </TabsTrigger>
           ))}
         </TabsList>
-
-        <LetterFilter value={letter} onChange={setLetter} names={searchedStudents(activeStream).map((s) => s.fullName)} label="First letter of the name" />
 
         {STREAMS.map((stream) => (
           <TabsContent key={stream.value} value={stream.value} className="space-y-4">
