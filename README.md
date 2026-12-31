@@ -196,6 +196,8 @@ npm run demo:add -- --yes      # demo teacher and students with results; prints 
 npm run demo:remove -- --yes   # removes them and everything they did
 ```
 
+The results use the questions already in the database. If no Natural Science subject has 5 questions yet, the accounts are added without results.
+
 Without `-- --yes` the commands only say which database they would change.
 
 To import students, fill in a file like `docs/students-example.csv`. The gender may stay empty: the student chooses it together with a new password at the first sign-in. Never commit a real student list; `.gitignore` keeps them out.

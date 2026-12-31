@@ -334,6 +334,7 @@ export const am: Record<string, string> = {
   "Students without a gender choose it when they set a new password.": "ፆታቸው ያልተሞላ ተማሪዎች አዲስ የይለፍ ቃል ሲያዘጋጁ ይመርጣሉ።",
   "Min 6 characters": "ቢያንስ 6 ፊደላት",
   "Create Student Account": "የተማሪ መለያ ፍጠር",
+  "First letter of the name": "የስም የመጀመሪያ ፊደል",
   "Search name or ID…": "ስም ወይም መታወቂያ ይፈልጉ…",
   "Student account removed": "የተማሪው መለያ ተሰርዟል",
   "Could not delete student": "ተማሪውን መሰረዝ አልተቻለም",

@@ -13,7 +13,7 @@ import { UserPlus, Trash2, Eye, Pencil } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table } from "@/components/analysis";
-import { SearchInput } from "@/components/filter-bar";
+import { SearchInput, LetterFilter, firstLetter } from "@/components/filter-bar";
 import { AccountActions, AccountStatus } from "@/components/account-actions";
 import { ImportDialog } from "@/components/import-dialog";
 import { useConfirm } from "@/hooks/use-confirm";
@@ -45,6 +45,7 @@ export default function StudentsPage() {
   const [loading, setLoading] = useState(true);
   const loadFailed = useLoadFailed(!loading);
   const [search, setSearch] = useState("");
+  const [letter, setLetter] = useState("");
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [activeStream, setActiveStream] = useState<Stream>("NATURAL_SCIENCE");
@@ -111,13 +112,18 @@ export default function StudentsPage() {
     [studentsByStream]
   );
 
-  const filteredStudents = (stream: Stream) =>
+  const searchedStudents = (stream: Stream) =>
     studentsByStream[stream].filter((student) =>
       student.fullName.toLowerCase().includes(search.toLowerCase()) ||
       student.studentId.toLowerCase().includes(search.toLowerCase()) ||
       student.classSection?.toLowerCase().includes(search.toLowerCase()) ||
       student.user?.username.toLowerCase().includes(search.toLowerCase())
     );
+
+  const filteredStudents = (stream: Stream) =>
+    searchedStudents(stream)
+      .filter((student) => !letter || firstLetter(student.fullName) === letter)
+      .sort((a, b) => a.fullName.trim().localeCompare(b.fullName.trim()));
 
   const openAddDialog = () => {
     setEditing(null);
@@ -139,7 +145,7 @@ export default function StudentsPage() {
 
     return visibleStudents.length === 0 ? (
       <div className="py-12 md:p-20 text-center">
-        <p className="text-muted-foreground font-medium">{t("No students found in this stream.")}</p>
+        <p className="text-muted-foreground font-medium">{t(search || letter ? "No students found." : "No students found in this stream.")}</p>
       </div>
     ) : (
       <Table head={["Full Name", "Student ID", "Gender", "Section", "Status", "Actions"]}>
@@ -282,7 +288,7 @@ export default function StudentsPage() {
 
       <SearchInput value={search} onChange={setSearch} placeholder="Search name or ID…" className="md:max-w-sm" />
 
-      <Tabs value={activeStream} onValueChange={(value) => setActiveStream(value as Stream)} className="space-y-5">
+      <Tabs value={activeStream} onValueChange={(value) => { setActiveStream(value as Stream); setLetter(""); }} className="space-y-5">
         <TabsList className="max-md:w-full">
           {STREAMS.map((stream) => (
             <TabsTrigger key={stream.value} value={stream.value} className="px-2 md:px-4 max-md:flex-1 leading-tight">
@@ -290,6 +296,8 @@ export default function StudentsPage() {
             </TabsTrigger>
           ))}
         </TabsList>
+
+        <LetterFilter value={letter} onChange={setLetter} names={searchedStudents(activeStream).map((s) => s.fullName)} label="First letter of the name" />
 
         {STREAMS.map((stream) => (
           <TabsContent key={stream.value} value={stream.value} className="space-y-4">

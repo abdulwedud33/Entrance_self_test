@@ -73,14 +73,14 @@ async function add() {
     include: { questions: { where: { isActive: true }, select: { id: true, correctAnswer: true, year: true }, orderBy: { id: "asc" } } },
     orderBy: { name: "asc" },
   });
+  if (!found.length) throw new Error("Add a Natural Science subject first.");
   const subjects = found.filter((s) => s.questions.length >= 5)
     .sort((a, b) => b.questions.length - a.questions.length).slice(0, MAX_SUBJECTS);
-  if (!subjects.length) throw new Error("No Natural Science subject has at least 5 questions, so there is nothing to show yet.");
 
   const password = process.env.DEMO_PASSWORD || Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join("");
   if (password.length < 6) throw new Error("DEMO_PASSWORD must be at least 6 characters");
   const hash = await bcrypt.hash(password, 10);
-  const main = subjects.find((s) => s.stream) ?? subjects[0];
+  const main = subjects.find((s) => s.stream) ?? subjects[0] ?? found.find((s) => s.stream) ?? found[0];
 
   // All or nothing, so a lost connection does not leave half a demo behind.
   const attempts = await prisma.$transaction(async (tx) => {
@@ -132,7 +132,9 @@ async function add() {
     return rows.length;
   }, { maxWait: 15_000, timeout: 60_000 });
 
-  console.log(`Added ${usernames.length} demo accounts with ${attempts} results in ${subjects.map((s) => s.name).join(", ")}.`);
+  console.log(subjects.length
+    ? `Added ${usernames.length} demo accounts with ${attempts} results in ${subjects.map((s) => s.name).join(", ")}.`
+    : `Added ${usernames.length} demo accounts without results, because no Natural Science subject has 5 questions yet. Once one does, run demo:remove and demo:add again.`);
   console.log(`Password of every demo account: ${password}`);
   console.log(usernames.join("\n"));
 }
