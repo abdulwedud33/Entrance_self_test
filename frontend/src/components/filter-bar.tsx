@@ -21,6 +21,31 @@ export function SearchInput({ value, onChange, placeholder, className }: { value
   );
 }
 
+const LETTERS = Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+
+export const firstLetter = (name: string) => name.trim().charAt(0).toUpperCase();
+
+/** A to Z buttons; letters that no name starts with cannot be chosen. An empty value means all. */
+export function LetterFilter({ value, onChange, names, label, className }: {
+  value: string; onChange: (value: string) => void; names: string[]; label: string; className?: string;
+}) {
+  const { t } = useI18n();
+  const used = new Set(names.map(firstLetter));
+  return (
+    <div role="group" aria-label={t(label)} className={cn("grid grid-cols-9 gap-1 md:grid-cols-[repeat(14,minmax(0,1fr))] lg:max-w-5xl lg:grid-cols-[repeat(27,minmax(0,1fr))]", className)}>
+      {["", ...LETTERS].map((letter) => (
+        <Button
+          key={letter} type="button" size="sm" variant={value === letter ? "default" : "outline"}
+          aria-pressed={value === letter} disabled={letter !== "" && letter !== value && !used.has(letter)}
+          onClick={() => onChange(letter)} className="h-9 min-w-0 rounded-lg px-0 text-xs"
+        >
+          {letter || t("All")}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
 /** Search box and lists in one row on desktop; on phones the filters open in a bottom sheet. */
 export function FilterBar({ search, active, children }: {
   search?: React.ComponentProps<typeof SearchInput>;
