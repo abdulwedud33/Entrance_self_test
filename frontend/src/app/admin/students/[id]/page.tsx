@@ -118,7 +118,7 @@ export default function StudentDetailPage() {
                 </div>
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">{t("Gender")}</p>
-                  <p className="font-semibold">{t(profile.student.gender)}</p>
+                  <p className="font-semibold">{t(profile.student.gender) || "—"}</p>
                 </div>
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">{t("Section")}</p>

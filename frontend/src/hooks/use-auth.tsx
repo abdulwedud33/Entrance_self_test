@@ -15,7 +15,7 @@ interface User {
     id: string;
     fullName: string;
     studentId: string;
-    gender: "MALE" | "FEMALE";
+    gender: "MALE" | "FEMALE" | null;
     stream: "NATURAL_SCIENCE" | "SOCIAL_SCIENCE";
   } | null;
   instructor?: {

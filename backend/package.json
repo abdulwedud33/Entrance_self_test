@@ -13,7 +13,9 @@
     "db:push": "prisma db push",
     "db:seed": "ts-node prisma/seed.ts",
     "db:normalize-subjects": "prisma generate && ts-node src/utils/fix-data.ts",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "demo:add": "ts-node prisma/demo-data.ts add",
+    "demo:remove": "ts-node prisma/demo-data.ts remove"
   },
   "dependencies": {
     "@prisma/client": "^5.10.0",
