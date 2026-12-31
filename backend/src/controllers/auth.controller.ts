@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { Prisma, Role } from "@prisma/client";
+import { Gender, Prisma, Role } from "@prisma/client";
 import prisma from "../utils/prisma";
 import { signToken } from "../utils/jwt";
 
@@ -15,6 +15,7 @@ const updateProfileSchema = z
     username: z.string().min(3, "Username must be at least 3 characters").optional(),
     password: z.string().min(6, "Password must be at least 6 characters").optional(),
     currentPassword: z.string().optional(),
+    gender: z.nativeEnum(Gender).optional(),
   })
   .refine((data) => data.username !== undefined || data.password !== undefined, {
     message: "At least one field is required",
@@ -150,6 +151,15 @@ export const updateProfile = async (req: Request, res: Response): Promise<void> 
       if (data.currentPassword === data.password) {
         res.status(400).json({ error: "The new password must be different from the current one" });
         return;
+      }
+      // A student whose gender is not known yet gives it here, once; later only an administrator can change it.
+      const student = req.account?.student;
+      if (student && !student.gender) {
+        if (!data.gender) {
+          res.status(400).json({ error: "Please select gender" });
+          return;
+        }
+        updates.student = { update: { gender: data.gender } };
       }
       updates.password = await bcrypt.hash(data.password, 10);
       updates.mustChangePassword = false;

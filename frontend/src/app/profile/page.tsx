@@ -7,11 +7,12 @@ import { SiteFooter } from "@/components/contact-us";
 import { SCHOOL_NAME } from "@/lib/i18n/config";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { authApi, ApiError } from "@/lib/api";
+import { authApi, ApiError, Gender } from "@/lib/api";
 import { useAuth } from "@/hooks/use-auth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toaster";
 import { ShieldCheck, KeyRound } from "lucide-react";
@@ -31,6 +32,7 @@ export default function ProfilePage() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [gender, setGender] = useState<Gender | "">("");
   const [passwordLoading, setPasswordLoading] = useState(false);
 
   useEffect(() => {
@@ -42,6 +44,8 @@ export default function ProfilePage() {
       setNewUsername(user.username);
     }
   }, [loading, user, router]);
+
+  const needsGender = Boolean(user?.student && !user.student.gender);
 
   const handleUsernameUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,7 +90,7 @@ export default function ProfilePage() {
 
     setPasswordLoading(true);
     try {
-      await authApi.updateProfile({ password: newPassword, currentPassword });
+      await authApi.updateProfile({ password: newPassword, currentPassword, ...(needsGender && gender ? { gender } : {}) });
       await refresh();
       setCurrentPassword("");
       setNewPassword("");
@@ -214,6 +218,16 @@ export default function ProfilePage() {
                 required
               />
             </div>
+            {needsGender && (
+              <div className="space-y-2">
+                <Label htmlFor="gender">{t("Gender")}</Label>
+                <NativeSelect id="gender" className="w-full" value={gender} onChange={(e) => setGender(e.target.value as Gender | "")} required>
+                  <option value="" disabled>{t("Select gender")}</option>
+                  <option value="MALE">{t("Male")}</option>
+                  <option value="FEMALE">{t("Female")}</option>
+                </NativeSelect>
+              </div>
+            )}
             <Button type="submit" disabled={passwordLoading} className="min-w-40 max-sm:w-full">
               {passwordLoading ? t("Updating...") : t("Update Password")}
             </Button>

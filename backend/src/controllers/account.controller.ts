@@ -41,7 +41,8 @@ const studentFields = z.object({
   username,
   fullName: studentName,
   studentId: z.string().trim().min(3, "Student ID must be at least 3 characters"),
-  gender: z.nativeEnum(Gender),
+  /** Left empty, the student chooses it when they set a new password. */
+  gender: z.nativeEnum(Gender).nullish(),
   stream: z.nativeEnum(Stream),
   classSection: section,
 });
@@ -104,7 +105,7 @@ export const deleteStudent = route("Failed to delete student", async (req, res) 
   res.json({ message: "Student deleted" });
 });
 
-const STUDENT_COLUMNS = ["full_name", "username", "password", "student_id", "gender", "stream"];
+const STUDENT_COLUMNS = ["full_name", "username", "password", "student_id", "stream"];
 /** Hashing passwords is slow on purpose, so a larger file could outlast the request. */
 const MAX_STUDENTS = 300;
 
@@ -117,7 +118,7 @@ const STREAMS: Record<string, Stream> = {
 export const importStudents = route("Import failed. Please check the file and try again.", async (req, res) => {
   const table = typeof req.body === "string" ? readCsvTable(req.body, STUDENT_COLUMNS) : null;
   if (!table) {
-    throw new HttpError(400, "The first row must contain: full_name, username, password, student_id, gender, stream (and optionally class_section)");
+    throw new HttpError(400, "The first row must contain: full_name, username, password, student_id, stream (and optionally gender, class_section)");
   }
   if (table.length > MAX_STUDENTS) throw new HttpError(400, "Import at most 300 students at a time");
 
@@ -128,6 +129,8 @@ export const importStudents = route("Import failed. Please check the file and tr
   const usernames = new Set(users.map((u) => u.username));
   const studentIds = new Set(students.map((s) => s.studentId));
 
+  // One class often shares one first password. Hashing it once keeps a large import within the time a request may take.
+  const hashes = new Map<string, string>();
   let created = 0;
   const skipped: { line: number; reason: string }[] = [];
   for (const { line, row } of table) {
@@ -136,7 +139,8 @@ export const importStudents = route("Import failed. Please check the file and tr
       username: row.username,
       password: row.password,
       studentId: row.student_id,
-      gender: GENDERS[row.gender.toLowerCase()],
+      // Anything other than a blank or a known gender is refused by the check.
+      gender: row.gender ? GENDERS[row.gender.toLowerCase()] ?? row.gender : null,
       stream: STREAMS[row.stream.toLowerCase()],
       classSection: row.class_section,
     });
@@ -156,9 +160,11 @@ export const importStudents = route("Import failed. Please check the file and tr
     }
     usernames.add(username);
     studentIds.add(profile.studentId);
-    const hash = await bcrypt.hash(password, 10);
+    const hash = hashes.get(password) ?? (await bcrypt.hash(password, 10));
+    hashes.set(password, hash);
     await prisma.student.create({
-      data: { ...profile, user: { create: { username, password: hash, role: Role.STUDENT } } },
+      // Imported passwords are often shared by a whole class, so each student must choose a new one.
+      data: { ...profile, user: { create: { username, password: hash, role: Role.STUDENT, mustChangePassword: true } } },
     });
     created++;
   }

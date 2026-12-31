@@ -187,6 +187,21 @@ Keep the full Neon connection string in `DATABASE_URL`, including `sslmode=requi
 
 ---
 
+## 🎤 Showing the App
+
+`docs/demo-script.docx` is the script and `docs/presentation.pptx` the slides. From `backend/`, against the database in `.env`:
+
+```bash
+npm run demo:add -- --yes      # demo teacher and students with results; prints their password
+npm run demo:remove -- --yes   # removes them and everything they did
+```
+
+Without `-- --yes` the commands only say which database they would change.
+
+To import students, fill in a file like `docs/students-example.csv`. The gender may stay empty: the student chooses it together with a new password at the first sign-in. Never commit a real student list; `.gitignore` keeps them out.
+
+---
+
 ## 🔐 Default Credentials
 
 | Role | Username | Password |

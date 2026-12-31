@@ -283,7 +283,8 @@ export interface Student {
   userId: string;
   fullName: string;
   studentId: string;
-  gender: Gender;
+  /** Empty until the student chooses it. */
+  gender: Gender | null;
   stream: Stream;
   classSection?: string | null;
   user?: Account;
@@ -596,7 +597,7 @@ export interface StudentFields {
   username: string;
   fullName: string;
   studentId: string;
-  gender: Gender;
+  gender: Gender | null;
   stream: Stream;
   classSection: string;
 }
@@ -643,4 +644,5 @@ export interface UpdateProfileData {
   username?: string;
   password?: string;
   currentPassword?: string;
+  gender?: Gender;
 }

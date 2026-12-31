@@ -27,7 +27,7 @@ const STREAMS: { value: Stream; label: string }[] = [
 ];
 
 const blankForm = (stream: Stream): CreateStudentData => ({
-  username: "", password: "", fullName: "", studentId: "", gender: "MALE", stream, classSection: "",
+  username: "", password: "", fullName: "", studentId: "", gender: null, stream, classSection: "",
 });
 
 const TEMPLATE = `full_name,username,password,student_id,gender,stream,class_section
@@ -74,7 +74,6 @@ export default function StudentsPage() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      if (!form.gender) throw new Error("Please select gender");
       const normalizedFullName = form.fullName.replace(/\s+/g, " ").trim();
       if (normalizedFullName.split(" ").length < 2) {
         throw new Error("Enter at least name and father name");
@@ -151,7 +150,7 @@ export default function StudentsPage() {
               <p className="text-xs text-muted-foreground">@{student.user?.username}</p>
             </td>
             <td className="tabular-nums text-xs">{student.studentId}</td>
-            <td>{t(student.gender)}</td>
+            <td>{t(student.gender) || "—"}</td>
             <td>{student.classSection ?? "—"}</td>
             <td><AccountStatus account={student.user} /></td>
             <td className="max-md:col-span-2">
@@ -196,7 +195,7 @@ export default function StudentsPage() {
             title="Import students from CSV"
             template={TEMPLATE}
             templateName="students-example.csv"
-            hint="The last column is optional. Use male or female, and natural or social. At most 300 students at a time."
+            hint="The gender and class_section can be left empty. Use male or female, and natural or social. At most 300 students at a time."
             onImport={adminApi.importStudents}
             onDone={fetchData}
           />
@@ -238,9 +237,9 @@ export default function StudentsPage() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>{t("Gender")}</Label>
+                  <Label>{t("Gender (optional)")}</Label>
                   <Select 
-                    value={form.gender} 
+                    value={form.gender ?? ""}
                     onValueChange={(v: Gender) => setForm({ ...form, gender: v })}
                   >
                     <SelectTrigger>
@@ -251,6 +250,7 @@ export default function StudentsPage() {
                       <SelectItem value="FEMALE">{t("Female")}</SelectItem>
                     </SelectContent>
                   </Select>
+                  {!form.gender && <p className="text-xs text-muted-foreground">{t("Students without a gender choose it when they set a new password.")}</p>}
                 </div>
               </div>
 

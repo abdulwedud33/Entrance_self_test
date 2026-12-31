@@ -1,0 +1,5 @@
+# Student lists hold real names, usernames and passwords, and this repository is public.
+*students*.csv
+!docs/students-example.csv
+# Lock files of open Office documents
+~$*
